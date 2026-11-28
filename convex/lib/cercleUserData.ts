@@ -106,6 +106,8 @@ export const cercleUserDataModule: UserDataModule = {
             source: contact.source,
             confirmedAt: contact.confirmedAt ?? null,
             unsubscribedAt: contact.unsubscribedAt ?? null,
+            name: contact.name ?? null,
+            invitedBy: contact.invitedBy ?? null,
           }
         : null,
       contributions: contributions

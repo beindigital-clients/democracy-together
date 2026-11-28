@@ -21,6 +21,9 @@ function ConfirmInner() {
   const token = params.get('token') ?? '';
   const confirm = useMutation(api.cercleMailing.confirm);
   const [status, setStatus] = useState<Status>(token ? 'pending' : 'invalid');
+  // The address came from an invitation ("Je rejoins le Cercle"): once it is
+  // confirmed, the page leads on to the request to join the Cercle.
+  const [invited, setInvited] = useState(false);
   // Single use SERVER-side: a second call (double render in development,
   // reload) would answer "already used" and wipe out the displayed success.
   const sent = useRef<string | null>(null);
@@ -29,13 +32,16 @@ function ConfirmInner() {
     if (!token || sent.current === token) return;
     sent.current = token;
     confirm({ token })
-      .then((r) => setStatus(r.status))
+      .then((r) => {
+        setInvited(r.invited);
+        setStatus(r.status);
+      })
       .catch(() => setStatus('error'));
   }, [token, confirm]);
 
   const message = {
     pending: t('confirmPending'),
-    confirmed: t('confirmDone'),
+    confirmed: t(invited ? 'confirmDoneInvited' : 'confirmDone'),
     expired: t('confirmExpired'),
     invalid: t('confirmInvalid'),
     error: t('confirmError'),
@@ -54,6 +60,14 @@ function ConfirmInner() {
             className="inline-flex min-h-11 items-center text-sm font-medium text-accent-text hover:underline"
           >
             {t('confirmRejoin')}
+          </Link>
+        ) : null}
+        {status === 'confirmed' && invited ? (
+          <Link
+            href="/cercle"
+            className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-semibold text-accent-contrast hover:bg-accent-strong"
+          >
+            {t('confirmFillRequest')}
           </Link>
         ) : null}
         <Link

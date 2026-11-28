@@ -24,6 +24,8 @@ export const AUDIT = {
   // one confirmation message to those who asked for nothing.
   CERCLE_CONTACTS_IMPORTED: 'cercle.contacts_imported',
   CERCLE_CONFIRMATIONS_SENT: 'cercle.confirmations_sent',
+  CERCLE_DOCUMENT_UPLOADED: 'cercle.document_uploaded',
+  CERCLE_DOCUMENT_REMOVED: 'cercle.document_removed',
   CONTACT_HANDLED: 'contact.handled',
   ORGANIZATION_CREATED: 'organization.created',
   MEMBERSHIP_REVIEWED: 'membership.reviewed',

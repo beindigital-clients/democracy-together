@@ -528,6 +528,7 @@ Then check in the Convex dashboard that the two new crons are listed.
 | `SITE_URL` | the public site origin (already set; links in the Cercle's e-mails use it) | already there |
 | `CERCLE_ALERT_EMAILS` | who is told by e-mail when a request arrives (comma separated; § 11) | optional — unset: nobody is told, nothing fails |
 | `CERCLE_SENDER_NAME`, `CERCLE_SENDER_ADDRESS` | association name and postal address | **not to go live, required before any real sending** (refused while unset) |
+| `CERCLE_REPLY_TO` | the association's mailbox that receives the replies to an invitation (`Reply-To`) | **required before sending invitations** (refused while unset); the signatory's own address never appears |
 | `AUTH_RESEND_KEY`, `AUTH_EMAIL_FROM` | the client's own sending key and a verified domain | before real sending (the test `onboarding@resend.dev` sender writes only to the account owner) |
 | `EMAIL_DAILY_LIMIT` | the daily quota of the Resend plan | recommended before the first real send (free plan: 100/day) |
 | `NEWSLETTER_BATCH_SIZE`, `NEWSLETTER_RATE_PER_MINUTE` | optional; defaults are gentle | no |
