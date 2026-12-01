@@ -181,6 +181,18 @@
   display: inline-block;
 }
 
+/* KOHOP word mark and round "K" mark (see components/kohop/kohop-logo.tsx):
+   same switch as the Democracy Together logo above. */
+.kohop-logo-dark {
+  display: none;
+}
+[data-theme='dark'] .kohop-logo-light {
+  display: none;
+}
+[data-theme='dark'] .kohop-logo-dark {
+  display: inline-block;
+}
+
 /* ---- Tailwind v4 mapping: exposes the tokens as utilities ----
    `inline` => the utilities emit var(--token), so they follow
    theme/universe switching in pure CSS. */

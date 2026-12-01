@@ -13,6 +13,8 @@ import { NotificationBell } from './notification-bell';
 import { MessagesBadge } from './messages-badge';
 import { isNavActive, type NavItem } from './nav-links';
 import { Button } from '@/components/ui/button';
+import { KohopMark } from '@/components/kohop/kohop-logo';
+import { cn } from '@/lib/utils';
 
 // Mobile navigation menu (F-05): below md, the bar only carries the logo and
 // this button; everything else (nav, sign-in, language, theme, membership)
@@ -162,12 +164,15 @@ export function MobileNav({
                       href={item.href}
                       onClick={close}
                       aria-current={active ? 'page' : undefined}
-                      className={`block border-b border-line py-3.5 text-base transition-colors ${
+                      className={cn(
+                        item.mark ? 'flex items-center gap-2' : 'block',
+                        'border-b border-line py-3.5 text-base transition-colors',
                         active
                           ? 'font-medium text-accent-text'
-                          : 'text-ink-soft hover:text-ink'
-                      }`}
+                          : 'text-ink-soft hover:text-ink',
+                      )}
                     >
+                      {item.mark === 'kohop' ? <KohopMark /> : null}
                       {t(item.key)}
                     </Link>
                   </li>
