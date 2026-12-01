@@ -362,7 +362,9 @@ développeur pour être modifiés.
 
 ## 4. Déployer l'application (Vercel)
 
-1. Connecter le dépôt, brancher la branche de production.
+1. Connecter le dépôt, brancher la branche de production. Le projet Vercel
+   `democracy-together` est dans l'équipe personnelle `seck-mamadous-projects`
+   (offre Hobby) depuis le 01/12/2026 ; l'équipe n'accepte pas de collaborateurs.
 2. Poser les variables du § 1.2.
 3. Build command : voir § 2. Package manager : pnpm (verrou `pnpm-lock.yaml`).
 4. Déployer, puis brancher le domaine définitif et **retirer `DEMO_NOINDEX`**
