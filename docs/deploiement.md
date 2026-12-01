@@ -98,6 +98,7 @@ Variables du déploiement Convex à cette date :
 | `AI_GATEWAY_API_KEY` | absente | compte Vercel AI Gateway ; facultative (§ 1.5) |
 | `NEWSLETTER_UNSUBSCRIBE_MAILTO` | absente | vraie boîte de l'association ; facultative |
 | `CERCLE_SENDER_NAME`, `CERCLE_SENDER_ADDRESS` | absentes (repères « À CONFIRMER » dans les messages) | **nom et adresse postale de l'association**, obligatoires : tant qu'ils manquent, aucun message du Cercle n'est envoyé à de vraies personnes (`docs/cercle-amis.md` § 5) |
+| `CERCLE_REPLY_TO` | absente | **boîte de l'association qui reçoit les réponses aux invitations** (`Reply-To`), obligatoire pour envoyer les invitations : l'adresse personnelle du signataire n'apparaît jamais |
 | `CERCLE_ALERT_EMAILS` | absente (personne n'est prévenu, rien n'échoue) | adresses (séparées par des virgules, 5 au plus) prévenues par e-mail à chaque nouvelle demande du Cercle ; facultative (`docs/cercle-amis.md` § 11) |
 | `EMAIL_DAILY_LIMIT` | absente (pas de plafond) | quota quotidien du service d'envoi (ex. 100 sur l'offre gratuite de Resend) : un envoi groupé se poursuit alors sur plusieurs jours (`docs/cercle-amis.md` § 6) |
 

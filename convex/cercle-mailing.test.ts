@@ -156,8 +156,13 @@ describe('Cercle mailing — reading a contact file', () => {
       'Nom;Courriel;Langue\n"Dupont; Jean";jean@example.org;EN\nMarie;marie@example.org;xx\n',
     );
     expect(parsed.contacts).toEqual([
-      { email: 'jean@example.org', locale: 'en', line: 2 },
-      { email: 'marie@example.org', line: 3 },
+      {
+        email: 'jean@example.org',
+        locale: 'en',
+        name: 'Dupont; Jean',
+        line: 2,
+      },
+      { email: 'marie@example.org', name: 'Marie', line: 3 },
     ]);
   });
 
@@ -460,6 +465,7 @@ describe('Cercle mailing — the person answers', () => {
     expect(await t.mutation(api.cercleMailing.confirm, { token })).toEqual({
       status: 'confirmed',
       locale: null,
+      invited: false,
     });
     const [c] = await contacts(t);
     expect(c).toMatchObject({

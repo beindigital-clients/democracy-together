@@ -6,6 +6,7 @@ import { ConvexError } from 'convex/values';
 import { useTranslations } from 'next-intl';
 import type { FunctionReturnType } from 'convex/server';
 import { api } from '@convex/_generated/api';
+import { DOCUMENT_KINDS, type DocumentKind } from '@convex/lib/cercleDocuments';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { TextField, TextareaField, Field } from '@/components/ui/field';
@@ -30,7 +31,54 @@ export function AdminCercleList() {
   const stats = useQuery(api.cercleMailing.stats);
   const importContacts = useMutation(api.cercleMailing.importContacts);
   const sendConfirmations = useMutation(api.cercleMailing.sendConfirmations);
+  const invitation = useQuery(api.cercleMailing.invitationReport);
+  const documents = useQuery(api.cercleDocuments.listDocuments);
+  const generateUploadUrl = useMutation(api.cercleDocuments.generateUploadUrl);
+  const registerDocument = useMutation(api.cercleDocuments.registerDocument);
   const notify = useActionFeedback();
+  const [uploading, setUploading] = useState<string | null>(null);
+  const docLabel: Record<DocumentKind, string> = {
+    brochure: t('docKind_brochure'),
+    note: t('docKind_note'),
+    annex1: t('docKind_annex1'),
+    annex2: t('docKind_annex2'),
+  };
+
+  // One document: the file goes to storage, then is registered for its kind
+  // and language (which replaces the previous one).
+  async function onUpload(
+    kind: DocumentKind,
+    lang: 'fr' | 'en',
+    e: ChangeEvent<HTMLInputElement>,
+  ) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setUploading(`${kind}:${lang}`);
+    try {
+      const url = await generateUploadUrl({});
+      const res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': file.type || 'application/pdf' },
+        body: file,
+      });
+      if (!res.ok) throw new Error('UPLOAD_FAILED');
+      const { storageId } = (await res.json()) as {
+        storageId: Parameters<typeof registerDocument>[0]['storageId'];
+      };
+      await registerDocument({
+        kind,
+        locale: lang,
+        storageId,
+        filename: file.name,
+      });
+      notify(t('docUploaded'));
+    } catch {
+      notify(t('docUploadErr'), 'error');
+    } finally {
+      setUploading(null);
+    }
+  }
 
   const [batch, setBatch] = useState('');
   const [text, setText] = useState('');
@@ -79,7 +127,11 @@ export function AdminCercleList() {
           ? t('confirmSendErr_SENDER_IDENTITY_MISSING')
           : code === 'EMAIL_PROVIDER_NOT_CONFIGURED'
             ? t('confirmSendErr_EMAIL_PROVIDER_NOT_CONFIGURED')
-            : t('confirmSendErr'),
+            : code === 'REPLY_TO_MISSING'
+              ? t('confirmSendErr_REPLY_TO_MISSING')
+              : code === 'DOCUMENTS_MISSING'
+                ? t('confirmSendErr_DOCUMENTS_MISSING')
+                : t('confirmSendErr'),
         'error',
       );
     } finally {
@@ -134,6 +186,83 @@ export function AdminCercleList() {
           ) : null}
         </>
       ) : null}
+
+      <section aria-labelledby="cercle-docs-title" className="space-y-3">
+        <h3 id="cercle-docs-title" className="font-display text-xl">
+          {t('docsTitle')}
+        </h3>
+        <p className="max-w-[68ch] text-sm text-ink-soft">{t('docsHelp')}</p>
+        {documents ? (
+          <ul className="max-w-xl divide-y divide-line rounded-md border border-line bg-surface">
+            {(['fr', 'en'] as const).flatMap((lang) =>
+              DOCUMENT_KINDS.map((kind) => {
+                const doc = documents.find(
+                  (d) => d.kind === kind && d.locale === lang,
+                );
+                const busy = uploading === `${kind}:${lang}`;
+                return (
+                  <li
+                    key={`${kind}:${lang}`}
+                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+                  >
+                    <span className="text-ink">
+                      {docLabel[kind]} ·{' '}
+                      <span className="uppercase">{lang}</span>
+                    </span>
+                    <span
+                      className={
+                        doc ? 'text-ink-soft' : 'font-medium text-bar-5'
+                      }
+                    >
+                      {doc ? doc.filename : t('docMissing')}
+                    </span>
+                    <label className="inline-flex min-h-11 cursor-pointer items-center text-sm font-medium text-accent-text hover:underline">
+                      {busy ? '…' : t('docUpload')}
+                      <input
+                        type="file"
+                        accept="application/pdf,.pdf"
+                        disabled={uploading !== null}
+                        onChange={(e) => onUpload(kind, lang, e)}
+                        className="sr-only"
+                      />
+                    </label>
+                  </li>
+                );
+              }),
+            )}
+          </ul>
+        ) : null}
+      </section>
+
+      <section aria-labelledby="cercle-inv-title" className="space-y-3">
+        <h3 id="cercle-inv-title" className="font-display text-xl">
+          {t('invTitle')}
+        </h3>
+        {stats?.sender.replyTo ? (
+          <p className="text-sm text-ink-soft">
+            {t('invReplyTo', { address: stats.sender.replyTo })}
+          </p>
+        ) : stats ? (
+          <p role="alert" className="text-sm text-bar-5">
+            {t('invReplyToMissing')}
+          </p>
+        ) : null}
+        {invitation ? (
+          <ul className="space-y-1 text-sm text-ink-soft">
+            {invitation.signatories.map((s) => (
+              <li key={s.key}>
+                {t('invRow', {
+                  name: s.name,
+                  toSend: s.toSend,
+                  noAnswer: s.noAnswer,
+                  accepted: s.accepted,
+                  declined: s.declined,
+                })}
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
 
       <section aria-labelledby="cercle-import-title" className="space-y-3">
         <h3 id="cercle-import-title" className="font-display text-xl">

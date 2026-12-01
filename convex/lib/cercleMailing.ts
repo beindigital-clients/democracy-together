@@ -1,6 +1,7 @@
 import { isEmail, isReservedEmail } from './validation';
 import { normalizeEmail } from './onboarding';
 import { SITE_LOCALES, type SiteLocale } from './locales';
+import { findSignatory } from './cercleSignatories';
 
 // CERCLE DES AMIS — MAILING LIST: pure rules shared by convex/cercleMailing.ts,
 // the campaign engine (convex/newsletter.ts) and the tests.
@@ -63,6 +64,17 @@ export function senderIdentity(): SenderIdentity {
   };
 }
 
+/**
+ * The mailbox of the association that receives the replies to an invitation
+ * (`CERCLE_REPLY_TO`), or null while it is not set. The person the invitation
+ * comes from never receives the replies directly: whoever reads this mailbox
+ * passes on what concerns them.
+ */
+export function cercleReplyTo(): string | null {
+  const raw = envText('CERCLE_REPLY_TO');
+  return raw && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(raw) ? raw : null;
+}
+
 // --- CSV import ------------------------------------------------------------------------
 //
 // One call takes a bounded number of rows (a Convex mutation has limits, and a
@@ -73,12 +85,21 @@ export const IMPORT_BATCH_LABEL_MAX = 80;
 export type ParsedContact = {
   email: string;
   locale?: SiteLocale;
+  // How the person is called (first and last name, or the full name column).
+  name?: string;
+  // Who the invitation comes from: a key of `CERCLE_SIGNATORIES`.
+  signer?: string;
   line: number;
 };
 
+export const NAME_MAX = 120;
+
 export type ParsedContacts = {
   contacts: ParsedContact[];
-  invalid: { line: number; reason: 'INVALID_EMAIL' | 'EMPTY' }[];
+  invalid: {
+    line: number;
+    reason: 'INVALID_EMAIL' | 'EMPTY' | 'UNKNOWN_SIGNER';
+  }[];
   duplicatesInFile: number;
   /** Rows beyond `IMPORT_MAX_ROWS`: not read, to be imported separately. */
   truncated: number;
@@ -86,6 +107,34 @@ export type ParsedContacts = {
 
 const EMAIL_HEADERS = ['email', 'e-mail', 'mail', 'courriel', 'adresse'];
 const LOCALE_HEADERS = ['langue', 'lang', 'locale', 'language', 'idioma'];
+const FIRST_NAME_HEADERS = [
+  'prenom',
+  'prénom',
+  'firstname',
+  'first name',
+  'first_name',
+  'given name',
+];
+const LAST_NAME_HEADERS = [
+  'nom de famille',
+  'lastname',
+  'last name',
+  'last_name',
+  'surname',
+  'family name',
+];
+// `nom` alone is the full name when there is no first-name column, the family
+// name when there is one.
+const NAME_HEADERS = ['nom', 'name', 'nom complet', 'full name', 'fullname'];
+const SIGNER_HEADERS = [
+  'signataire',
+  'signatory',
+  'signer',
+  'de la part de',
+  'invite par',
+  'invité par',
+  'on behalf of',
+];
 
 function splitLine(line: string, separator: string): string[] {
   const out: string[] = [];
@@ -149,10 +198,37 @@ export function parseContactsCsv(text: string): ParsedContacts {
     !lines[0].raw.includes('@');
   let emailCol = 0;
   let localeCol = -1;
+  let firstNameCol = -1;
+  let lastNameCol = -1;
+  let nameCol = -1;
+  let signerCol = -1;
   if (hasHeader) {
     emailCol = firstCells.findIndex((c) => EMAIL_HEADERS.includes(c));
     localeCol = firstCells.findIndex((c) => LOCALE_HEADERS.includes(c));
+    firstNameCol = firstCells.findIndex((c) => FIRST_NAME_HEADERS.includes(c));
+    lastNameCol = firstCells.findIndex((c) => LAST_NAME_HEADERS.includes(c));
+    nameCol = firstCells.findIndex((c) => NAME_HEADERS.includes(c));
+    signerCol = firstCells.findIndex((c) => SIGNER_HEADERS.includes(c));
   }
+  const cell = (cells: string[], col: number) =>
+    col >= 0 ? (cells[col] ?? '').trim() : '';
+  // First + family name, else the full name; a single `nom` next to a
+  // first-name column is the family name.
+  const nameOf = (cells: string[]): string | undefined => {
+    const first = cell(cells, firstNameCol);
+    const last =
+      cell(cells, lastNameCol) || (first ? cell(cells, nameCol) : '');
+    const joined = [first, last].filter(Boolean).join(' ');
+    const full = joined || cell(cells, nameCol);
+    // A name is text to show, not markup: no control characters, bounded.
+    const clean = full
+      // eslint-disable-next-line no-control-regex
+      .replace(/[\u0000-\u001f\u007f<>]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .slice(0, NAME_MAX);
+    return clean || undefined;
+  };
 
   const seen = new Set<string>();
   const rows = hasHeader ? lines.slice(1) : lines;
@@ -176,12 +252,27 @@ export function parseContactsCsv(text: string): ParsedContacts {
       result.duplicatesInFile++;
       continue;
     }
+    // A signatory the association does not know is a mistake to fix, never a
+    // guess: the banner would name the wrong person.
+    const signerText = cell(cells, signerCol);
+    const signer = signerText ? findSignatory(signerText) : null;
+    if (signerText && !signer) {
+      result.invalid.push({ line, reason: 'UNKNOWN_SIGNER' });
+      continue;
+    }
     seen.add(email);
     const wanted = localeCol >= 0 ? (cells[localeCol] ?? '').toLowerCase() : '';
     const locale = (SITE_LOCALES as readonly string[]).includes(wanted)
       ? (wanted as SiteLocale)
       : undefined;
-    result.contacts.push({ email, ...(locale ? { locale } : {}), line });
+    const name = nameOf(cells);
+    result.contacts.push({
+      email,
+      ...(locale ? { locale } : {}),
+      ...(name ? { name } : {}),
+      ...(signer ? { signer: signer.key } : {}),
+      line,
+    });
   }
   return result;
 }

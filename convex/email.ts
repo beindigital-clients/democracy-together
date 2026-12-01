@@ -33,6 +33,11 @@ export function emailProviderStatus(): EmailProviderStatus {
   };
 }
 
+// A file attached to a message, by the address the provider downloads it from
+// (a Convex storage URL). Never the bytes: a message goes out once per
+// recipient, and the provider fetches the file itself.
+export type EmailAttachment = { filename: string; path: string };
+
 export async function sendEmail({
   to,
   subject,
@@ -40,6 +45,8 @@ export async function sendEmail({
   text,
   headers,
   idempotencyKey,
+  replyTo,
+  attachments,
 }: {
   to: string;
   subject: string;
@@ -51,6 +58,9 @@ export async function sendEmail({
   // Provider idempotency key: a send retried with the same key does not
   // go out twice (Resend keeps it for 24 h).
   idempotencyKey?: string;
+  // Where the recipient's reply goes (a mailbox of the association).
+  replyTo?: string;
+  attachments?: EmailAttachment[];
 }) {
   const provider =
     process.env.AUTH_EMAIL_PROVIDER ??
@@ -90,6 +100,8 @@ export async function sendEmail({
         html,
         text: text ?? htmlToText(html),
         ...(headers ? { headers } : {}),
+        ...(replyTo ? { reply_to: replyTo } : {}),
+        ...(attachments?.length ? { attachments } : {}),
       }),
     });
     if (!res.ok) {
@@ -135,7 +147,26 @@ export type BatchMessage = {
   subject: string;
   html: string;
   headers?: Record<string, string>;
+  replyTo?: string;
+  // Resend's batch endpoint takes NO attachments: a message that carries some
+  // is sent on its own (see `sendEmailBatch`).
+  attachments?: EmailAttachment[];
 };
+
+// Pause between two single sends, so that a run of messages with attachments
+// stays under the provider's request rate (2 per second by default). The
+// variable exists for the tests; production keeps the default.
+const SINGLE_SEND_PAUSE_MS = 600;
+const SINGLE_SEND_RETRIES = 2;
+
+function singleSendPauseMs(): number {
+  const raw = process.env.EMAIL_SINGLE_SEND_PAUSE_MS;
+  const n = raw === undefined || raw.trim() === '' ? NaN : Number(raw);
+  return Number.isFinite(n) && n >= 0 ? n : SINGLE_SEND_PAUSE_MS;
+}
+
+const sleep = (ms: number) =>
+  ms > 0 ? new Promise<void>((r) => setTimeout(r, ms)) : Promise.resolve();
 
 export type BatchResult =
   { ok: true; id?: string } | { ok: false; error: string };
@@ -148,6 +179,79 @@ export class TransientEmailError extends Error {
     super(message);
     this.name = 'TransientEmailError';
   }
+}
+
+// Messages with attachments: one request each (`POST /emails`), paced, each with
+// its own idempotency key derived from the call's. A rate or outage answer is
+// retried a few times with the SAME key (a send that went out is never doubled);
+// after that the message is reported as failed, never as sent, and the caller
+// decides whether to try again. Nothing is thrown: the messages already sent in
+// this call must not be lost to a later failure.
+async function sendOneByOneWithAttachments(
+  messages: BatchMessage[],
+  idempotencyKey: string,
+  from: string,
+): Promise<BatchResult[]> {
+  const out: BatchResult[] = [];
+  for (let i = 0; i < messages.length; i++) {
+    const m = messages[i];
+    if (i > 0) await sleep(singleSendPauseMs());
+    const body = JSON.stringify({
+      from,
+      to: [m.to],
+      subject: m.subject,
+      html: m.html,
+      text: htmlToText(m.html),
+      ...(m.headers ? { headers: m.headers } : {}),
+      ...(m.replyTo ? { reply_to: m.replyTo } : {}),
+      ...(m.attachments?.length ? { attachments: m.attachments } : {}),
+    });
+    let result: BatchResult | null = null;
+    for (let attempt = 0; attempt <= SINGLE_SEND_RETRIES; attempt++) {
+      if (attempt > 0) await sleep(singleSendPauseMs() * (attempt + 1));
+      let res: Response;
+      try {
+        res = await fetch('https://api.resend.com/emails', {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${process.env.AUTH_RESEND_KEY}`,
+            'Content-Type': 'application/json',
+            'Idempotency-Key': `${idempotencyKey}:${i}`,
+          },
+          body,
+        });
+      } catch (err) {
+        result = {
+          ok: false,
+          error:
+            `Resend injoignable : ${err instanceof Error ? err.message : String(err)}`.slice(
+              0,
+              300,
+            ),
+        };
+        continue;
+      }
+      if (res.status === 429 || res.status >= 500) {
+        result = { ok: false, error: `Resend ${res.status}` };
+        continue;
+      }
+      if (!res.ok) {
+        // Permanent rejection of this message: no retry.
+        result = {
+          ok: false,
+          error: `Resend ${res.status}: ${(await res.text()).slice(0, 300)}`,
+        };
+        break;
+      }
+      const json = (await res.json().catch(() => null)) as {
+        id?: string;
+      } | null;
+      result = { ok: true, id: json?.id };
+      break;
+    }
+    out.push(result ?? { ok: false, error: 'SEND_FAILED' });
+  }
+  return out;
 }
 
 export async function sendEmailBatch(
@@ -166,6 +270,11 @@ export async function sendEmailBatch(
     const from =
       process.env.AUTH_EMAIL_FROM ??
       'Democracy Together <onboarding@resend.dev>';
+    // The batch endpoint takes no attachment: when any message carries one,
+    // the whole call goes out message by message.
+    if (messages.some((m) => m.attachments?.length)) {
+      return sendOneByOneWithAttachments(messages, idempotencyKey, from);
+    }
     let res: Response;
     try {
       res = await fetch('https://api.resend.com/emails/batch', {
@@ -183,6 +292,7 @@ export async function sendEmailBatch(
             html: m.html,
             text: htmlToText(m.html),
             ...(m.headers ? { headers: m.headers } : {}),
+            ...(m.replyTo ? { reply_to: m.replyTo } : {}),
           })),
         ),
       });

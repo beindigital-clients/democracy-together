@@ -197,6 +197,11 @@ export const cercleTables = {
     importedAt: v.optional(v.number()),
     importedBy: v.optional(v.id('users')),
     importBatch: v.optional(v.string()),
+    // Imported contacts of an INVITATION: how the person is greeted, and who
+    // the invitation comes from (a key of `CERCLE_SIGNATORIES`). Without a
+    // signatory the contact gets the generic confirmation message instead.
+    name: v.optional(v.string()),
+    invitedBy: v.optional(v.string()),
     // PROOF OF CONSENT (GDPR art. 7.1): `request` contacts carry the versions
     // of the notice accepted at the form; `import` contacts carry the click.
     consent: v.optional(
@@ -216,6 +221,28 @@ export const cercleTables = {
     // contacts still to be asked.
     .index('by_status_and_expiry', ['status', 'confirmExpiresAt'])
     .index('by_status_and_toAsk', ['status', 'toAsk']),
+
+  // THE FILES ATTACHED TO THE INVITATION (brochure, presentation note, the two
+  // annexes), one row per document and language. Uploaded by an administrator
+  // (convex/cercleDocuments.ts), which checks size and PDF signature before
+  // the row exists. The invitation is only sent to a person when the four
+  // documents exist in their language: no message goes out without them.
+  cercleDocuments: defineTable({
+    kind: v.union(
+      v.literal('brochure'),
+      v.literal('note'),
+      v.literal('annex1'),
+      v.literal('annex2'),
+    ),
+    // The letter, and so its documents, exist in French and English.
+    locale: v.union(v.literal('fr'), v.literal('en')),
+    storageId: v.id('_storage'),
+    // The name the recipient sees on the attachment.
+    filename: v.string(),
+    size: v.number(),
+    uploadedAt: v.number(),
+    uploadedBy: v.optional(v.id('users')),
+  }).index('by_kind_and_locale', ['kind', 'locale']),
 
   // WHEN THE LAST "A REQUEST IS WAITING" E-MAIL WENT (singleton row), so that a
   // burst of requests tells the team once, not once each. Holds no personal
