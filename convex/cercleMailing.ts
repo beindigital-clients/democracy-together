@@ -342,8 +342,8 @@ export const sendConfirmations = mutation({
       .first();
     if (!toAsk) return { queued: 0 };
     // An INVITATION (a contact with a signatory) is only sent when it can go
-    // whole: replies go to a mailbox of the association, and the four
-    // documents exist in the language of every contact still to be invited.
+    // whole: replies go to a mailbox of the association, and the
+    // brochure exists in the language of every contact still to be invited.
     // Checked here, before anything is queued, so that the president learns
     // what is missing instead of finding failures afterwards.
     const waiting = await ctx.db
@@ -506,9 +506,9 @@ export const _confirmationWave = internalAction({
       : null;
 
     // Each recipient gets either their invitation (a contact with a signatory:
-    // the letter, replies to the association's mailbox, the four documents
+    // the letter, replies to the association's mailbox, the brochure
     // attached) or the generic confirmation message. An invitation that cannot
-    // go WHOLE — unknown signatory, no reply mailbox, a document missing in
+    // go WHOLE — unknown signatory, no reply mailbox, the brochure missing in
     // their language — is NOT sent at all: it is reported as failed and the
     // contact stays to be invited. No message leaves without its attachments.
     type Prepared =

@@ -12,6 +12,7 @@ import { requireNetworkRole } from './lib/rbac';
 import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
 import {
+  ATTACHMENT_FILENAME,
   DOCUMENT_KINDS,
   DOCUMENT_MAX_BYTES,
   type DocumentKind,
@@ -20,19 +21,12 @@ import {
 
 // THE FILES ATTACHED TO THE INVITATION TO THE CERCLE.
 //
-// Four documents, in French and in English: the brochure, the presentation
-// note, annex 1 (examples of Cercle messages) and annex 2 (an example of a
-// KOHOP contribution). An administrator uploads them from the Cercle's mailing
-// screen; the invitation is attached to the message of every recipient, and a
-// recipient whose language lacks one of them gets NO invitation: a message
-// that promises attachments never leaves without them.
+// One document, in French and in English: the "Plaquette Cercle des amis". An
+// administrator uploads it from the Cercle's mailing screen; it is attached to
+// the message of every recipient, and a recipient whose language lacks it gets
+// NO invitation: a message that promises an attachment never leaves without it.
 
-const kindValidator = v.union(
-  v.literal('brochure'),
-  v.literal('note'),
-  v.literal('annex1'),
-  v.literal('annex2'),
-);
+const kindValidator = v.literal('brochure');
 const langValidator = v.union(v.literal('fr'), v.literal('en'));
 
 async function registerImpl(
@@ -47,7 +41,7 @@ async function registerImpl(
 ): Promise<void> {
   const file = await ctx.db.system.get('_storage', args.storageId);
   if (!file) throw new ConvexError('FILE_NOT_FOUND');
-  // A PDF, of a size an e-mail can carry four of (the provider's limit is 40 MB
+  // A PDF, of a size an e-mail can carry (the provider's limit is 40 MB
   // for the whole message, after encoding).
   if (file.contentType !== 'application/pdf') {
     await ctx.storage.delete(args.storageId);
@@ -158,10 +152,13 @@ export const listDocuments = query({
   ),
   handler: async (ctx) => {
     await requireNetworkRole(ctx, 'admin');
-    // At most 4 kinds x 2 languages.
-    const rows = await ctx.db.query('cercleDocuments').take(50);
+    // At most 1 kind x 2 languages (rows of the retired kinds are ignored).
+    const rows = await ctx.db
+      .query('cercleDocuments')
+      .withIndex('by_kind_and_locale', (q) => q.eq('kind', 'brochure'))
+      .take(10);
     return rows.map((r) => ({
-      kind: r.kind,
+      kind: 'brochure' as const,
       locale: r.locale,
       filename: r.filename,
       size: r.size,
@@ -197,9 +194,9 @@ export const _registerDocument = internalMutation({
 // --- What the sending reads --------------------------------------------------------------
 
 /**
- * The four attachments of an invitation in one language, as addresses the
- * mail provider downloads from, in the order the message announces them. Null
- * when one of the four is missing: nothing is sent in that language.
+ * The attachment of an invitation in one language, as an address the mail
+ * provider downloads from, under the name the recipient sees. Null when it is
+ * missing: nothing is sent in that language.
  */
 async function filesFor(
   ctx: QueryCtx,
@@ -216,7 +213,7 @@ async function filesFor(
     if (!row) return null;
     const path = await ctx.storage.getUrl(row.storageId);
     if (!path) return null;
-    out.push({ kind, filename: row.filename, path });
+    out.push({ kind, filename: ATTACHMENT_FILENAME[locale], path });
   }
   return out;
 }

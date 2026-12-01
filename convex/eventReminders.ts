@@ -251,7 +251,7 @@ export const sendDueReminders = internalAction({
   handler: async (ctx): Promise<{ processed: number; visio: number }> => {
     const now = Date.now();
     const siteUrl =
-      process.env.SITE_URL ?? 'https://democracy-together.vercel.app';
+      process.env.SITE_URL ?? 'https://beta.democracy-together.org';
     const due = await ctx.runQuery(internal.eventReminders._dueReminders, {
       now,
     });
