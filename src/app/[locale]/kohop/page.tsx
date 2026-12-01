@@ -7,6 +7,7 @@ import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/reveal';
 import { DataUnavailable } from '@/components/ui/data-unavailable';
 import { PublicCard } from '@/components/kohop/public-card';
+import { KohopWordmark } from '@/components/kohop/kohop-logo';
 import { fetchOrFallback } from '@/lib/convex-fallback';
 import { alternatesFor } from '@/lib/seo';
 import { vocabulary } from '@/i18n/vocabulary';
@@ -93,6 +94,7 @@ export default async function KohopListPage({
       <header className="border-b border-line">
         <div className={`${WRAP} pb-10 pt-6`}>
           <Reveal>
+            <KohopWordmark className="mb-5" />
             <h1 className="max-w-[24ch] font-display text-[clamp(30px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.015em]">
               {t('listTitle')}
             </h1>

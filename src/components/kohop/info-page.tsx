@@ -1,6 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/reveal';
+import { KohopWordmark } from './kohop-logo';
 
 const WRAP = 'mx-auto w-full max-w-[1180px] px-4 sm:px-6';
 
@@ -34,6 +35,7 @@ export async function KohopInfoPage({
       <header className="border-b border-line">
         <div className={`${WRAP} pb-10 pt-6`}>
           <Reveal>
+            <KohopWordmark className="mb-5" />
             <h1 className="max-w-[24ch] font-display text-[clamp(30px,4.2vw,48px)] font-medium leading-[1.08] tracking-[-0.015em]">
               {title}
             </h1>
