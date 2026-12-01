@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Les couches de l'application Democracy Together</title>
+<style>
+  :root {
+    --indigo: #162a55;
+    --indigo-soft: #2c4378;
+    --orange: #e8891d;
+    --orange-tint: #fdf1e1;
+    --ink: #1c2230;
+    --muted: #5b6475;
+    --line: #d9dde6;
+    --paper: #ffffff;
+    --tint: #f3f5fa;
+  }
+  @page { size: A4; margin: 16mm 16mm 18mm; }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 9.8pt/1.42 -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+  h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; color: var(--indigo); margin: 0; font-weight: 600; }
+  h1 { font-size: 24pt; line-height: 1.15; }
+  h2 { font-size: 15pt; margin: 0 0 4pt; }
+  h3 { font-size: 11pt; margin: 10pt 0 3pt; }
+  p { margin: 0 0 6pt; }
+  ul { margin: 0 0 6pt; padding-left: 15pt; }
+  li { margin: 0 0 2pt; }
+  .eyebrow { font: 600 8pt/1 ui-monospace, Menlo, monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--orange); margin-bottom: 6pt; }
+  .meta { color: var(--muted); font-size: 9pt; margin-top: 8pt; }
+  .lead { font-size: 11.5pt; color: var(--ink); margin-top: 10pt; }
+  .page { break-after: page; }
+  .page:last-child { break-after: auto; }
+  .cover { padding-bottom: 6pt; border-bottom: 2px solid var(--orange); margin-bottom: 12pt; }
+  .how { background: var(--tint); border-left: 3px solid var(--indigo); padding: 6pt 10pt; margin: 0 0 9pt; font-size: 9.5pt; }
+  .layer { border: 1px solid var(--line); border-radius: 6px; margin: 0 0 9pt; break-inside: avoid; overflow: hidden; }
+  .layer > header { background: var(--indigo); color: #fff; padding: 7pt 10pt; display: flex; gap: 10pt; align-items: baseline; }
+  .layer > header .n { font: 700 9pt/1 ui-monospace, Menlo, monospace; color: var(--orange); letter-spacing: .08em; white-space: nowrap; }
+  .layer > header h2 { color: #fff; margin: 0; font-size: 13pt; }
+  .layer .body { padding: 6pt 10pt 2pt; display: grid; grid-template-columns: 1fr 1fr; gap: 0 16pt; }
+  .layer p, .layer ul { margin-bottom: 4pt; }
+  .layer .full { grid-column: 1 / -1; }
+  .layer h3 { margin-top: 4pt; font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 8.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--indigo-soft); }
+  .layer.aside > header { background: var(--orange); }
+  .layer.aside > header .n { color: var(--indigo); }
+  .layer.aside > header h2 { color: var(--indigo); }
+  .layer.off > header { background: var(--indigo-soft); }
+  table { width: 100%; border-collapse: collapse; font-size: 9pt; margin: 4pt 0 8pt; }
+  th, td { text-align: left; vertical-align: top; padding: 3.5pt 7pt; border-bottom: 1px solid var(--line); }
+  th { background: var(--tint); color: var(--indigo); font-weight: 600; font-size: 9pt; }
+  .tag { display: inline-block; font-size: 8pt; padding: 1pt 5pt; border-radius: 8px; background: var(--orange-tint); color: #8a4a05; border: 1px solid #f2cf9f; white-space: nowrap; }
+  .faq dt { font-weight: 600; color: var(--indigo); margin-top: 8pt; }
+  .faq dd { margin: 2pt 0 0; }
+  footer.note { margin-top: 14pt; padding-top: 8pt; border-top: 1px solid var(--line); color: var(--muted); font-size: 8.5pt; }
+  svg { display: block; width: 100%; height: auto; }
+  svg text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+</style>
+</head>
+<body>
+
+<!-- PAGE 1 : couverture et organigramme -->
+<section class="page">
+  <div class="cover">
+    <div class="eyebrow">Democracy Together · Guide interne</div>
+    <h1>Comprendre l'application,<br>couche par couche</h1>
+    <p class="lead">Ce guide explique à qui sert chaque partie de l'application, qui y entre, ce qu'on peut y faire et qui s'en occupe. Il est écrit pour les bénévoles de l'équipe, pour qu'on n'ait plus besoin de le réexpliquer à chaque question.</p>
+    <p class="meta">Version de travail du 28 novembre 2026, établie d'après l'état de la plateforme à cette date. Les noms de responsables sont une proposition : ils sont à valider avec Philippe Kourilsky et Abdou Samb.</p>
+  </div>
+
+  <h2>L'organigramme en un coup d'œil</h2>
+  <p>L'application s'organise en couches d'accès. On entre par le bas, puis on monte selon son rôle. Chaque couche de 2 à 5 reprend tout ce que permet celle du dessous. La couche 1, le Cercle des Amis, est à part : elle ouvre deux portes précises sans faire de la personne un membre.</p>
+
+  <svg viewBox="0 0 740 560" role="img" aria-label="Organigramme des couches de l'application, de l'administration au site public, avec le Cercle des Amis à part">
+    <g>
+      <rect x="20" y="10"  width="470" height="58" rx="8" fill="#162a55"/>
+      <text x="38" y="34" fill="#e8891d" font-size="11" font-weight="700" letter-spacing="1.2">COUCHE 5</text>
+      <text x="38" y="55" fill="#fff" font-size="15" font-weight="600">Administration</text>
+      <text x="190" y="45" fill="#cfd6e6" font-size="11">Comptes · demandes du Cercle · finances</text>
+
+      <rect x="20" y="78" width="470" height="58" rx="8" fill="#2c4378"/>
+      <text x="38" y="102" fill="#e8891d" font-size="11" font-weight="700" letter-spacing="1.2">COUCHE 4</text>
+      <text x="38" y="123" fill="#fff" font-size="15" font-weight="600">Édition et KOHOP</text>
+      <text x="190" y="113" fill="#dbe1ee" font-size="11">Contenus du site · newsletter · textes KOHOP</text>
+
+      <rect x="20" y="146" width="470" height="58" rx="8" fill="#41598f"/>
+      <text x="38" y="170" fill="#ffd9a8" font-size="11" font-weight="700" letter-spacing="1.2">COUCHE 3</text>
+      <text x="38" y="191" fill="#fff" font-size="15" font-weight="600">Modération</text>
+      <text x="190" y="181" fill="#e6ebf5" font-size="11">Candidatures · signalements · programmes</text>
+
+      <rect x="20" y="214" width="470" height="58" rx="8" fill="#5b74a8"/>
+      <text x="38" y="238" fill="#fff0d9" font-size="11" font-weight="700" letter-spacing="1.2">COUCHE 2</text>
+      <text x="38" y="259" fill="#fff" font-size="15" font-weight="600">Membres</text>
+      <text x="190" y="249" fill="#eef2fa" font-size="11">Annuaire · espaces · publier · relire</text>
+
+      <rect x="20" y="282" width="470" height="58" rx="8" fill="#e9edf6" stroke="#c6cde0"/>
+      <text x="38" y="306" fill="#c46f0c" font-size="11" font-weight="700" letter-spacing="1.2">NIVEAU 0</text>
+      <text x="38" y="327" fill="#162a55" font-size="15" font-weight="600">Compte de base</text>
+      <text x="190" y="317" fill="#4b5568" font-size="11">Profil · messages · cotisation · programmes</text>
+
+      <rect x="20" y="350" width="470" height="48" rx="8" fill="#fff" stroke="#c6cde0" stroke-dasharray="5 4"/>
+      <text x="38" y="372" fill="#c46f0c" font-size="11" font-weight="700" letter-spacing="1.2">SANS COMPTE</text>
+      <text x="38" y="389" fill="#162a55" font-size="13" font-weight="600">Site public</text>
+      <text x="190" y="385" fill="#4b5568" font-size="11">Lecture du site et de KOHOP · don · contact</text>
+    </g>
+
+    <g>
+      <rect x="520" y="214" width="200" height="126" rx="8" fill="#e8891d"/>
+      <text x="536" y="238" fill="#162a55" font-size="11" font-weight="700" letter-spacing="1.2">COUCHE 1</text>
+      <text x="536" y="260" fill="#162a55" font-size="15" font-weight="700">Cercle des Amis</text>
+      <text x="536" y="282" fill="#3a2406" font-size="11.5">Un statut, pas un rang.</text>
+      <text x="536" y="300" fill="#3a2406" font-size="11.5">Espace privé du Cercle</text>
+      <text x="536" y="318" fill="#3a2406" font-size="11.5">+ écrire pour KOHOP</text>
+      <path d="M520 277 H490" stroke="#e8891d" stroke-width="2" stroke-dasharray="4 3"/>
+      <path d="M520 309 H490" stroke="#e8891d" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="520" y="206" fill="#4b5568" font-size="10.5">S'ajoute au compte de base</text>
+      <text x="520" y="360" fill="#4b5568" font-size="10.5">Les membres y ont déjà accès</text>
+    </g>
+
+    <g>
+      <rect x="20" y="428" width="700" height="112" rx="8" fill="#fff" stroke="#162a55" stroke-width="1.4"/>
+      <text x="38" y="452" fill="#162a55" font-size="12" font-weight="700" letter-spacing="1">HORS APPLICATION : LA GOUVERNANCE DE L'ASSOCIATION</text>
+      <text x="38" y="476" fill="#2a3144" font-size="12">Conseil d'administration · Comité d'honneur · Fondateurs · Responsables fonctionnels bénévoles</text>
+      <text x="38" y="498" fill="#2a3144" font-size="12">Correspondants locaux, territoriaux et thématiques : prévus par la note de présentation,</text>
+      <text x="38" y="516" fill="#2a3144" font-size="12">mais l'application n'a pas encore de rôle pour eux.</text>
+      <rect x="560" y="440" width="150" height="26" rx="13" fill="#fdf1e1" stroke="#f2cf9f"/>
+      <text x="635" y="457" text-anchor="middle" fill="#8a4a05" font-size="11" font-weight="600">À décider ensemble</text>
+    </g>
+  </svg>
+</section>
+
+<!-- PAGE 2 : niveau 0 et couche 1 -->
+<section class="page">
+  <div class="how">
+    <strong>Comment lire les fiches.</strong> Chaque fiche dit à quoi sert la couche, qui y entre et comment, ce qu'on y fait, ce qu'on n'y fait pas, et qui s'en occupe. Le mot « rang » désigne le niveau d'un compte (visiteur, membre, modérateur, éditeur, administrateur). Le mot « statut » désigne un accès particulier qui ne change pas le rang.
+  </div>
+
+  <article class="layer off">
+    <header><span class="n">NIVEAU 0</span><h2>Le site public et le compte de base</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>C'est la vitrine du réseau et sa porte d'entrée. Tout le monde peut lire sans compte. Créer un compte gratuit donne le rang « visiteur ».</p>
+      </div>
+      <div>
+        <h3>Sans compte, on peut</h3>
+        <ul>
+          <li>lire le site : présentation, actualités, événements, réseau, thématiques, partenaires, presse, rapports ;</li>
+          <li>lire KOHOP, dont l'accès est libre ;</li>
+          <li>s'inscrire à la newsletter, faire un don, écrire à l'équipe ;</li>
+          <li>demander à rejoindre le Cercle des Amis ;</li>
+          <li>créer un compte.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Avec un compte de base, on peut</h3>
+        <ul>
+          <li>tenir son profil et sa sécurité (mot de passe, double authentification) ;</li>
+          <li>recevoir des notifications et envoyer des messages ;</li>
+          <li>suivre les programmes ouverts avant l'adhésion : espace jeunes, mentorat, parcours d'apprentissage ;</li>
+          <li>régler une cotisation ou un don, et demander l'adhésion.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>On ne peut pas</h3>
+        <p>Consulter l'annuaire des membres, entrer dans les espaces de travail, publier un texte.</p>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>L'équipe de modération répond aux messages de contact. Les contenus publics sont tenus par l'édition (couche 4).</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="layer aside">
+    <header><span class="n">COUCHE 1</span><h2>Le Cercle des Amis</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>Réunir les personnes proches du réseau, sans qu'elles aient à adhérer. Les Amis forment un cercle privé : ils lisent les contributions réservées au Cercle, et ils peuvent écrire pour KOHOP. La lettre de Philippe Kourilsky et d'Abdou Samb leur promet cette possibilité d'écrire dès maintenant.</p>
+      </div>
+      <div>
+        <h3>Comment on y entre</h3>
+        <ul>
+          <li>On remplit la demande en ligne : nom, e-mail, CV en PDF, acceptation de la charte et de la notice.</li>
+          <li>Un administrateur décide. À l'approbation, le compte est créé et un e-mail d'invitation part. On se connecte avec un code à usage unique.</li>
+          <li>En cas de refus, le CV est supprimé aussitôt.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on peut faire</h3>
+        <ul>
+          <li>Entrer dans l'espace privé du Cercle.</li>
+          <li>Déposer un texte sur KOHOP en tant qu'auteur.</li>
+          <li>Tout ce que permet le compte de base.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on ne peut pas faire</h3>
+        <p>Un Ami n'est pas un membre. Il n'a ni l'annuaire, ni les espaces de travail, ni la publication dans la bibliothèque ou la Tribune, ni la relecture pour KOHOP.</p>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>Le président et les administrateurs traitent les demandes sur l'écran « Cercle » de l'administration. Seuls les administrateurs voient les CV, et chaque ouverture est inscrite au journal. Philippe Kourilsky doit valider les accès, à confirmer.</p>
+      </div>
+      <div class="full">
+        <p><span class="tag">Bon à savoir</span> Un membre n'a pas besoin de faire une demande : il a déjà accès au Cercle. Retirer le statut d'Ami à un membre ne change pas son rang.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- PAGE 3 : membres et modération -->
+<section class="page">
+  <article class="layer">
+    <header><span class="n">COUCHE 2</span><h2>Les membres</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>C'est le cœur du réseau. Les membres se retrouvent, travaillent ensemble et publient.</p>
+      </div>
+      <div>
+        <h3>Comment on y entre</h3>
+        <ul>
+          <li>On demande l'adhésion depuis son compte.</li>
+          <li>L'équipe de modération examine la candidature dans l'écran « Candidatures ».</li>
+          <li>Une fois la candidature acceptée, le compte passe au rang « membre ».</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on peut faire</h3>
+        <ul>
+          <li>Consulter l'annuaire des membres et entrer dans les espaces de travail.</li>
+          <li>Publier : une seule porte d'entrée oriente vers la bibliothèque, la Tribune ou un manuscrit KOHOP.</li>
+          <li>Suivre l'état de chacun de ses textes.</li>
+          <li>Relire les textes d'autres auteurs pour KOHOP, sur invitation.</li>
+          <li>Répondre à des appels à projets, participer aux évaluations, tenir la fiche de son organisation (think tank).</li>
+          <li>Entrer dans l'espace du Cercle et écrire pour KOHOP.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on ne peut pas faire</h3>
+        <p>Entrer dans l'administration, décider de la publication d'un texte, modifier les droits d'un autre compte.</p>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>La modération valide les candidatures et surveille les textes de la Tribune. Un administrateur peut suspendre un compte.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="layer">
+    <header><span class="n">COUCHE 3</span><h2>La modération</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>Faire vivre le réseau au quotidien. Cette couche donne l'accès à l'administration, dans laquelle les écrans sont rangés par domaine. Un modérateur voit trois groupes : pilotage, modération, programmes.</p>
+      </div>
+      <div>
+        <h3>Ce qu'on peut faire</h3>
+        <ul>
+          <li>Suivre le tableau de bord et l'impact du réseau.</li>
+          <li>Traiter les files d'attente : candidatures d'adhésion, textes proposés, Tribune, signalements, messages signalés, messages de contact, fiches d'organisations.</li>
+          <li>Piloter les programmes : jeunes, mentorat, projets, événements.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Ce qu'on ne peut pas faire</h3>
+        <p>Publier des contenus éditoriaux, envoyer la newsletter, gérer les finances ou les comptes. Un compte de l'équipe peut être soumis à une double authentification obligatoire.</p>
+      </div>
+      <div>
+        <h3>Qui l'accorde</h3>
+        <p>Un administrateur, depuis l'écran « Utilisateurs ».</p>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>Proposition : la coordination générale, pour le suivi des candidatures, des contacts et des programmes. À décider.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- PAGE 4 : édition et administration -->
+<section class="page">
+  <article class="layer">
+    <header><span class="n">COUCHE 4</span><h2>L'édition et KOHOP</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>Tenir les contenus du site et garantir la qualité de KOHOP. Deux choses s'y côtoient : le rang « éditeur », et la fonction de « chef de relecture ».</p>
+      </div>
+      <div>
+        <h3>Le rang éditeur permet de</h3>
+        <ul>
+          <li>gérer les contenus : actualités, événements, replays, partenaires, presse, thématiques, médiathèque ;</li>
+          <li>tenir la boîte à outils et les parcours d'apprentissage ;</li>
+          <li>préparer la newsletter et les rapports annuels.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>La fonction de chef de relecture permet de</h3>
+        <ul>
+          <li>ouvrir l'écran KOHOP de l'administration ;</li>
+          <li>décider de la suite de chaque texte, jusqu'à la publication, programmée ou immédiate, ou son retrait.</li>
+        </ul>
+        <p>Seuls le chef de relecture et les administrateurs peuvent valider une publication. La fonction est accordée par un administrateur, sur un compte d'au moins le rang de modérateur.</p>
+      </div>
+      <div class="full">
+        <h3>Le parcours d'un texte KOHOP</h3>
+        <p>L'auteur, membre ou Ami, dépose son texte. Il propose trois relecteurs pour en obtenir au moins deux. Une fois les analyses reçues, l'auteur révise son texte. Le chef de relecture décide, puis le texte passe en mise en forme et en épreuve, devient prêt, et est publié. L'auteur peut retirer son texte tant qu'il n'est pas publié.</p>
+        <p>L'accès au dépôt est aujourd'hui « ouvert » à tous les auteurs. Il existe aussi un mode « pilote », qui le réserve aux organisations listées.</p>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>Proposition : David Ojcius, rédacteur en chef de KOHOP, comme chef de relecture. À confirmer.</p>
+      </div>
+    </div>
+  </article>
+
+  <article class="layer">
+    <header><span class="n">COUCHE 5</span><h2>L'administration</h2></header>
+    <div class="body">
+      <div class="full">
+        <h3>À quoi elle sert</h3>
+        <p>Décider qui a accès à quoi, et suivre l'argent. Cette couche reprend tout ce qui précède et ajoute les écrans les plus sensibles. Elle ne doit être donnée qu'à très peu de personnes.</p>
+      </div>
+      <div>
+        <h3>Ce qu'on peut faire en plus</h3>
+        <ul>
+          <li>Gérer les comptes : rôles, statut d'Ami, fonction de chef de relecture, suspension.</li>
+          <li>Décider des demandes d'accès au Cercle.</li>
+          <li>Consulter le journal des actions sensibles.</li>
+          <li>Suivre les finances : cotisations, dons, remboursements, tarifs.</li>
+          <li>Régler la modération automatique par intelligence artificielle.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Qui s'en occupe</h3>
+        <p>Proposition : Abdou Samb (président) et Mamadou Seck (responsable informatique). Pour les finances, Armelle Chapalain (trésorière) a besoin d'un accès, à décider.</p>
+      </div>
+    </div>
+  </article>
+</section>
+
+<!-- PAGE 5 : hors application, responsables, FAQ -->
+<section class="page">
+  <article class="layer off">
+    <header><span class="n">HORS APPLICATION</span><h2>La gouvernance de l'association</h2></header>
+    <div class="body">
+      <div class="full">
+        <p>Le conseil d'administration, le comité d'honneur, les fondateurs et les responsables fonctionnels bénévoles tiennent leurs rôles des statuts et de la note de présentation. Ils n'ont pas besoin d'un rôle particulier dans l'application, et leur place n'y est pas gérée.</p>
+        <p><strong>Les correspondants locaux, territoriaux et thématiques</strong> sont prévus par la note de présentation (section 04), avec un futur Collège des correspondants. L'application n'a aujourd'hui aucun rôle ni statut pour eux. Avant de les inviter, il faut décider comment les représenter : un statut comme celui d'Ami, un rôle propre, ou un simple suivi hors application.</p>
+      </div>
+    </div>
+  </article>
+
+  <h2>Qui est où : une proposition</h2>
+  <p>Les fonctions viennent de la note de présentation. La dernière colonne est une proposition, à valider.</p>
+  <table>
+    <thead><tr><th>Personne</th><th>Fonction</th><th>Couche proposée</th></tr></thead>
+    <tbody>
+      <tr><td>Abdou Samb</td><td>Président</td><td>Administration. Décide des demandes du Cercle.</td></tr>
+      <tr><td>Philippe Kourilsky</td><td>Cofondateur, vice-président</td><td>À décider : compte administrateur, ou avis donné hors application sur les demandes du Cercle.</td></tr>
+      <tr><td>Mamadou Seck</td><td>Responsable informatique</td><td>Administration, côté technique.</td></tr>
+      <tr><td>David Ojcius</td><td>Rédacteur en chef de KOHOP</td><td>Édition, avec la fonction de chef de relecture.</td></tr>
+      <tr><td>Cindy Meuric</td><td>Coordinatrice générale</td><td>Modération. À décider.</td></tr>
+      <tr><td>Armelle Chapalain</td><td>Secrétaire générale et trésorière</td><td>Accès aux finances. À décider.</td></tr>
+      <tr><td>Samuel Valcke</td><td>Référent juridique</td><td>Aucun compte nécessaire.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Questions fréquentes</h2>
+  <dl class="faq">
+    <dt>Un Ami est-il un membre ?</dt>
+    <dd>Non. Il a l'espace du Cercle et peut écrire pour KOHOP. Il n'a ni l'annuaire, ni les espaces de travail.</dd>
+    <dt>Qui peut écrire pour KOHOP ?</dt>
+    <dd>Les membres et les Amis. La note de présentation dit « les membres du réseau et les Amis du Cercle ».</dd>
+    <dt>Qui peut publier un texte KOHOP ?</dt>
+    <dd>Le chef de relecture et les administrateurs, et personne d'autre.</dd>
+    <dt>Où voit-on les demandes d'entrée dans le Cercle ?</dt>
+    <dd>Dans l'écran « Cercle » de l'administration, réservé aux administrateurs.</dd>
+    <dt>Comment donner un rôle à quelqu'un ?</dt>
+    <dd>Un administrateur le fait depuis l'écran « Utilisateurs ».</dd>
+  </dl>
+
+  <footer class="note">Sources : le schéma des comptes et les règles d'accès de la plateforme au 28 novembre 2026, et la note de présentation de Democracy Together. À mettre à jour si les droits changent.</footer>
+</section>
+
+</body>
+</html>
