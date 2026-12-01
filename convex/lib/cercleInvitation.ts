@@ -54,7 +54,6 @@ type Letter = {
   noNote: string;
   siteTitle: string;
   site: string;
-  annexes: string;
   close: string;
   signoff: string;
   attachments: string;
@@ -72,7 +71,7 @@ const LETTERS: Record<LetterLocale, Letter> = {
       'Ce message vous est adressé de la part de <strong>{name}</strong>, {title}. Pour lui écrire, répondez simplement à ce message : l’association le lui transmettra.',
     intro: [
       'Chère amie, cher ami,',
-      'Vous trouverez ci-joint la plaquette et la note de présentation de Democracy Together. La plaquette existe pour l’instant en trois langues, et elle grandira avec le projet.',
+      'Vous trouverez ci-joint la plaquette du Cercle des amis de Democracy Together. Elle grandira avec le projet.',
       'Et le projet démarre sous d’excellents auspices !',
       'Il n’en est qu’à ses débuts, et pourtant il suscite déjà beaucoup d’intérêt, souvent un véritable enthousiasme. Presque toutes les personnes à qui nous en avons parlé nous ont dit oui tout de suite.',
     ],
@@ -105,7 +104,7 @@ const LETTERS: Record<LetterLocale, Letter> = {
       {
         title: 'En parler autour de vous',
         paragraphs: [
-          'Si vous pensez à des amis de confiance que l’initiative pourrait intéresser, parlez-leur-en et faites-leur suivre cette lettre, la plaquette et la note de présentation. Pourquoi ne pas les encourager, eux aussi, à écrire pour KOHOP ?',
+          'Si vous pensez à des amis de confiance que l’initiative pourrait intéresser, parlez-leur-en et faites-leur suivre cette lettre et la plaquette. Pourquoi ne pas les encourager, eux aussi, à écrire pour KOHOP ?',
         ],
         link: null,
       },
@@ -131,14 +130,11 @@ const LETTERS: Record<LetterLocale, Letter> = {
     noNote:
       'Si l’invitation ne vous intéresse pas, « Non merci » nous le fait savoir, et nous ne vous écrirons plus.',
     siteTitle: 'Un mot sur le site',
-    site: 'Pour l’instant, le site de Democracy Together n’est pas encore public. Il se trouve à une adresse provisoire, democracy-together.vercel.app, qui n’est pas référencée : seules les personnes à qui nous la donnons la connaissent. Quand nous déciderons de l’ouvrir à tous, il passera à son adresse officielle, democracy-together.org, et votre compte restera valable. Les liens de cette lettre fonctionnent déjà : vous pouvez nous rejoindre et écrire dès maintenant.',
-    annexes:
-      'Pour que tout cela soit plus parlant, deux exemples sont joints à ce message : un message destiné à l’espace privé du Cercle (annexe 1) et une contribution publiée sur KOHOP avec ses commentaires (annexe 2).',
+    site: 'Pour l’instant, le site de Democracy Together n’est pas encore public. Il n’est pas référencé par les moteurs de recherche : seules les personnes à qui nous donnons son adresse, beta.democracy-together.org, la connaissent. Quand nous déciderons de l’ouvrir à tous, votre compte restera valable. Les liens de cette lettre fonctionnent déjà : vous pouvez nous rejoindre et écrire dès maintenant.',
     close:
       'Nous espérons de tout cœur pouvoir compter sur vous, et vous retrouver bientôt parmi nous.',
     signoff: 'Bien amicalement,',
-    attachments:
-      'Pièces jointes : plaquette de présentation, note de présentation, annexe 1 (exemples de messages pour le Cercle), annexe 2 (exemple de contribution à KOHOP).',
+    attachments: 'Pièce jointe : plaquette Cercle des amis.',
     reason:
       'Vous recevez ce message parce que {name} a souhaité vous inviter au Cercle des amis. Votre adresse ne sert qu’à cette invitation.',
   },
@@ -152,7 +148,7 @@ const LETTERS: Record<LetterLocale, Letter> = {
       'This message is sent to you on behalf of <strong>{name}</strong>, {title}. To write to {name}, simply reply to this message: the association will pass it on.',
     intro: [
       'Dear friend,',
-      'Please find attached the brochure and the presentation note of Democracy Together. The brochure is available in three languages for now, and it will grow with the project.',
+      'Please find attached the Circle of Friends brochure of Democracy Together. It will grow with the project.',
       'And the project is off to an excellent start!',
       'It is only beginning, and yet it already draws a great deal of interest, often real enthusiasm. Almost everyone we have spoken to said yes straight away.',
     ],
@@ -185,7 +181,7 @@ const LETTERS: Record<LetterLocale, Letter> = {
       {
         title: 'Spread the word',
         paragraphs: [
-          'If you know trusted friends who might be interested in the initiative, tell them about it and pass on this letter, the brochure and the presentation note. Why not encourage them, too, to write for KOHOP?',
+          'If you know trusted friends who might be interested in the initiative, tell them about it and pass on this letter and the brochure. Why not encourage them, too, to write for KOHOP?',
         ],
         link: null,
       },
@@ -211,14 +207,11 @@ const LETTERS: Record<LetterLocale, Letter> = {
     noNote:
       'If the invitation does not interest you, “No, thank you” lets us know, and we will not write to you again.',
     siteTitle: 'A word about the website',
-    site: 'For now, the Democracy Together website is not yet public. It sits at a temporary address, democracy-together.vercel.app, which is not indexed by search engines: only the people we give it to know it. When we decide to open it to everyone, it will move to its official address, democracy-together.org, and your account will remain valid. The links in this letter already work: you can join us and write right now.',
-    annexes:
-      'To make all this more concrete, two examples are attached to this message: a message for the Circle’s private area (annex 1) and a contribution published on KOHOP with its comments (annex 2).',
+    site: 'For now, the Democracy Together website is not yet public. It is not indexed by search engines: only the people we give its address, beta.democracy-together.org, to know it. When we decide to open it to everyone, your account will remain valid. The links in this letter already work: you can join us and write right now.',
     close:
       'We very much hope we can count on you, and look forward to welcoming you soon.',
     signoff: 'With warm regards,',
-    attachments:
-      'Attached: presentation brochure, presentation note, annex 1 (examples of messages for the Circle), annex 2 (example of a KOHOP contribution).',
+    attachments: 'Attached: Circle of Friends brochure.',
     reason:
       'You are receiving this message because {name} wished to invite you to the Circle of Friends. Your address is used only for this invitation.',
   },
@@ -276,10 +269,12 @@ export function cercleInvitationEmail(args: {
   const panel = (inner: string) =>
     `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 26px;border-collapse:separate;"><tr><td class="dt-panel" bgcolor="#f8f6f0" style="background-color:#f8f6f0;border:1px solid #e4e0d5;border-left:4px solid #f58b1a;border-radius:10px;padding:14px 18px;">${inner}</td></tr></table>`;
 
+  // Full-width buttons, text centred: a table cell is the button, the link
+  // fills it (and stays tappable all over on a phone).
   const answerButton = (href: string, label: string, primary: boolean) => {
     const bg = primary ? '#1f3d6e' : '#ffffff';
     const fg = primary ? '#ffffff' : '#1f3d6e';
-    return `<td class="${primary ? 'dt-btn' : ''}" bgcolor="${bg}" style="background-color:${bg};border:1px solid #1f3d6e;border-radius:8px;"><a href="${escapeHtml(href)}" target="_blank" style="display:inline-block;padding:13px 24px;font-family:'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:${fg};text-decoration:none;border-radius:8px;">${label}</a></td>`;
+    return `<td class="${primary ? 'dt-btn' : ''}" align="center" bgcolor="${bg}" style="background-color:${bg};border:1px solid #1f3d6e;border-radius:8px;text-align:center;"><a href="${escapeHtml(href)}" target="_blank" style="display:block;padding:14px 24px;font-family:'IBM Plex Sans', 'Segoe UI', Helvetica, Arial, sans-serif;font-size:16px;line-height:20px;font-weight:600;color:${fg};text-align:center;text-decoration:none;border-radius:8px;">${label}</a></td>`;
   };
 
   const absolute = (path: string) => `${origin}${path}`;
@@ -302,9 +297,9 @@ export function cercleInvitationEmail(args: {
     .join('');
 
   const answers =
-    `<table role="presentation" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 14px;"><tr>` +
+    `<table role="presentation" width="100%" border="0" cellpadding="0" cellspacing="0" style="margin:0 0 14px;width:100%;"><tr>` +
     answerButton(joinUrl, L.yes, true) +
-    `<td width="12" style="width:12px;">&nbsp;</td>` +
+    `</tr><tr><td height="12" style="height:12px;font-size:0;line-height:0;">&nbsp;</td></tr><tr>` +
     answerButton(declineUrl, L.no, false) +
     `</tr></table>`;
 
@@ -326,7 +321,6 @@ export function cercleInvitationEmail(args: {
     ) +
     heading(L.siteTitle, 18, '8px 0 8px') +
     p(L.site) +
-    p(L.annexes) +
     p(L.close) +
     p(L.signoff) +
     p(`<strong>${name}</strong><br/>${titleCase}`) +
@@ -343,6 +337,7 @@ export function cercleInvitationEmail(args: {
       preheader: fill(L.preheader, signatory.name, ''),
       body,
       reason,
+      tightMargins: true,
     }),
     joinUrl,
     declineUrl,

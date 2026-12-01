@@ -85,11 +85,43 @@ if (process.env.DEMO_NOINDEX) {
   });
 }
 
+// The site used to be reached at `democracy-together.vercel.app` (before the
+// official sub-domain existed). Anyone holding a link to that host is sent to
+// the same path on the canonical site (`NEXT_PUBLIC_SITE_URL`). Only that exact
+// host is redirected: preview deployments keep their own URLs. Temporary (307)
+// on purpose: the canonical address changes again at the real launch. Nothing
+// happens while the canonical site is still the legacy host (or unset, as in
+// local development).
+const LEGACY_HOST = 'democracy-together.vercel.app';
+
+function canonicalOrigin(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  if (!raw) return null;
+  try {
+    const url = new URL(raw);
+    return url.host === LEGACY_HOST ? null : url.origin;
+  } catch {
+    return null;
+  }
+}
+
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   // `X-Powered-By: Next.js` tells the user nothing and tells the
   // attacker something (noted on 27/09, security headers).
   poweredByHeader: false,
+  async redirects() {
+    const origin = canonicalOrigin();
+    if (!origin) return [];
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host' as const, value: LEGACY_HOST }],
+        destination: `${origin}/:path*`,
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       // Base (risk-free) headers and the CSP on all routes. The CSP is

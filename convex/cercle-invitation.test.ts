@@ -119,7 +119,7 @@ async function admin(t: T) {
   return t.withIdentity({ subject: `${id}|s` });
 }
 
-// The four documents of each language, as an administrator would upload them.
+// The brochure of each language, as an administrator would upload it.
 async function uploadDocuments(
   t: T,
   languages: ('fr' | 'en')[] = ['fr', 'en'],
@@ -261,7 +261,7 @@ describe('Invitation — the message itself', () => {
     // The sender is the association, with where it is.
     expect(mail.html).toContain('Association Fictive, 1 rue Imaginaire');
     // The sentence that announces the attachments.
-    expect(mail.html).toContain('Pièces jointes');
+    expect(mail.html).toContain('Pièce jointe');
   });
 
   it('every language other than French reads the English letter', () => {
@@ -375,7 +375,7 @@ describe('Invitation — the mail adapter sends attachments one message at a tim
   });
 });
 
-describe('Invitation — every message leaves with its four documents', () => {
+describe('Invitation — every message leaves with its brochure', () => {
   it('imports the names and signatories, then sends each person their invitation with the files of their language', async () => {
     const t = convexTest(schema, modules);
     const sent = fakeProvider();
@@ -388,11 +388,11 @@ describe('Invitation — every message leaves with its four documents', () => {
     expect(sent.map((s) => s.to).sort()).toEqual(
       [addr('alice'), addr('bob'), addr('carlos')].sort(),
     );
-    // NO message without its attachments: all four, every time.
+    // NO message without its attachment: the brochure, every time.
     expect(sent).toHaveLength(3);
     for (const message of sent) {
       expect(message.endpoint).toBe('single');
-      expect(message.attachments).toHaveLength(4);
+      expect(message.attachments).toHaveLength(1);
       expect(message.replyTo).toBe('reponses@association-fictive.test');
       // An announcement: no List-Unsubscribe header, no unsubscribe link.
       expect(message.headers?.['List-Unsubscribe']).toBeUndefined();
@@ -400,23 +400,14 @@ describe('Invitation — every message leaves with its four documents', () => {
     }
     const by = (label: string) => sent.find((s) => s.to === addr(label))!;
     expect(by('alice').attachments!.map((a) => a.filename)).toEqual([
-      'brochure-fr.pdf',
-      'note-fr.pdf',
-      'annex1-fr.pdf',
-      'annex2-fr.pdf',
+      'Plaquette Cercle des amis.pdf',
     ]);
     expect(by('bob').attachments!.map((a) => a.filename)).toEqual([
-      'brochure-en.pdf',
-      'note-en.pdf',
-      'annex1-en.pdf',
-      'annex2-en.pdf',
+      'Circle of Friends brochure.pdf',
     ]);
     // Spanish has no letter: the English one, with the English documents.
     expect(by('carlos').attachments!.map((a) => a.filename)).toEqual([
-      'brochure-en.pdf',
-      'note-en.pdf',
-      'annex1-en.pdf',
-      'annex2-en.pdf',
+      'Circle of Friends brochure.pdf',
     ]);
     // Every file is an address the provider can download from.
     for (const message of sent) {
@@ -430,7 +421,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     expect(by('alice').subject).toContain('Philippe Kourilsky');
   });
 
-  it('a hundred contacts: a hundred messages, each with its four documents', async () => {
+  it('a hundred contacts: a hundred messages, each with its brochure', async () => {
     const t = convexTest(schema, modules);
     const sent = fakeProvider();
     const rows = Array.from(
@@ -446,7 +437,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     await sendAll(t);
     expect(sent).toHaveLength(100);
     expect(new Set(sent.map((s) => s.to)).size).toBe(100);
-    expect(sent.every((s) => s.attachments?.length === 4)).toBe(true);
+    expect(sent.every((s) => s.attachments?.length === 1)).toBe(true);
     expect(sent.every((s) => s.endpoint === 'single')).toBe(true);
   });
 
@@ -462,7 +453,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     ).rejects.toThrow(/DOCUMENTS_MISSING/);
     expect(sent).toHaveLength(0);
     const missing = await as.query(api.cercleDocuments.missingDocuments, {});
-    expect(missing.map((m) => m.locale)).toEqual(['en', 'en', 'en', 'en']);
+    expect(missing.map((m) => m.locale)).toEqual(['en']);
   });
 
   it('only the missing language blocks: a French-only list goes with French documents alone', async () => {
@@ -475,7 +466,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     await uploadDocuments(t, ['fr']);
     await sendAll(t);
     expect(sent).toHaveLength(1);
-    expect(sent[0].attachments).toHaveLength(4);
+    expect(sent[0].attachments).toHaveLength(1);
   });
 
   it('refuses to start without a mailbox for the replies', async () => {
@@ -503,7 +494,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     await as.mutation(api.cercleMailing.sendConfirmations, {});
     // Between the click and the wave, someone removes a document.
     await as.mutation(api.cercleDocuments.removeDocument, {
-      kind: 'annex2',
+      kind: 'brochure',
       locale: 'fr',
     });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
@@ -524,7 +515,7 @@ describe('Invitation — every message leaves with its four documents', () => {
     expect(delivered.size).toBe(3);
     // The refused one was asked again (within the bound): 4 requests in all.
     expect(sent).toHaveLength(4);
-    expect(sent.every((s) => s.attachments?.length === 4)).toBe(true);
+    expect(sent.every((s) => s.attachments?.length === 1)).toBe(true);
   });
 
   it('contacts without a signatory still get the generic confirmation, without attachments', async () => {

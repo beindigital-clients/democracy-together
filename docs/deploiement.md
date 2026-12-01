@@ -368,6 +368,38 @@ développeur pour être modifiés.
 4. Déployer, puis brancher le domaine définitif et **retirer `DEMO_NOINDEX`**
    au lancement réel.
 
+### 4.1 Passer de `*.vercel.app` à `beta.democracy-together.org`
+
+À faire **avant** d'envoyer les invitations du Cercle : les liens d'un e-mail
+envoyé (confirmation, « Non merci », connexion) vivent chez les destinataires et
+ne se rattrapent pas. Le domaine d'envoi `democracy-together.org` est déjà
+vérifié dans Resend ; les liens doivent pointer vers le même domaine, sinon les
+messageries se méfient (expéditeur et liens sur deux domaines, et `vercel.app`
+est un domaine partagé).
+
+1. **Vercel** (projet → Settings → Domains) : ajouter `beta.democracy-together.org`.
+   Vercel affiche l'enregistrement DNS attendu (un `CNAME`).
+2. **DNS** (chez le gestionnaire du domaine) : créer cet enregistrement. Il ne
+   touche pas aux e-mails du domaine (les enregistrements `MX` sont sur le
+   domaine nu).
+3. **Vercel** (Environment Variables, Production) : `NEXT_PUBLIC_SITE_URL` =
+   `https://beta.democracy-together.org`, puis redéployer (cette variable est lue
+   au build). Laisser `DEMO_NOINDEX` définie.
+4. **Convex** : `npx convex env set SITE_URL https://beta.democracy-together.org`
+   (base de tous les liens des e-mails).
+5. Contrôler : `curl -sI https://beta.democracy-together.org/fr | grep -i
+   x-robots-tag` doit afficher `noindex, nofollow`.
+6. L'ancienne adresse `democracy-together.vercel.app` redirige (307, chemin et
+   paramètres conservés) vers le site canonique : la règle est dans
+   `next.config.ts`, elle s'active quand `NEXT_PUBLIC_SITE_URL` n'est plus cette
+   adresse, et ne touche ni les préversions ni `localhost`. Elle est
+   temporaire (307) car l'adresse canonique change encore au lancement réel.
+
+Au lancement réel : choisir l'adresse définitive (`www.democracy-together.org`
+ou le domaine nu), la brancher comme ci-dessus, retirer `DEMO_NOINDEX`,
+redéployer, puis rediriger `beta.democracy-together.org` vers cette adresse
+pour que les liens des invitations déjà envoyées continuent de marcher.
+
 `.vercelignore` exclut déjà `tests`, `.claude`, `.agents`, `.codegraph`,
 `.gstack`, `playwright-report` et `test-results` du paquet déployé.
 

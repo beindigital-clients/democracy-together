@@ -39,9 +39,6 @@ export function AdminCercleList() {
   const [uploading, setUploading] = useState<string | null>(null);
   const docLabel: Record<DocumentKind, string> = {
     brochure: t('docKind_brochure'),
-    note: t('docKind_note'),
-    annex1: t('docKind_annex1'),
-    annex2: t('docKind_annex2'),
   };
 
   // One document: the file goes to storage, then is registered for its kind

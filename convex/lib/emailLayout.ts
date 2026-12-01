@@ -28,7 +28,7 @@ export function escapeHtml(s: string): string {
 /** Public origin of the site, for the logo and the footer links. */
 export function siteOrigin(): string {
   return (
-    process.env.SITE_URL ?? 'https://democracy-together.vercel.app'
+    process.env.SITE_URL ?? 'https://beta.democracy-together.org'
   ).replace(/\/+$/, '');
 }
 
@@ -129,6 +129,7 @@ a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important
 .dt-container{width:100%!important;}
 .dt-pad{padding-left:24px!important;padding-right:24px!important;}
 .dt-card{padding-top:32px!important;padding-bottom:26px!important;}
+.dt-card.dt-tight{padding-left:16px!important;padding-right:16px!important;}
 .dt-h1{font-size:26px!important;line-height:32px!important;}
 .dt-code{font-size:30px!important;letter-spacing:7px!important;padding-left:7px!important;}
 }
@@ -222,6 +223,8 @@ export function emailKit(loc: SiteLocale) {
  * `title` and `preheader` are plain text (escaped here): the title is the
  * card's heading, the preheader the line inboxes show after the subject.
  * `reason` is trusted markup: why this person receives this e-mail.
+ * `tightMargins` shrinks the card's side margins (long letters read better
+ * with a wider text column); the header and the footer keep theirs.
  */
 export function emailDocument(args: {
   loc: SiteLocale;
@@ -229,8 +232,10 @@ export function emailDocument(args: {
   preheader: string;
   body: string;
   reason?: string;
+  tightMargins?: boolean;
 }): string {
   const { loc } = args;
+  const cardSide = args.tightMargins ? 24 : 48;
   const rtl = isRtlLocale(loc);
   const dir = rtl ? 'rtl' : 'ltr';
   const align = rtl ? 'right' : 'left';
@@ -270,7 +275,7 @@ export function emailDocument(args: {
 <a href="${escapeHtml(home)}" target="_blank" style="text-decoration:none;"><img src="${escapeHtml(origin + LOGO.path)}" width="${LOGO.width}" height="${LOGO.height}" alt="Democracy Together" style="display:block;width:${LOGO.width}px;max-width:${LOGO.width}px;height:auto;border:0;outline:none;color:${COLOR.cream};font-family:${LATIN.display};font-size:22px;line-height:28px;"></a>
 </td></tr>
 <tr><td height="4" bgcolor="${COLOR.orange}" style="background-color:${COLOR.orange};height:4px;font-size:0;line-height:0;">&nbsp;</td></tr>
-<tr><td class="dt-card dt-pad" dir="${dir}" bgcolor="${COLOR.card}" style="background-color:${COLOR.card};padding:44px 48px 34px;border-radius:0 0 14px 14px;text-align:${align};">
+<tr><td class="dt-card dt-pad${args.tightMargins ? ' dt-tight' : ''}" dir="${dir}" bgcolor="${COLOR.card}" style="background-color:${COLOR.card};padding:44px ${cardSide}px 34px;border-radius:0 0 14px 14px;text-align:${align};">
 <h1 class="dt-h1" style="margin:0 0 22px;font-family:${font.display};font-size:30px;line-height:37px;font-weight:500;color:${COLOR.ink};text-align:${align};">${title}</h1>
 ${args.body}
 </td></tr>

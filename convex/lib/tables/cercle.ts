@@ -222,11 +222,12 @@ export const cercleTables = {
     .index('by_status_and_expiry', ['status', 'confirmExpiresAt'])
     .index('by_status_and_toAsk', ['status', 'toAsk']),
 
-  // THE FILES ATTACHED TO THE INVITATION (brochure, presentation note, the two
-  // annexes), one row per document and language. Uploaded by an administrator
-  // (convex/cercleDocuments.ts), which checks size and PDF signature before
-  // the row exists. The invitation is only sent to a person when the four
-  // documents exist in their language: no message goes out without them.
+  // THE FILE ATTACHED TO THE INVITATION (the "Plaquette Cercle des amis"), one
+  // row per language. Uploaded by an administrator (convex/cercleDocuments.ts),
+  // which checks size and PDF signature before the row exists. The invitation
+  // is only sent to a person when the file exists in their language. The
+  // `note`, `annex1` and `annex2` kinds are retired (the invitation used to
+  // carry them): the union keeps them so that an old row still validates.
   cercleDocuments: defineTable({
     kind: v.union(
       v.literal('brochure'),
@@ -237,7 +238,8 @@ export const cercleTables = {
     // The letter, and so its documents, exist in French and English.
     locale: v.union(v.literal('fr'), v.literal('en')),
     storageId: v.id('_storage'),
-    // The name the recipient sees on the attachment.
+    // The name of the uploaded file, as the admin list shows it. The recipient
+    // sees a fixed name instead (`ATTACHMENT_FILENAME`).
     filename: v.string(),
     size: v.number(),
     uploadedAt: v.number(),
