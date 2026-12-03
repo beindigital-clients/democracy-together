@@ -184,8 +184,9 @@ Coupes, à valider :
 
 Corrections déjà faites en V1 et conservées : « récuser » au lieu de
 « réfuter » des relecteurs, « rédacteur en chef » partout, « qualité
-contrôlée » partout, « association loi 1901 », « fin novembre ou début
-décembre 2026 ».
+contrôlée » partout, « association loi 1901 », lancement « fin janvier ou début
+février 2027 » (la V1 disait « fin novembre ou début décembre 2026 » ; changé
+le 29/11/2026 à la demande de Philippe, dans les trois langues).
 
 ## Version anglaise
 
@@ -281,3 +282,56 @@ Dakar · Bruxelles », alors que le texte V1 dit que les pôles régionaux
 9. Comité d'honneur (page 7, voir plus haut) : y inscrire « Harvey Fineberg,
    Professor emeritus, Harvard University », sans autre titre (demande de
    Philippe Kourilsky, 23/11/2026).
+
+## Plaquette renforcée (10 pages, français)
+
+Version longue demandée par Philippe Kourilsky au téléphone : elle se joint à
+l'e-mail du Cercle des amis, qui reste inchangé. Français seulement, à relire
+par Philippe puis Abdou Samb avant toute traduction. Les 8 pages de
+`plaquette.html` ne changent pas. Elle comptait 12 pages au premier jet ; sur la
+remarque de Philippe (« un peu diluée ? », 29/11/2026) les pages sont resserrées
+à 10, ce qui convient à un PDF joint à un e-mail mais pas à une impression
+pliée en livret (multiple de 4).
+
+- Source : `plaquette-renforcee.html`. Sortie : `democracy-together-plaquette-renforcee-a4-fr.pdf`
+  et `apercu/renforcee/` (une image par page, `planche.png` pour la vue d'ensemble).
+- Génération : `node design/plaquette/build-renforcee.mjs`. Il réutilise
+  `visuels.js` et les `globe-*.svg` de `build.mjs`. Si la brochure raccourcit,
+  effacer à la main les anciennes images `page-N.png` en trop.
+
+| Page | Contenu | Origine |
+|---|---|---|
+| 1-4 | Couverture, constat, réponse, vision et missions | `plaquette.html` |
+| 5 | Matrice thèmes x régions, présence par continent, bandeau « en cours de constitution » | nouveau ; note de Philippe, section 02 |
+| 6 | Correspondants locaux, territoriaux et thématiques, Collège | nouveau ; note de Philippe, section 04 |
+| 7 | KOHOP, avec le paragraphe « premier agent de liaison à l'échelle mondiale » | `plaquette.html`, page 5, et note section 03 (ajout de Philippe) |
+| 8 | Conseil d'administration, où en sommes-nous | `plaquette.html`, pages 6 et 7 |
+| 9 | Comité d'honneur (7 noms), responsables bénévoles, Cercle des Amis, perspectives, financement | `plaquette.html`, page 7, et note sections 06 à 08 |
+| 10 | Rejoindre le réseau, contact | `plaquette.html`, page 8 |
+
+### À confirmer avec Philippe
+
+1. **Matrice** : les cases restent ouvertes (« place à prendre »). Philippe
+   trouve qu'il est trop tôt pour les remplir (29/11) : un bandeau dit « en
+   cours de constitution : plusieurs fonctions sont déjà remplies en France,
+   en Europe et en Afrique ». Dans `plaquette-renforcee.html` une case se
+   remplit avec la classe `on`.
+2. **Rôle du Collège des correspondants** : la note dit seulement qu'il sera
+   créé « dès que leur nombre sera suffisant ». La page 6 écrit « un rôle à part
+   entière dans le réseau », sans le préciser.
+3. **Points d'appui** (page 8) : la note du 26/11 dit « déjà des points
+   d'appui » en Afrique, Europe et Amériques. La plaquette du 25/11 disait
+   « pôles régionaux, prochainement ». Le texte de la note l'emporte ici.
+4. **Mission 3** (« en particulier dans les pays en développement ») et
+   **couverture** (« attentif à l'Afrique et à l'Europe ») : la note dit « dans le
+   monde entier » et cite aussi l'Amérique et l'Asie. Non modifiés.
+5. **Lancement** : Philippe demande d'annoncer « fin janvier ou début février »
+   (29/11). Mis à jour page 8 de la version renforcée et dans la plaquette de
+   8 pages, en français, anglais et espagnol. La note de présentation ne cite
+   pas de date de lancement.
+6. **Domaine** democracy-together.org à confirmer avec Armelle Chapalain.
+7. **Comité d'honneur** : Carlo Ossola, « philologue et historien de la
+   littérature », ajouté le 03/12/2026 à la demande de Philippe (message du
+   02/12). Avec sept noms, la liste passe sur quatre colonnes pour tenir en deux
+   lignes (`.gov ul.backers`). La plaquette de 8 pages n'a pas de comité
+   d'honneur : elle reste inchangée.
