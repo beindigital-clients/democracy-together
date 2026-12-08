@@ -608,7 +608,15 @@ export const listReviews = query({
 // don't turn the system back on with a button.
 export const requestReview = mutation({
   args: { publicationId: v.id('publications') },
-  returns: v.object({ scheduled: v.boolean() }),
+  // `reason` says why nothing was scheduled, so the screen does not blame the
+  // setting for a submission that was simply already decided (QA MO-06).
+  returns: v.union(
+    v.object({ scheduled: v.literal(true) }),
+    v.object({
+      scheduled: v.literal(false),
+      reason: v.union(v.literal('decided'), v.literal('off')),
+    }),
+  ),
   handler: async (ctx, { publicationId }) => {
     const staff = await requireNetworkRole(ctx, 'moderateur');
     const pub = await ctx.db.get(publicationId);
@@ -616,19 +624,21 @@ export const requestReview = mutation({
     // A submission already decided has nothing more to gain from an analysis, and
     // `reviewContext` would discard it anyway. Saying so HERE avoids
     // announcing to the moderator an analysis from which no verdict will come.
-    if (pub.status !== 'pending') return { scheduled: false };
+    if (pub.status !== 'pending')
+      return { scheduled: false as const, reason: 'decided' as const };
     // A manuscript under open peer review is not analysed from the queue (A-1):
     // its verdict belongs to the review. Refused before anything is scheduled.
     if (isInOpenPeerReview(pub.reviewStage)) {
       throw new ConvexError('IN_PEER_REVIEW');
     }
     const settings = await loadSettings(ctx);
-    if (settings.mode === 'off') return { scheduled: false };
+    if (settings.mode === 'off')
+      return { scheduled: false as const, reason: 'off' as const };
     await ctx.scheduler.runAfter(0, internal.aiModeration.runReview, {
       publicationId,
       triggeredBy: staff._id,
     });
-    return { scheduled: true };
+    return { scheduled: true as const };
   },
 });
 

@@ -131,7 +131,8 @@ export const PROGRAMME_LIMITS = {
 // coordinator is alerted. Four weeks = one missed monthly meeting, the
 // minimum pace the programme promises ("real follow-up").
 export const INACTIVITY_WEEKS = 4;
-export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const WEEK_MS = 7 * DAY_MS;
 
 // --- Matching (F-59) -----------------------------------------------------------
 //
@@ -465,6 +466,25 @@ export function utcToZonedInput(ms: number, timeZone: string): string {
   const p = partsInZone(ms, timeZone);
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
+}
+
+// Opening and closing pre-filled in the editor of a NEW call: open now, close
+// 30 days later, in the call's time zone. An empty opening left the back office
+// free to pick a future date by mistake, and the call then stayed invisible to
+// members until that date (QA M-14).
+export const DEFAULT_CALL_DURATION_DAYS = 30;
+
+export function defaultCallWindow(
+  now: number,
+  timeZone: string,
+): { opens: string; closes: string } {
+  return {
+    opens: utcToZonedInput(now, timeZone),
+    closes: utcToZonedInput(
+      now + DEFAULT_CALL_DURATION_DAYS * DAY_MS,
+      timeZone,
+    ),
+  };
 }
 
 export const CALL_TIME_ZONES = [

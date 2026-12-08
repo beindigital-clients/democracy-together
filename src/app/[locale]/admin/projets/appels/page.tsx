@@ -12,6 +12,7 @@ import {
   PROGRAMME_LANGUAGES,
   PROGRAMME_LIMITS,
   PROGRAMME_THEMES,
+  defaultCallWindow,
   utcToZonedInput,
   zonedInputToUtc,
   type CallDecision,
@@ -34,6 +35,7 @@ import {
   useProgrammeError,
 } from '@/components/programmes/shared';
 import {
+  CallStatePill,
   CallWindowLine,
   useFundFormat,
 } from '@/components/projects/calls-list';
@@ -120,6 +122,9 @@ function CallRow({
         <StatusPill tone={call.status === 'published' ? 'good' : 'neutral'}>
           {vocabulary(t, 'callStatus_', call.status)}
         </StatusPill>
+        {call.status === 'published' ? (
+          <CallStatePill call={call} now={now} />
+        ) : null}
         <span className="font-mono text-sm text-accent-text">
           {fund(call.fundAmount, call.fundCurrency)}
         </span>
@@ -478,12 +483,26 @@ function CallEditor({
   const [timeZone, setTimeZone] = useState(call?.timeZone ?? 'Africa/Dakar');
   const [title, setTitle] = useState(call?.title ?? '');
   const [summary, setSummary] = useState(call?.summary ?? '');
-  const [opens, setOpens] = useState(
-    call ? utcToZonedInput(call.opensAt, call.timeZone) : '',
+  // A new call opens now by default: a future opening keeps it hidden from
+  // members until that date. Until the dates are edited by hand, they follow
+  // the chosen time zone, so "now" stays now (QA M-14).
+  const [{ opens, closes }, setWindow] = useState(() =>
+    call
+      ? {
+          opens: utcToZonedInput(call.opensAt, call.timeZone),
+          closes: utcToZonedInput(call.closesAt, call.timeZone),
+        }
+      : defaultCallWindow(Date.now(), timeZone),
   );
-  const [closes, setCloses] = useState(
-    call ? utcToZonedInput(call.closesAt, call.timeZone) : '',
-  );
+  const [windowEdited, setWindowEdited] = useState(Boolean(call));
+  function changeTimeZone(next: string) {
+    setTimeZone(next);
+    if (!windowEdited) setWindow(defaultCallWindow(Date.now(), next));
+  }
+  function editWindow(field: 'opens' | 'closes', value: string) {
+    setWindowEdited(true);
+    setWindow((w) => ({ ...w, [field]: value }));
+  }
   const [amount, setAmount] = useState(call ? String(call.fundAmount) : '');
   const [currency, setCurrency] = useState(call?.fundCurrency ?? 'EUR');
   const [themes, setThemes] = useState<string[]>(call?.themes ?? []);
@@ -688,7 +707,7 @@ function CallEditor({
         label={t('timeZoneLabel')}
         id="call-tz"
         value={timeZone}
-        onValueChange={setTimeZone}
+        onValueChange={changeTimeZone}
         options={timeZoneChoices(CALL_TIME_ZONES, timeZone).map((z) => ({
           value: z,
           label: z,
@@ -722,7 +741,7 @@ function CallEditor({
         required
         hint={t('inTimeZone', { tz: timeZone })}
         value={opens}
-        onChange={(e) => setOpens(e.target.value)}
+        onChange={(e) => editWindow('opens', e.target.value)}
       />
       <TextField
         label={t('closesAt')}
@@ -731,7 +750,7 @@ function CallEditor({
         required
         hint={t('inTimeZone', { tz: timeZone })}
         value={closes}
-        onChange={(e) => setCloses(e.target.value)}
+        onChange={(e) => editWindow('closes', e.target.value)}
       />
       <CheckGroup
         className="sm:col-span-2"
