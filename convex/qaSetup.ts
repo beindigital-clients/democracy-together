@@ -6,6 +6,7 @@ import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
 import { trackOrganizationStatus } from './lib/counters';
 import { countryTerms } from './lib/directory';
+import { insertOriginalityDossier } from './lib/kohopDemoDossier';
 import { normalizeEmail } from './lib/onboarding';
 import { roleRank } from './lib/roles';
 import { organizationSearchText } from './lib/searchText';
@@ -90,6 +91,29 @@ export const openQaCallNow = internalMutation({
 const QA_PATH_SLUG = 'qa-parcours-de-test';
 const QA_ORG_SLUG = 'qa-organisation-de-test';
 const QA_ACCOUNT = /^delivered\+qa-[a-z0-9-]+@resend\.dev$/;
+const QA_KOHOP_TITLE = 'QA-Dossier KOHOP de démonstration';
+// The QA accounts created for the round-by-role test plan.
+const QA_ROLES = [
+  'visiteur',
+  'ami',
+  'membre',
+  'membre2',
+  'moderateur',
+  'chef',
+  'editeur',
+  'admin',
+];
+
+async function qaAccount(ctx: MutationCtx, rawEmail: string) {
+  const email = normalizeEmail(rawEmail);
+  if (!QA_ACCOUNT.test(email)) throw new ConvexError('NOT_QA');
+  const user = await ctx.db
+    .query('users')
+    .withIndex('email', (q) => q.eq('email', email))
+    .first();
+  if (!user) throw new ConvexError('NOT_FOUND');
+  return user;
+}
 
 // A published learning path with two steps pointing at public pages, so a
 // visitor can enrol and progress (QA V-06). Running it again returns the same
@@ -143,13 +167,7 @@ export const seedQaOrganization = internalMutation({
   args: { ownerEmail: v.string() },
   returns: v.object({ orgId: v.id('organizations'), created: v.boolean() }),
   handler: async (ctx, { ownerEmail }) => {
-    const email = normalizeEmail(ownerEmail);
-    if (!QA_ACCOUNT.test(email)) throw new ConvexError('NOT_QA');
-    const owner = await ctx.db
-      .query('users')
-      .withIndex('email', (q) => q.eq('email', email))
-      .first();
-    if (!owner) throw new ConvexError('NOT_FOUND');
+    const owner = await qaAccount(ctx, ownerEmail);
     // The organisation space is a member's space, as after a normal approval.
     if (roleRank(owner.role) < roleRank('membre')) {
       throw new ConvexError('NOT_MEMBER');
@@ -208,13 +226,69 @@ export const seedQaOrganization = internalMutation({
   },
 });
 
+// A KOHOP file at the decision stage with originality matches, the AI opinion
+// per passage and a reviewer link synthesis, between two QA accounts, so the
+// review chief's screen can be checked in full (QA CH-02). Only staff and the
+// two accounts see it; it is never published. Running it again returns the
+// same file.
+export const seedQaKohopDossier = internalMutation({
+  args: { authorEmail: v.string(), reviewerEmail: v.string() },
+  returns: v.object({
+    contributionId: v.id('kohopContributions'),
+    created: v.boolean(),
+  }),
+  handler: async (ctx, { authorEmail, reviewerEmail }) => {
+    const author = await qaAccount(ctx, authorEmail);
+    const reviewer = await qaAccount(ctx, reviewerEmail);
+    const existing = await findQaKohopDossiers(ctx);
+    if (existing.length) {
+      return { contributionId: existing[0]._id, created: false };
+    }
+    const contributionId = await insertOriginalityDossier(ctx, {
+      authorId: author._id,
+      reviewerUserId: reviewer._id,
+      title: QA_KOHOP_TITLE,
+    });
+    return { contributionId, created: true };
+  },
+});
+
+// The QA KOHOP files: authored by a QA account and carrying the fixed title.
+async function findQaKohopDossiers(ctx: MutationCtx) {
+  const qaUsers = [];
+  for (const role of QA_ROLES) {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('email', (q) =>
+        q.eq('email', `delivered+qa-${role}@resend.dev`),
+      )
+      .first();
+    if (user) qaUsers.push(user);
+  }
+  const files = [];
+  for (const user of qaUsers) {
+    const authored = await ctx.db
+      .query('kohopContributions')
+      .withIndex('by_author', (q) => q.eq('authorUserId', user._id))
+      .collect();
+    files.push(...authored.filter((c) => c.title === QA_KOHOP_TITLE));
+  }
+  return files;
+}
+
 // Removes the QA path and the QA organisation created above, with everything
 // attached to them (enrolments, progress, steps; memberships, revisions, logo
-// files, follows). Publications filed under the organisation stay, detached
-// from it. Nothing else is touched.
+// files, follows) and the QA KOHOP file with its versions, reviewers, reviews,
+// decisions, events, link checks, suggestions and originality reports.
+// Publications filed under the organisation stay, detached from it. Nothing
+// else is touched.
 export const purgeQaSetupData = internalMutation({
   args: {},
-  returns: v.object({ paths: v.number(), organizations: v.number() }),
+  returns: v.object({
+    paths: v.number(),
+    organizations: v.number(),
+    kohopDossiers: v.number(),
+  }),
   handler: async (ctx) => {
     let paths = 0;
     const path = await ctx.db
@@ -297,7 +371,51 @@ export const purgeQaSetupData = internalMutation({
       await ctx.db.delete(org._id);
       organizations = 1;
     }
-    return { paths, organizations };
+    const dossiers = await findQaKohopDossiers(ctx);
+    for (const file of dossiers) {
+      const id = file._id;
+      const byContribution = [
+        ...(await ctx.db
+          .query('kohopVersions')
+          .withIndex('by_contribution_and_version', (q) =>
+            q.eq('contributionId', id),
+          )
+          .collect()),
+        ...(await ctx.db
+          .query('kohopReviewers')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('kohopReviews')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('kohopDecisions')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('kohopEvents')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('kohopLinkChecks')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('kohopSuggestions')
+          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+          .collect()),
+        ...(await ctx.db
+          .query('originalityReports')
+          .withIndex('by_contribution_and_version', (q) =>
+            q.eq('contributionId', id),
+          )
+          .collect()),
+      ];
+      for (const row of byContribution) await ctx.db.delete(row._id);
+      await ctx.db.delete(id);
+    }
+    return { paths, organizations, kohopDossiers: dossiers.length };
   },
 });
 

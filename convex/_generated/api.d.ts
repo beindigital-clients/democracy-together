@@ -121,6 +121,7 @@ import type * as lib_kohop from "../lib/kohop.js";
 import type * as lib_kohopAccess from "../lib/kohopAccess.js";
 import type * as lib_kohopChunks from "../lib/kohopChunks.js";
 import type * as lib_kohopDeadlines from "../lib/kohopDeadlines.js";
+import type * as lib_kohopDemoDossier from "../lib/kohopDemoDossier.js";
 import type * as lib_kohopEmails from "../lib/kohopEmails.js";
 import type * as lib_kohopExternalLinks from "../lib/kohopExternalLinks.js";
 import type * as lib_kohopIndexSources from "../lib/kohopIndexSources.js";
@@ -369,6 +370,7 @@ declare const fullApi: ApiFromModules<{
   "lib/kohopAccess": typeof lib_kohopAccess;
   "lib/kohopChunks": typeof lib_kohopChunks;
   "lib/kohopDeadlines": typeof lib_kohopDeadlines;
+  "lib/kohopDemoDossier": typeof lib_kohopDemoDossier;
   "lib/kohopEmails": typeof lib_kohopEmails;
   "lib/kohopExternalLinks": typeof lib_kohopExternalLinks;
   "lib/kohopIndexSources": typeof lib_kohopIndexSources;
