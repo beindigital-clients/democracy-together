@@ -23,14 +23,17 @@ export function cloudRoleAtLeast(role: CloudRole, min: CloudRole): boolean {
 
 const MINUTE = 60 * 1000;
 const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
 
 export const CLOUD_LIMITS = {
   // Verification code: six digits, short-lived, few attempts.
   codeDigits: 6,
   codeTtlMs: 15 * MINUTE,
   codeMaxAttempts: 5,
-  // A session ends 24 h after the code was entered, never extended.
-  sessionTtlMs: 24 * HOUR,
+  // A session ends 30 days after the code was entered, never extended. Long on
+  // purpose: a guest should not need a new code every day. Removing a guest
+  // ends their sessions at once, whatever time is left.
+  sessionTtlMs: 30 * DAY,
   // Files.
   maxFileBytes: 50 * 1024 * 1024,
   nameMaxLength: 200,

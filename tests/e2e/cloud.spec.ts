@@ -10,7 +10,7 @@ import {
 //
 // A site administrator keeps the guest list at /admin/cloud. Guests have no
 // site account: they open /fr/cloud, type their address, receive a code (read
-// back here through the dev oracle) and get a 24 h session. This spec follows
+// back here through the dev oracle) and get a 30-day session. This spec follows
 // a manager, a contributor, a reader and a stranger through it, and checks the
 // promises that matter: a stranger gets nowhere, a reader sees no write
 // control, a download goes through a one-time ticket, a new upload adds a
