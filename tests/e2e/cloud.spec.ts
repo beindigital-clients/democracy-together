@@ -48,6 +48,15 @@ async function freshPage(browser: Browser) {
   return { context, page: await context.newPage() };
 }
 
+// The document's own row button: its name starts with the file name. An
+// unanchored match also catches the upload list's "Annuler l'envoi de …" button
+// while a file is still on its way, and a click there cancels the upload.
+function rowOf(page: Page, name: string) {
+  return page
+    .getByRole('button', { name: new RegExp(`^${name.replace('.', '\\.')}`) })
+    .first();
+}
+
 async function cloudSignIn(page: Page, email: string) {
   await page.goto('/fr/cloud');
   await page.getByLabel('Adresse e-mail').fill(email);
@@ -138,14 +147,12 @@ test('un gestionnaire dépose un document, puis une nouvelle version', async ({
     mimeType: 'application/pdf',
     buffer: PDF_V1,
   });
-  const row = page
-    .getByRole('button', { name: new RegExp(DOC.replace('.', '\\.')) })
-    .first();
+  const row = rowOf(page, DOC);
   await expect(row).toBeVisible({ timeout: 20_000 });
 
   // The history panel: a second upload onto the document is a new version.
   await row.click();
-  await expect(page.getByText('Historique')).toBeVisible();
+  await expect(page.getByText('Historique')).toBeVisible({ timeout: 20_000 });
   await page.locator('dialog[open] input[type="file"]').setInputFiles({
     name: DOC,
     mimeType: 'application/pdf',
@@ -217,11 +224,7 @@ test('un contributeur met son dépôt à la corbeille, un gestionnaire le restau
     mimeType: 'application/pdf',
     buffer: PDF_V1,
   });
-  await expect(
-    writer.page
-      .getByRole('button', { name: new RegExp(DRAFT.replace('.', '\\.')) })
-      .first(),
-  ).toBeVisible({ timeout: 20_000 });
+  await expect(rowOf(writer.page, DRAFT)).toBeVisible({ timeout: 20_000 });
   await writer.page
     .getByRole('button', { name: `Actions pour ${DRAFT}` })
     .click();
@@ -255,11 +258,7 @@ test('un contributeur met son dépôt à la corbeille, un gestionnaire le restau
     .first()
     .click();
   await boss.page.getByRole('button', { name: 'Documents' }).click();
-  await expect(
-    boss.page
-      .getByRole('button', { name: new RegExp(DRAFT.replace('.', '\\.')) })
-      .first(),
-  ).toBeVisible();
+  await expect(rowOf(boss.page, DRAFT)).toBeVisible();
   await boss.context.close();
 });
 
