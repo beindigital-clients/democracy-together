@@ -131,7 +131,8 @@ export const PROGRAMME_LIMITS = {
 // coordinator is alerted. Four weeks = one missed monthly meeting, the
 // minimum pace the programme promises ("real follow-up").
 export const INACTIVITY_WEEKS = 4;
-export const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+export const DAY_MS = 24 * 60 * 60 * 1000;
+export const WEEK_MS = 7 * DAY_MS;
 
 // --- Matching (F-59) -----------------------------------------------------------
 //
@@ -480,7 +481,7 @@ export function defaultCallWindow(
   return {
     opens: utcToZonedInput(now, timeZone),
     closes: utcToZonedInput(
-      now + DEFAULT_CALL_DURATION_DAYS * 24 * 60 * 60 * 1000,
+      now + DEFAULT_CALL_DURATION_DAYS * DAY_MS,
       timeZone,
     ),
   };

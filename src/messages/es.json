@@ -1573,7 +1573,7 @@
     "aiAnalyze": "Analizar con la IA",
     "aiAnalyzeScheduled": "Análisis solicitado: el dictamen aparecerá en unos instantes.",
     "aiAnalyzeDisabled": "El análisis por IA está desactivado. Un administrador puede activarlo en «Moderación con IA».",
-    "aiAnalyzeDecided": "Este envío ya se ha resuelto: no queda nada por analizar.",
+    "aiAnalyzeDecided": "Este depósito ya se ha resuelto: no queda nada por analizar.",
     "aiNoReview": "Ningún análisis para este depósito.",
     "aiLoadingReview": "Cargando el dictamen…",
     "aiAutoPublishedBadge": "Publicada sin revisión humana",

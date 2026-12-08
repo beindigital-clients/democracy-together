@@ -1573,7 +1573,7 @@
     "aiAnalyze": "Analisar com a IA",
     "aiAnalyzeScheduled": "Análise pedida: o parecer aparecerá dentro de instantes.",
     "aiAnalyzeDisabled": "A análise por IA está desativada. Um administrador pode ativá-la em «Moderação com IA».",
-    "aiAnalyzeDecided": "Esta submissão já foi decidida: não há mais nada a analisar.",
+    "aiAnalyzeDecided": "Este depósito já foi decidido: não há mais nada a analisar.",
     "aiNoReview": "Nenhuma análise para este depósito.",
     "aiLoadingReview": "A carregar o parecer…",
     "aiAutoPublishedBadge": "Publicada sem revisão humana",

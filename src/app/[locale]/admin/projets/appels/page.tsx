@@ -484,8 +484,9 @@ function CallEditor({
   const [title, setTitle] = useState(call?.title ?? '');
   const [summary, setSummary] = useState(call?.summary ?? '');
   // A new call opens now by default: a future opening keeps it hidden from
-  // members until that date.
-  const [initialWindow] = useState(() =>
+  // members until that date. Until the dates are edited by hand, they follow
+  // the chosen time zone, so "now" stays now (QA M-14).
+  const [{ opens, closes }, setWindow] = useState(() =>
     call
       ? {
           opens: utcToZonedInput(call.opensAt, call.timeZone),
@@ -493,8 +494,15 @@ function CallEditor({
         }
       : defaultCallWindow(Date.now(), timeZone),
   );
-  const [opens, setOpens] = useState(initialWindow.opens);
-  const [closes, setCloses] = useState(initialWindow.closes);
+  const [windowEdited, setWindowEdited] = useState(Boolean(call));
+  function changeTimeZone(next: string) {
+    setTimeZone(next);
+    if (!windowEdited) setWindow(defaultCallWindow(Date.now(), next));
+  }
+  function editWindow(field: 'opens' | 'closes', value: string) {
+    setWindowEdited(true);
+    setWindow((w) => ({ ...w, [field]: value }));
+  }
   const [amount, setAmount] = useState(call ? String(call.fundAmount) : '');
   const [currency, setCurrency] = useState(call?.fundCurrency ?? 'EUR');
   const [themes, setThemes] = useState<string[]>(call?.themes ?? []);
@@ -699,7 +707,7 @@ function CallEditor({
         label={t('timeZoneLabel')}
         id="call-tz"
         value={timeZone}
-        onValueChange={setTimeZone}
+        onValueChange={changeTimeZone}
         options={timeZoneChoices(CALL_TIME_ZONES, timeZone).map((z) => ({
           value: z,
           label: z,
@@ -733,7 +741,7 @@ function CallEditor({
         required
         hint={t('inTimeZone', { tz: timeZone })}
         value={opens}
-        onChange={(e) => setOpens(e.target.value)}
+        onChange={(e) => editWindow('opens', e.target.value)}
       />
       <TextField
         label={t('closesAt')}
@@ -742,7 +750,7 @@ function CallEditor({
         required
         hint={t('inTimeZone', { tz: timeZone })}
         value={closes}
-        onChange={(e) => setCloses(e.target.value)}
+        onChange={(e) => editWindow('closes', e.target.value)}
       />
       <CheckGroup
         className="sm:col-span-2"
