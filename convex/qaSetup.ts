@@ -1,0 +1,261 @@
+import { ConvexError, v } from 'convex/values';
+import type { Id } from './_generated/dataModel';
+import { internalMutation } from './_generated/server';
+import { DEFAULT_SETTINGS } from './lib/aiModeration';
+import { recordAudit } from './lib/audit';
+import { AUDIT } from './lib/auditActions';
+import { trackOrganizationStatus } from './lib/counters';
+import { countryTerms } from './lib/directory';
+import { normalizeEmail } from './lib/onboarding';
+import { organizationSearchText } from './lib/searchText';
+
+// QA SETUP FROM THE CLI — internalMutation only: callable with
+// `npx convex run qaSetup:<name>` (deploy credentials), NEVER by a client.
+//
+// The devAdmin helpers are guarded by AUTH_DEV_OTP, which is off on the live
+// backend, and the back office needs a signed-in account. These functions let
+// the team prepare a QA round there without either. Each one is narrowed to QA
+// data so it cannot touch the client's content: a call whose title starts with
+// "qa", content titled "QA-", accounts delivered+qa-*@resend.dev. The one
+// exception is the AI moderation mode, a site-wide setting, limited to the
+// modes that never publish on their own.
+
+// Sets the AI moderation mode and keeps every other setting. `auto` is left
+// out on purpose: it publishes without a human, which is not a QA decision.
+export const setAiModerationMode = internalMutation({
+  args: {
+    mode: v.union(v.literal('off'), v.literal('shadow'), v.literal('assist')),
+  },
+  returns: v.object({ mode: v.string(), version: v.number() }),
+  handler: async (ctx, { mode }) => {
+    const existing = await ctx.db
+      .query('aiModerationConfig')
+      .withIndex('by_key', (q) => q.eq('key', 'default'))
+      .unique();
+    const now = Date.now();
+    const version = (existing?.version ?? 0) + 1;
+    if (existing) {
+      await ctx.db.patch(existing._id, { mode, version, updatedAt: now });
+    } else {
+      const { version: _unused, ...defaults } = DEFAULT_SETTINGS;
+      void _unused;
+      await ctx.db.insert('aiModerationConfig', {
+        key: 'default',
+        ...defaults,
+        eligibleTypes: [...defaults.eligibleTypes],
+        mode,
+        version,
+        updatedAt: now,
+      });
+    }
+    await recordAudit(ctx, {
+      action: AUDIT.AI_MODERATION_CONFIGURED,
+      metadata: { mode, version, source: 'qaSetup' },
+    });
+    return { mode, version };
+  },
+});
+
+// Opens a QA call now. A call opening in the future stays invisible to
+// members until that date (QA M-14).
+export const openQaCallNow = internalMutation({
+  args: { slug: v.string() },
+  returns: v.object({ opensAt: v.number(), closesAt: v.number() }),
+  handler: async (ctx, { slug }) => {
+    const call = await ctx.db
+      .query('projectCalls')
+      .withIndex('by_slug', (q) => q.eq('slug', slug))
+      .unique();
+    if (!call) throw new ConvexError('NOT_FOUND');
+    if (!/^qa/i.test(call.title.trim())) throw new ConvexError('NOT_QA');
+    const now = Date.now();
+    if (call.closesAt <= now) throw new ConvexError('CALL_CLOSED');
+    await ctx.db.patch(call._id, { opensAt: now, updatedAt: now });
+    await recordAudit(ctx, {
+      action: AUDIT.PROJECT_CALL_SAVED,
+      targetId: call._id,
+      metadata: { title: call.title, source: 'qaSetup' },
+    });
+    return { opensAt: now, closesAt: call.closesAt };
+  },
+});
+
+// Fixed slugs: the purge below removes exactly what these functions created.
+const QA_PATH_SLUG = 'qa-parcours-de-test';
+const QA_ORG_SLUG = 'qa-organisation-de-test';
+const QA_ACCOUNT = /^delivered\+qa-[a-z0-9-]+@resend\.dev$/;
+
+// A published learning path with two steps pointing at public pages, so a
+// visitor can enrol and progress (QA V-06). Running it again returns the same
+// path.
+export const seedQaLearningPath = internalMutation({
+  args: {},
+  returns: v.object({ pathId: v.id('learningPaths'), created: v.boolean() }),
+  handler: async (ctx) => {
+    const existing = await ctx.db
+      .query('learningPaths')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_PATH_SLUG))
+      .unique();
+    if (existing) return { pathId: existing._id, created: false };
+    const now = Date.now();
+    const pathId = await ctx.db.insert('learningPaths', {
+      slug: QA_PATH_SLUG,
+      title: 'QA-Parcours de test',
+      summary:
+        'Parcours créé pour la recette du site. Il sera supprimé à la fin des tests.',
+      language: 'fr',
+      level: 'debutant',
+      themes: ['participation'],
+      status: 'published',
+      createdAt: now,
+      updatedAt: now,
+    });
+    const steps = [
+      { title: 'Découvrir la boîte à outils', url: '/boite-a-outils' },
+      { title: 'Parcourir la bibliothèque', url: '/bibliotheque' },
+    ];
+    for (const [i, step] of steps.entries()) {
+      await ctx.db.insert('learningPathSteps', {
+        pathId,
+        order: i + 1,
+        ...step,
+      });
+    }
+    await recordAudit(ctx, {
+      action: AUDIT.TOOLBOX_PATH_SAVED,
+      targetId: pathId,
+      metadata: { slug: QA_PATH_SLUG, status: 'published', source: 'qaSetup' },
+    });
+    return { pathId, created: true };
+  },
+});
+
+// An active organisation in the public directory, owned by an existing QA
+// account, so that account can propose a revision of its profile (QA MO-09).
+// No e-mail is sent. Running it again returns the same organisation.
+export const seedQaOrganization = internalMutation({
+  args: { ownerEmail: v.string() },
+  returns: v.object({ orgId: v.id('organizations'), created: v.boolean() }),
+  handler: async (ctx, { ownerEmail }) => {
+    const email = normalizeEmail(ownerEmail);
+    if (!QA_ACCOUNT.test(email)) throw new ConvexError('NOT_QA');
+    const owner = await ctx.db
+      .query('users')
+      .withIndex('email', (q) => q.eq('email', email))
+      .first();
+    if (!owner) throw new ConvexError('NOT_FOUND');
+    const existing = await ctx.db
+      .query('organizations')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
+      .unique();
+    if (existing) return { orgId: existing._id, created: false };
+    const now = Date.now();
+    const fields = {
+      name: 'QA-Organisation de test',
+      description:
+        'Organisation créée pour la recette du site. Elle sera supprimée à la fin des tests.',
+      country: 'FR',
+    };
+    const orgId = await ctx.db.insert('organizations', {
+      ...fields,
+      slug: QA_ORG_SLUG,
+      region: 'europe-ouest',
+      languages: ['fr'],
+      themes: ['gouvernance'],
+      status: 'active',
+      createdAt: now,
+      searchText: organizationSearchText(fields, countryTerms),
+    });
+    await trackOrganizationStatus(ctx, null, 'active');
+    await ctx.db.insert('organizationMemberships', {
+      userId: owner._id,
+      orgId,
+      orgRole: 'owner',
+      createdAt: now,
+    });
+    await recordAudit(ctx, {
+      action: AUDIT.ORGANIZATION_CREATED,
+      targetId: orgId,
+      metadata: { slug: QA_ORG_SLUG, status: 'active', source: 'qaSetup' },
+    });
+    return { orgId, created: true };
+  },
+});
+
+// Removes the QA path and the QA organisation created above, with everything
+// attached to them (enrolments, progress, steps; memberships, revisions, logo
+// files, follows). Nothing else is touched.
+export const purgeQaSetupData = internalMutation({
+  args: {},
+  returns: v.object({ paths: v.number(), organizations: v.number() }),
+  handler: async (ctx) => {
+    let paths = 0;
+    const path = await ctx.db
+      .query('learningPaths')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_PATH_SLUG))
+      .unique();
+    if (path) {
+      const enrollments = await ctx.db
+        .query('learningEnrollments')
+        .withIndex('by_path_and_user', (q) => q.eq('pathId', path._id))
+        .collect();
+      for (const e of enrollments) {
+        const progress = await ctx.db
+          .query('learningProgress')
+          .withIndex('by_enrollment', (q) => q.eq('enrollmentId', e._id))
+          .collect();
+        for (const p of progress) await ctx.db.delete(p._id);
+        await ctx.db.delete(e._id);
+      }
+      const steps = await ctx.db
+        .query('learningPathSteps')
+        .withIndex('by_path_and_order', (q) => q.eq('pathId', path._id))
+        .collect();
+      for (const s of steps) await ctx.db.delete(s._id);
+      await ctx.db.delete(path._id);
+      paths = 1;
+    }
+
+    let organizations = 0;
+    const org = await ctx.db
+      .query('organizations')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
+      .unique();
+    if (org) {
+      // A logo approved through a revision can be the same file as the
+      // organisation's logo: delete each stored file once.
+      const files = new Set<Id<'_storage'>>();
+      const memberships = await ctx.db
+        .query('organizationMemberships')
+        .withIndex('by_org', (q) => q.eq('orgId', org._id))
+        .collect();
+      for (const m of memberships) await ctx.db.delete(m._id);
+      const revisions = await ctx.db
+        .query('organizationRevisions')
+        .withIndex('by_org_and_status', (q) => q.eq('orgId', org._id))
+        .collect();
+      for (const r of revisions) {
+        if (r.logoFileId) files.add(r.logoFileId);
+        await ctx.db.delete(r._id);
+      }
+      const uploads = (
+        await ctx.db.query('organizationLogoUploads').collect()
+      ).filter((u) => u.orgId === org._id);
+      for (const u of uploads) {
+        files.add(u.fileId);
+        await ctx.db.delete(u._id);
+      }
+      const follows = await ctx.db
+        .query('orgFollows')
+        .withIndex('by_org', (q) => q.eq('orgId', org._id))
+        .collect();
+      for (const f of follows) await ctx.db.delete(f._id);
+      if (org.logoFileId) files.add(org.logoFileId);
+      for (const file of files) await ctx.storage.delete(file);
+      await trackOrganizationStatus(ctx, org.status, null);
+      await ctx.db.delete(org._id);
+      organizations = 1;
+    }
+    return { paths, organizations };
+  },
+});

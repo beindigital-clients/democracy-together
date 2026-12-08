@@ -229,6 +229,7 @@ import type * as programmes from "../programmes.js";
 import type * as projectCalls from "../projectCalls.js";
 import type * as projects from "../projects.js";
 import type * as publications from "../publications.js";
+import type * as qaSetup from "../qaSetup.js";
 import type * as reportPdfNode from "../reportPdfNode.js";
 import type * as search from "../search.js";
 import type * as searchIndexing from "../searchIndexing.js";
@@ -476,6 +477,7 @@ declare const fullApi: ApiFromModules<{
   projectCalls: typeof projectCalls;
   projects: typeof projects;
   publications: typeof publications;
+  qaSetup: typeof qaSetup;
   reportPdfNode: typeof reportPdfNode;
   search: typeof search;
   searchIndexing: typeof searchIndexing;
