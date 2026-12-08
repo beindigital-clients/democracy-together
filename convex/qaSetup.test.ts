@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { convexTest } from 'convex-test';
 import schema from './schema';
 import { internal } from './_generated/api';
+import { loadSource } from './lib/kohopIndexSources';
 
 // QA setup from the CLI on the live backend, where AUTH_DEV_OTP is off and the
 // devAdmin helpers refuse to run. These functions only touch QA data (a call
@@ -444,5 +445,61 @@ describe('Dossier KOHOP QA (CH-02)', () => {
       links: [],
       reports: [],
     });
+  });
+});
+
+describe('Dossier KOHOP QA : garde-fous', () => {
+  it('n’entre pas dans la base de comparaison des vrais dossiers', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre@resend.dev',
+        role: 'membre',
+      });
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre2@resend.dev',
+        role: 'membre',
+      });
+    });
+    const { contributionId } = await t.mutation(
+      internal.qaSetup.seedQaKohopDossier,
+      {
+        authorEmail: 'delivered+qa-membre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre2@resend.dev',
+      },
+    );
+
+    const source = await t.run((ctx) =>
+      loadSource(ctx, 'kohop', contributionId),
+    );
+
+    expect(source).toBeNull();
+  });
+
+  it('refuse une adresse QA hors des comptes de la recette, et un même compte des deux côtés', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre@resend.dev',
+        role: 'membre',
+      });
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-autre@resend.dev',
+        role: 'membre',
+      });
+    });
+
+    await expect(
+      t.mutation(internal.qaSetup.seedQaKohopDossier, {
+        authorEmail: 'delivered+qa-autre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre@resend.dev',
+      }),
+    ).rejects.toThrow('NOT_QA');
+    await expect(
+      t.mutation(internal.qaSetup.seedQaKohopDossier, {
+        authorEmail: 'delivered+qa-membre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre@resend.dev',
+      }),
+    ).rejects.toThrow('SAME_ACCOUNT');
   });
 });

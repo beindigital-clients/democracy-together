@@ -1,6 +1,11 @@
 import type { Id } from '../_generated/dataModel';
 import type { MutationCtx } from '../_generated/server';
 
+// Title of the QA demo file on the live backend. It never enters the
+// originality index (kohopIndexSources.loadSource), so its text cannot be
+// cited in the report of a real file.
+export const QA_KOHOP_TITLE = 'QA-Dossier KOHOP de démonstration';
+
 // A KOHOP file at the DECISION stage with every kind of originality result
 // (word and cross-language matches, an AI opinion per passage, a common
 // phrase, the three check stages) and a reviewer whose link check found a

@@ -6,7 +6,11 @@ import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
 import { trackOrganizationStatus } from './lib/counters';
 import { countryTerms } from './lib/directory';
-import { insertOriginalityDossier } from './lib/kohopDemoDossier';
+import { deleteSubordinates } from './kohopUserData';
+import {
+  QA_KOHOP_TITLE,
+  insertOriginalityDossier,
+} from './lib/kohopDemoDossier';
 import { normalizeEmail } from './lib/onboarding';
 import { roleRank } from './lib/roles';
 import { organizationSearchText } from './lib/searchText';
@@ -18,9 +22,10 @@ import { organizationSearchText } from './lib/searchText';
 // backend, and the back office needs a signed-in account. These functions let
 // the team prepare a QA round there without either. Each one is narrowed to QA
 // data so it cannot touch the client's content: a call whose title starts with
-// "qa", content titled "QA-", accounts delivered+qa-*@resend.dev. The one
-// exception is the AI moderation mode, a site-wide setting, limited to the
-// modes that never publish on their own.
+// "qa-", content titled "QA-", the eight QA accounts
+// delivered+qa-<role>@resend.dev. The one exception is the AI moderation
+// mode, a site-wide setting, limited to the modes that never publish on their
+// own.
 
 // Sets the AI moderation mode and keeps every other setting. `auto` is left
 // out on purpose: it publishes without a human, which is not a QA decision.
@@ -90,8 +95,6 @@ export const openQaCallNow = internalMutation({
 // Fixed slugs: the purge below removes exactly what these functions created.
 const QA_PATH_SLUG = 'qa-parcours-de-test';
 const QA_ORG_SLUG = 'qa-organisation-de-test';
-const QA_ACCOUNT = /^delivered\+qa-[a-z0-9-]+@resend\.dev$/;
-const QA_KOHOP_TITLE = 'QA-Dossier KOHOP de démonstration';
 // The QA accounts created for the round-by-role test plan.
 const QA_ROLES = [
   'visiteur',
@@ -103,10 +106,13 @@ const QA_ROLES = [
   'editeur',
   'admin',
 ];
+const QA_EMAILS = new Set(
+  QA_ROLES.map((role) => `delivered+qa-${role}@resend.dev`),
+);
 
 async function qaAccount(ctx: MutationCtx, rawEmail: string) {
   const email = normalizeEmail(rawEmail);
-  if (!QA_ACCOUNT.test(email)) throw new ConvexError('NOT_QA');
+  if (!QA_EMAILS.has(email)) throw new ConvexError('NOT_QA');
   const user = await ctx.db
     .query('users')
     .withIndex('email', (q) => q.eq('email', email))
@@ -240,6 +246,7 @@ export const seedQaKohopDossier = internalMutation({
   handler: async (ctx, { authorEmail, reviewerEmail }) => {
     const author = await qaAccount(ctx, authorEmail);
     const reviewer = await qaAccount(ctx, reviewerEmail);
+    if (author._id === reviewer._id) throw new ConvexError('SAME_ACCOUNT');
     const existing = await findQaKohopDossiers(ctx);
     if (existing.length) {
       return { contributionId: existing[0]._id, created: false };
@@ -256,12 +263,10 @@ export const seedQaKohopDossier = internalMutation({
 // The QA KOHOP files: authored by a QA account and carrying the fixed title.
 async function findQaKohopDossiers(ctx: MutationCtx) {
   const qaUsers = [];
-  for (const role of QA_ROLES) {
+  for (const email of QA_EMAILS) {
     const user = await ctx.db
       .query('users')
-      .withIndex('email', (q) =>
-        q.eq('email', `delivered+qa-${role}@resend.dev`),
-      )
+      .withIndex('email', (q) => q.eq('email', email))
       .first();
     if (user) qaUsers.push(user);
   }
@@ -373,47 +378,10 @@ export const purgeQaSetupData = internalMutation({
     }
     const dossiers = await findQaKohopDossiers(ctx);
     for (const file of dossiers) {
-      const id = file._id;
-      const byContribution = [
-        ...(await ctx.db
-          .query('kohopVersions')
-          .withIndex('by_contribution_and_version', (q) =>
-            q.eq('contributionId', id),
-          )
-          .collect()),
-        ...(await ctx.db
-          .query('kohopReviewers')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('kohopReviews')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('kohopDecisions')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('kohopEvents')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('kohopLinkChecks')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('kohopSuggestions')
-          .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-          .collect()),
-        ...(await ctx.db
-          .query('originalityReports')
-          .withIndex('by_contribution_and_version', (q) =>
-            q.eq('contributionId', id),
-          )
-          .collect()),
-      ];
-      for (const row of byContribution) await ctx.db.delete(row._id);
-      await ctx.db.delete(id);
+      // Same removal as an account deletion: every attached row, a scheduled
+      // publication, and the text's place in the originality index.
+      await deleteSubordinates(ctx, file);
+      await ctx.db.delete(file._id);
     }
     return { paths, organizations, kohopDossiers: dossiers.length };
   },
