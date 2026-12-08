@@ -40,7 +40,11 @@ describe('Mode de la modération IA', () => {
       }),
     );
 
-    await t.mutation(internal.qaSetup.setAiModerationMode, { mode: 'assist' });
+    const result = await t.mutation(internal.qaSetup.setAiModerationMode, {
+      mode: 'assist',
+    });
+
+    expect(result).toEqual({ mode: 'assist', previousMode: 'off', version: 4 });
 
     const row = await t.run((ctx) =>
       ctx.db.query('aiModerationConfig').unique(),
@@ -57,10 +61,17 @@ describe('Mode de la modération IA', () => {
 describe('Ouverture d’un appel QA', () => {
   async function seedCall(
     t: ReturnType<typeof convexTest>,
-    over: { title: string; slug: string; opensAt: number; closesAt: number },
+    over: {
+      title: string;
+      slug: string;
+      opensAt: number;
+      closesAt: number;
+      status?: 'draft' | 'published';
+    },
   ) {
     return t.run((ctx) =>
       ctx.db.insert('projectCalls', {
+        status: 'published',
         ...over,
         summary: 'Appel créé pendant la recette.',
         timeZone: 'Africa/Dakar',
@@ -70,7 +81,6 @@ describe('Ouverture d’un appel QA', () => {
         languages: ['fr'],
         criteria: [],
         requiredDocuments: [],
-        status: 'published',
         createdAt: 0,
         updatedAt: 0,
       }),
@@ -94,11 +104,29 @@ describe('Ouverture d’un appel QA', () => {
     expect(call!.closesAt).toBe(now + 17 * DAY);
   });
 
+  it('refuse un appel QA encore en brouillon', async () => {
+    const t = convexTest(schema, modules);
+    const now = Date.now();
+    await seedCall(t, {
+      title: 'qa-appel brouillon',
+      slug: 'qa-appel-brouillon',
+      opensAt: now + DAY,
+      closesAt: now + 30 * DAY,
+      status: 'draft',
+    });
+
+    await expect(
+      t.mutation(internal.qaSetup.openQaCallNow, {
+        slug: 'qa-appel-brouillon',
+      }),
+    ).rejects.toThrow('NOT_PUBLISHED');
+  });
+
   it('refuse un appel qui n’est pas un appel QA', async () => {
     const t = convexTest(schema, modules);
     const now = Date.now();
     await seedCall(t, {
-      title: 'Fonds participation 2027',
+      title: 'Qatar : fonds participation 2027',
       slug: 'fonds-participation-2027',
       opensAt: now + DAY,
       closesAt: now + 30 * DAY,
@@ -158,6 +186,43 @@ describe('Organisation QA', () => {
     expect(memberships).toMatchObject([{ userId, orgRole: 'owner' }]);
   });
 
+  it('ajoute un second compte QA comme propriétaire si l’organisation existe', async () => {
+    const t = convexTest(schema, modules);
+    const second = 'delivered+qa-membre2@resend.dev';
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', { email: OWNER, role: 'membre' });
+      await ctx.db.insert('users', { email: second, role: 'membre' });
+    });
+    const { orgId } = await t.mutation(internal.qaSetup.seedQaOrganization, {
+      ownerEmail: OWNER,
+    });
+
+    const again = await t.mutation(internal.qaSetup.seedQaOrganization, {
+      ownerEmail: second,
+    });
+
+    expect(again).toEqual({ orgId, created: false });
+    const owners = await t.run((ctx) =>
+      ctx.db
+        .query('organizationMemberships')
+        .withIndex('by_org', (q) => q.eq('orgId', orgId))
+        .collect(),
+    );
+    expect(owners).toHaveLength(2);
+  });
+
+  it('refuse un compte QA qui n’a pas le rang membre', async () => {
+    const t = convexTest(schema, modules);
+    const visitor = 'delivered+qa-visiteur@resend.dev';
+    await t.run((ctx) =>
+      ctx.db.insert('users', { email: visitor, role: 'visiteur' }),
+    );
+
+    await expect(
+      t.mutation(internal.qaSetup.seedQaOrganization, { ownerEmail: visitor }),
+    ).rejects.toThrow('NOT_MEMBER');
+  });
+
   it('refuse un propriétaire qui n’est pas un compte QA', async () => {
     const t = convexTest(schema, modules);
     await t.run((ctx) =>
@@ -211,5 +276,82 @@ describe('Purge des données QA', () => {
       ctx.db.query('organizationMemberships').collect(),
     );
     expect(memberships).toEqual([]);
+  });
+});
+
+describe('Purge après la recette MO-09', () => {
+  it('passe un logo déjà supprimé et détache les publications du compte', async () => {
+    const t = convexTest(schema, modules);
+    const ownerId = await t.run((ctx) =>
+      ctx.db.insert('users', {
+        email: 'delivered+qa-membre@resend.dev',
+        role: 'membre',
+      }),
+    );
+    const { orgId } = await t.mutation(internal.qaSetup.seedQaOrganization, {
+      ownerEmail: 'delivered+qa-membre@resend.dev',
+    });
+    const { pathId } = await t.mutation(
+      internal.qaSetup.seedQaLearningPath,
+      {},
+    );
+    const pubId = await t.run(async (ctx) => {
+      // A revision whose logo the normal flow already deleted on rejection.
+      const gone = await ctx.storage.store(new Blob(['logo']));
+      await ctx.storage.delete(gone);
+      await ctx.db.insert('organizationRevisions', {
+        orgId,
+        submittedBy: ownerId,
+        status: 'rejected',
+        fields: {
+          name: 'QA-Organisation renommée',
+          country: 'FR',
+          region: 'europe-ouest',
+          languages: ['fr'],
+          themes: ['gouvernance'],
+          showMembers: false,
+        },
+        logoFileId: gone,
+        submittedAt: 0,
+      });
+      await ctx.db.insert('learningEnrollments', {
+        pathId,
+        userId: ownerId,
+        enrolledAt: 0,
+      });
+      return ctx.db.insert('publications', {
+        title: 'QA-dépôt de l’organisation',
+        slug: 'qa-depot-organisation',
+        type: 'note',
+        theme: 'transitions',
+        region: 'europe',
+        languages: ['fr'],
+        access: 'open',
+        authors: [{ name: 'QA' }],
+        year: 2026,
+        publishedAt: 0,
+        abstract: 'Dépôt de recette.',
+        keypoints: [],
+        body: [],
+        doi: '',
+        downloads: 0,
+        citations: 0,
+        views: 0,
+        status: 'pending',
+        authorUserId: ownerId,
+        organizationId: orgId,
+        createdAt: 0,
+      });
+    });
+
+    await t.mutation(internal.qaSetup.purgeQaSetupData, {});
+
+    const pub = await t.run((ctx) => ctx.db.get(pubId));
+    expect(pub!.organizationId).toBeUndefined();
+    const left = await t.run(async (ctx) => ({
+      revisions: await ctx.db.query('organizationRevisions').collect(),
+      enrollments: await ctx.db.query('learningEnrollments').collect(),
+    }));
+    expect(left).toEqual({ revisions: [], enrollments: [] });
   });
 });

@@ -1,12 +1,13 @@
 import { ConvexError, v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
-import { internalMutation } from './_generated/server';
+import { internalMutation, type MutationCtx } from './_generated/server';
 import { DEFAULT_SETTINGS } from './lib/aiModeration';
 import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
 import { trackOrganizationStatus } from './lib/counters';
 import { countryTerms } from './lib/directory';
 import { normalizeEmail } from './lib/onboarding';
+import { roleRank } from './lib/roles';
 import { organizationSearchText } from './lib/searchText';
 
 // QA SETUP FROM THE CLI — internalMutation only: callable with
@@ -26,23 +27,26 @@ export const setAiModerationMode = internalMutation({
   args: {
     mode: v.union(v.literal('off'), v.literal('shadow'), v.literal('assist')),
   },
-  returns: v.object({ mode: v.string(), version: v.number() }),
+  returns: v.object({
+    mode: v.string(),
+    previousMode: v.string(),
+    version: v.number(),
+  }),
   handler: async (ctx, { mode }) => {
     const existing = await ctx.db
       .query('aiModerationConfig')
       .withIndex('by_key', (q) => q.eq('key', 'default'))
       .unique();
     const now = Date.now();
+    const previousMode = existing?.mode ?? DEFAULT_SETTINGS.mode;
     const version = (existing?.version ?? 0) + 1;
     if (existing) {
       await ctx.db.patch(existing._id, { mode, version, updatedAt: now });
     } else {
-      const { version: _unused, ...defaults } = DEFAULT_SETTINGS;
-      void _unused;
       await ctx.db.insert('aiModerationConfig', {
+        ...DEFAULT_SETTINGS,
+        eligibleTypes: [...DEFAULT_SETTINGS.eligibleTypes],
         key: 'default',
-        ...defaults,
-        eligibleTypes: [...defaults.eligibleTypes],
         mode,
         version,
         updatedAt: now,
@@ -50,14 +54,15 @@ export const setAiModerationMode = internalMutation({
     }
     await recordAudit(ctx, {
       action: AUDIT.AI_MODERATION_CONFIGURED,
-      metadata: { mode, version, source: 'qaSetup' },
+      metadata: { mode, previousMode, version, source: 'qaSetup' },
     });
-    return { mode, version };
+    // `previousMode` is returned so the setting can be put back after QA.
+    return { mode, previousMode, version };
   },
 });
 
-// Opens a QA call now. A call opening in the future stays invisible to
-// members until that date (QA M-14).
+// Opens a published QA call (title "qa-…") now. A call opening in the future
+// stays invisible to members until that date (QA M-14).
 export const openQaCallNow = internalMutation({
   args: { slug: v.string() },
   returns: v.object({ opensAt: v.number(), closesAt: v.number() }),
@@ -67,7 +72,8 @@ export const openQaCallNow = internalMutation({
       .withIndex('by_slug', (q) => q.eq('slug', slug))
       .unique();
     if (!call) throw new ConvexError('NOT_FOUND');
-    if (!/^qa/i.test(call.title.trim())) throw new ConvexError('NOT_QA');
+    if (!/^qa-/i.test(call.title.trim())) throw new ConvexError('NOT_QA');
+    if (call.status !== 'published') throw new ConvexError('NOT_PUBLISHED');
     const now = Date.now();
     if (call.closesAt <= now) throw new ConvexError('CALL_CLOSED');
     await ctx.db.patch(call._id, { opensAt: now, updatedAt: now });
@@ -144,12 +150,32 @@ export const seedQaOrganization = internalMutation({
       .withIndex('email', (q) => q.eq('email', email))
       .first();
     if (!owner) throw new ConvexError('NOT_FOUND');
+    // The organisation space is a member's space, as after a normal approval.
+    if (roleRank(owner.role) < roleRank('membre')) {
+      throw new ConvexError('NOT_MEMBER');
+    }
+    const now = Date.now();
     const existing = await ctx.db
       .query('organizations')
       .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
       .unique();
-    if (existing) return { orgId: existing._id, created: false };
-    const now = Date.now();
+    if (existing) {
+      const membership = await ctx.db
+        .query('organizationMemberships')
+        .withIndex('by_org_user', (q) =>
+          q.eq('orgId', existing._id).eq('userId', owner._id),
+        )
+        .unique();
+      if (!membership) {
+        await ctx.db.insert('organizationMemberships', {
+          userId: owner._id,
+          orgId: existing._id,
+          orgRole: 'owner',
+          createdAt: now,
+        });
+      }
+      return { orgId: existing._id, created: false };
+    }
     const fields = {
       name: 'QA-Organisation de test',
       description:
@@ -184,7 +210,8 @@ export const seedQaOrganization = internalMutation({
 
 // Removes the QA path and the QA organisation created above, with everything
 // attached to them (enrolments, progress, steps; memberships, revisions, logo
-// files, follows). Nothing else is touched.
+// files, follows). Publications filed under the organisation stay, detached
+// from it. Nothing else is touched.
 export const purgeQaSetupData = internalMutation({
   args: {},
   returns: v.object({ paths: v.number(), organizations: v.number() }),
@@ -223,13 +250,25 @@ export const purgeQaSetupData = internalMutation({
       .unique();
     if (org) {
       // A logo approved through a revision can be the same file as the
-      // organisation's logo: delete each stored file once.
+      // organisation's logo, and the normal flows delete some files while
+      // keeping the row: delete each file once, and skip one already gone.
       const files = new Set<Id<'_storage'>>();
       const memberships = await ctx.db
         .query('organizationMemberships')
         .withIndex('by_org', (q) => q.eq('orgId', org._id))
         .collect();
-      for (const m of memberships) await ctx.db.delete(m._id);
+      // Logo uploads have no index by organisation: read each member's own.
+      for (const m of memberships) {
+        const uploads = await ctx.db
+          .query('organizationLogoUploads')
+          .withIndex('by_uploader', (q) => q.eq('uploadedBy', m.userId))
+          .collect();
+        for (const u of uploads.filter((x) => x.orgId === org._id)) {
+          files.add(u.fileId);
+          await ctx.db.delete(u._id);
+        }
+        await ctx.db.delete(m._id);
+      }
       const revisions = await ctx.db
         .query('organizationRevisions')
         .withIndex('by_org_and_status', (q) => q.eq('orgId', org._id))
@@ -238,20 +277,22 @@ export const purgeQaSetupData = internalMutation({
         if (r.logoFileId) files.add(r.logoFileId);
         await ctx.db.delete(r._id);
       }
-      const uploads = (
-        await ctx.db.query('organizationLogoUploads').collect()
-      ).filter((u) => u.orgId === org._id);
-      for (const u of uploads) {
-        files.add(u.fileId);
-        await ctx.db.delete(u._id);
-      }
       const follows = await ctx.db
         .query('orgFollows')
         .withIndex('by_org', (q) => q.eq('orgId', org._id))
         .collect();
       for (const f of follows) await ctx.db.delete(f._id);
       if (org.logoFileId) files.add(org.logoFileId);
-      for (const file of files) await ctx.storage.delete(file);
+      for (const file of files) await deleteStorage(ctx, file);
+      const publications = await ctx.db
+        .query('publications')
+        .withIndex('by_organization_and_status', (q) =>
+          q.eq('organizationId', org._id),
+        )
+        .collect();
+      for (const p of publications) {
+        await ctx.db.patch(p._id, { organizationId: undefined });
+      }
       await trackOrganizationStatus(ctx, org.status, null);
       await ctx.db.delete(org._id);
       organizations = 1;
@@ -259,3 +300,11 @@ export const purgeQaSetupData = internalMutation({
     return { paths, organizations };
   },
 });
+
+async function deleteStorage(ctx: MutationCtx, id: Id<'_storage'>) {
+  try {
+    await ctx.storage.delete(id);
+  } catch {
+    // File already deleted by the normal flow: the purge carries on.
+  }
+}
