@@ -42,7 +42,7 @@ from `/admin/cloud`.
   site is untouched.
 - The token lives in the guest's browser (`localStorage`), not in an httpOnly
   cookie, so a script injected into the page could read it. The site's
-  Content-Security-Policy is the defence, and sessions last 24 hours.
+  Content-Security-Policy is the defence, and sessions last 30 days (a guest removed by an administrator loses the session at once).
 - Guests are outside the "my data" export and account deletion flows. An
   administrator removes a guest on request; the journal keeps the lines, which
   is the point of a trace.

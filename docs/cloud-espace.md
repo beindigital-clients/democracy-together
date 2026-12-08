@@ -12,7 +12,7 @@ Everything marked **to confirm** is a placeholder awaited from the client.
 2. If the address is on the guest list, a six-digit code is e-mailed (valid 15
    minutes, five tries). The answer on screen is the same for every address:
    the page never says who is on the list.
-3. The right code opens a session of 24 hours. No password exists.
+3. The right code opens a session of 30 days (`CLOUD_LIMITS.sessionTtlMs`), counted from the code and never extended. No password exists.
 
 Rules, all enforced by the server (`convex/cloudAccess.ts`):
 
@@ -96,7 +96,7 @@ as the space exists).
 ## 7. Known limits
 
 - The session token lives in `localStorage`. A script injected into the page
-  could read it and use it for up to 24 hours from anywhere. The site's
+  could read it and use it for up to 30 days from anywhere (removing the guest ends it at once). The site's
   Content-Security-Policy is only a partial defence: `script-src` allows
   `'unsafe-inline'`, and `connect-src` allows `https://*.convex.cloud` and
   `*.convex.site`, so a stolen token could be sent to an attacker's own Convex
