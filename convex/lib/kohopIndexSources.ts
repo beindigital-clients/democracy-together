@@ -2,6 +2,7 @@ import type { QueryCtx } from '../_generated/server';
 import type { Doc, Id } from '../_generated/dataModel';
 import type { DocumentBlock } from './documents';
 import { KOHOP_CORPUS_STAGES, type KohopIndexKind } from './kohop';
+import { QA_KOHOP_TITLE } from './kohopDemoDossier';
 
 // KOHOP — originality index: the sources it reads. One loader per kind of
 // source says whether a document belongs to the corpus (and with what text) or
@@ -54,7 +55,8 @@ export async function loadSource(
     const file = await ctx.db.get(sourceId as Id<'kohopContributions'>);
     if (
       !file ||
-      !(KOHOP_CORPUS_STAGES as readonly string[]).includes(file.stage)
+      !(KOHOP_CORPUS_STAGES as readonly string[]).includes(file.stage) ||
+      file.title === QA_KOHOP_TITLE
     ) {
       return null;
     }

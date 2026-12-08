@@ -3,6 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { convexTest } from 'convex-test';
 import schema from './schema';
 import { internal } from './_generated/api';
+import { loadSource } from './lib/kohopIndexSources';
 
 // QA setup from the CLI on the live backend, where AUTH_DEV_OTP is off and the
 // devAdmin helpers refuse to run. These functions only touch QA data (a call
@@ -268,7 +269,7 @@ describe('Purge des données QA', () => {
 
     const result = await t.mutation(internal.qaSetup.purgeQaSetupData, {});
 
-    expect(result).toEqual({ paths: 1, organizations: 1 });
+    expect(result).toEqual({ paths: 1, organizations: 1, kohopDossiers: 0 });
     expect(await t.run((ctx) => ctx.db.get(pathId))).toBeNull();
     expect(await t.run((ctx) => ctx.db.get(orgId))).toBeNull();
     expect(await t.run((ctx) => ctx.db.get(realOrg))).not.toBeNull();
@@ -353,5 +354,152 @@ describe('Purge après la recette MO-09', () => {
       enrollments: await ctx.db.query('learningEnrollments').collect(),
     }));
     expect(left).toEqual({ revisions: [], enrollments: [] });
+  });
+});
+
+describe('Dossier KOHOP QA (CH-02)', () => {
+  const AUTHOR = 'delivered+qa-membre@resend.dev';
+  const REVIEWER = 'delivered+qa-membre2@resend.dev';
+
+  async function seedAccounts(t: ReturnType<typeof convexTest>) {
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', { email: AUTHOR, role: 'membre' });
+      await ctx.db.insert('users', { email: REVIEWER, role: 'membre' });
+    });
+  }
+
+  it('crée un dossier au stade décision avec passages, avis de l’IA et liens, une seule fois', async () => {
+    const t = convexTest(schema, modules);
+    await seedAccounts(t);
+
+    const first = await t.mutation(internal.qaSetup.seedQaKohopDossier, {
+      authorEmail: AUTHOR,
+      reviewerEmail: REVIEWER,
+    });
+    const again = await t.mutation(internal.qaSetup.seedQaKohopDossier, {
+      authorEmail: AUTHOR,
+      reviewerEmail: REVIEWER,
+    });
+
+    expect(again.contributionId).toBe(first.contributionId);
+    const dossier = await t.run(async (ctx) => ({
+      contribution: await ctx.db.get(first.contributionId),
+      reports: await ctx.db
+        .query('originalityReports')
+        .withIndex('by_contribution_and_version', (q) =>
+          q.eq('contributionId', first.contributionId),
+        )
+        .collect(),
+      links: await ctx.db
+        .query('kohopLinkChecks')
+        .withIndex('by_contribution', (q) =>
+          q.eq('contributionId', first.contributionId),
+        )
+        .collect(),
+    }));
+    expect(dossier.contribution).toMatchObject({ stage: 'decision' });
+    expect(dossier.contribution!.title.startsWith('QA-')).toBe(true);
+    const platform = dossier.reports.find((r) => r.scope === 'platform');
+    expect(platform!.matches.length).toBeGreaterThan(0);
+    expect(platform!.stages!.length).toBe(3);
+    expect(dossier.links[0].synthesis).toBeTruthy();
+  });
+
+  it('refuse un auteur ou un relecteur qui n’est pas un compte QA', async () => {
+    const t = convexTest(schema, modules);
+    await seedAccounts(t);
+    await t.run((ctx) =>
+      ctx.db.insert('users', { email: 'remi@example.org', role: 'membre' }),
+    );
+
+    await expect(
+      t.mutation(internal.qaSetup.seedQaKohopDossier, {
+        authorEmail: AUTHOR,
+        reviewerEmail: 'remi@example.org',
+      }),
+    ).rejects.toThrow('NOT_QA');
+  });
+
+  it('est retiré par la purge, avec ses versions, relecteurs et rapports', async () => {
+    const t = convexTest(schema, modules);
+    await seedAccounts(t);
+    await t.mutation(internal.qaSetup.seedQaKohopDossier, {
+      authorEmail: AUTHOR,
+      reviewerEmail: REVIEWER,
+    });
+
+    const result = await t.mutation(internal.qaSetup.purgeQaSetupData, {});
+
+    expect(result).toEqual({ paths: 0, organizations: 0, kohopDossiers: 1 });
+    const left = await t.run(async (ctx) => ({
+      contributions: await ctx.db.query('kohopContributions').collect(),
+      versions: await ctx.db.query('kohopVersions').collect(),
+      reviewers: await ctx.db.query('kohopReviewers').collect(),
+      links: await ctx.db.query('kohopLinkChecks').collect(),
+      reports: await ctx.db.query('originalityReports').collect(),
+    }));
+    expect(left).toEqual({
+      contributions: [],
+      versions: [],
+      reviewers: [],
+      links: [],
+      reports: [],
+    });
+  });
+});
+
+describe('Dossier KOHOP QA : garde-fous', () => {
+  it('n’entre pas dans la base de comparaison des vrais dossiers', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre@resend.dev',
+        role: 'membre',
+      });
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre2@resend.dev',
+        role: 'membre',
+      });
+    });
+    const { contributionId } = await t.mutation(
+      internal.qaSetup.seedQaKohopDossier,
+      {
+        authorEmail: 'delivered+qa-membre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre2@resend.dev',
+      },
+    );
+
+    const source = await t.run((ctx) =>
+      loadSource(ctx, 'kohop', contributionId),
+    );
+
+    expect(source).toBeNull();
+  });
+
+  it('refuse une adresse QA hors des comptes de la recette, et un même compte des deux côtés', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-membre@resend.dev',
+        role: 'membre',
+      });
+      await ctx.db.insert('users', {
+        email: 'delivered+qa-autre@resend.dev',
+        role: 'membre',
+      });
+    });
+
+    await expect(
+      t.mutation(internal.qaSetup.seedQaKohopDossier, {
+        authorEmail: 'delivered+qa-autre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre@resend.dev',
+      }),
+    ).rejects.toThrow('NOT_QA');
+    await expect(
+      t.mutation(internal.qaSetup.seedQaKohopDossier, {
+        authorEmail: 'delivered+qa-membre@resend.dev',
+        reviewerEmail: 'delivered+qa-membre@resend.dev',
+      }),
+    ).rejects.toThrow('SAME_ACCOUNT');
   });
 });

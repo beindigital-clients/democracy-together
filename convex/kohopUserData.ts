@@ -35,7 +35,8 @@ const ANON = '—';
 
 type Meta = { email: string | null };
 
-async function deleteSubordinates(
+// Exported for the QA purge (qaSetup), which removes its demo file the same way.
+export async function deleteSubordinates(
   ctx: MutationCtx,
   file: Doc<'kohopContributions'>,
 ) {
