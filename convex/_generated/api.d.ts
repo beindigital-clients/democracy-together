@@ -33,6 +33,7 @@ import type * as communaute from "../communaute.js";
 import type * as communityModeration from "../communityModeration.js";
 import type * as contact from "../contact.js";
 import type * as contenus_devCleanup from "../contenus/devCleanup.js";
+import type * as contenus_devSeed from "../contenus/devSeed.js";
 import type * as contenus_events from "../contenus/events.js";
 import type * as contenus_media from "../contenus/media.js";
 import type * as contenus_migration from "../contenus/migration.js";
@@ -279,6 +280,7 @@ declare const fullApi: ApiFromModules<{
   communityModeration: typeof communityModeration;
   contact: typeof contact;
   "contenus/devCleanup": typeof contenus_devCleanup;
+  "contenus/devSeed": typeof contenus_devSeed;
   "contenus/events": typeof contenus_events;
   "contenus/media": typeof contenus_media;
   "contenus/migration": typeof contenus_migration;
