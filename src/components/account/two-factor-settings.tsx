@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { FormError, TextField } from '@/components/ui/field';
 import { QrCode } from '@/components/account/qr-code';
 import { errorCode } from '@/lib/account-errors';
+import { sanitizeTotpEntry } from '@/lib/totp-entry';
 import { vocabulary } from '@/i18n/vocabulary';
 import { Badge } from '@/components/ui/badge';
 
@@ -265,11 +266,13 @@ export function TwoFactorSettings({ email }: { email: string }) {
               <div className="mt-3 flex flex-wrap items-end gap-3">
                 <TextField
                   label={t('codeLabel')}
+                  hint={t('codeHint')}
                   inputMode="numeric"
+                  pattern="[0-9 ]*"
                   autoComplete="one-time-code"
                   maxLength={7}
                   value={code}
-                  onChange={(e) => setCode(e.target.value)}
+                  onChange={(e) => setCode(sanitizeTotpEntry(e.target.value))}
                   controlClassName="max-w-[10rem] font-mono tracking-[0.2em]"
                 />
                 <Button type="submit" disabled={pending}>

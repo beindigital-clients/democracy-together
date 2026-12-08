@@ -214,8 +214,9 @@ function AccountMenuContent() {
   );
 }
 
-// The trigger: the person's photo (or initials), a chevron, and a name read
-// by screen readers only — "Mon compte".
+// The trigger: the person's photo (or initials), the label "Mon compte" and a
+// chevron. The label is shown on wide screens (QA C-01: the avatar alone was
+// not recognised as the account menu) and read by screen readers everywhere.
 function Trigger() {
   const t = useTranslations('auth');
   const me = useQuery(api.users.current);
@@ -247,11 +248,13 @@ function Trigger() {
           size={32}
         />
       )}
+      <span className="sr-only xl:not-sr-only xl:ms-1 xl:text-sm xl:font-medium">
+        {t('accountMenu')}
+      </span>
       <ChevronDown
         aria-hidden="true"
         className="h-3.5 w-3.5 shrink-0 transition-transform group-data-[state=open]:rotate-180"
       />
-      <span className="sr-only">{t('accountMenu')}</span>
     </DropdownMenuTrigger>
   );
 }

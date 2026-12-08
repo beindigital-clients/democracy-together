@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import { callWindowState } from '@convex/lib/programmes';
 import { Link } from '@/i18n/navigation';
+import { CallWindowLine } from '@/components/projects/calls-list';
 import { vocabulary } from '@/i18n/vocabulary';
 import {
   CARD,
@@ -14,7 +15,9 @@ import {
   useDateFormat,
 } from '@/components/programmes/shared';
 
-// "Mes candidatures" to calls (F-60) and calls open right now.
+// "Mes candidatures" to calls (F-60), calls open right now, and published
+// calls not open yet (with their opening date), so a member sees a call as soon
+// as it is announced.
 export function MyCallApplications() {
   const t = useTranslations('projects');
   const fmt = useDateFormat();
@@ -28,6 +31,7 @@ export function MyCallApplications() {
       callWindowState(c, now) === 'open' &&
       !mine.some((a) => a.callId === c._id),
   );
+  const upcoming = calls.filter((c) => callWindowState(c, now) === 'upcoming');
   return (
     <div className="mt-8 space-y-10">
       <section aria-labelledby="my-apps-h">
@@ -93,6 +97,26 @@ export function MyCallApplications() {
           </ul>
         )}
       </section>
+      {upcoming.length ? (
+        <section aria-labelledby="upcoming-calls-h">
+          <h2 id="upcoming-calls-h" className="font-display text-2xl">
+            {t('callsUpcoming')}
+          </h2>
+          <ul className="mt-4 space-y-3">
+            {upcoming.map((c) => (
+              <li key={c._id}>
+                <Link
+                  href={`/appels-a-projets/${c.slug}`}
+                  className="inline-flex min-h-11 items-center wrap-anywhere font-medium text-accent-text hover:underline"
+                >
+                  {c.title}
+                </Link>
+                <CallWindowLine call={c} now={now} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

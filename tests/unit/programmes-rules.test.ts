@@ -3,6 +3,7 @@ import {
   WEEK_MS,
   callWindowState,
   certificateCode,
+  defaultCallWindow,
   isPairInactive,
   isStepUrl,
   rankApplications,
@@ -213,5 +214,26 @@ describe('Heure d’un fuseau (saisie des appels)', () => {
       utcToZonedInput(Date.UTC(2026, 6, 15, 7, 30), 'Europe/Brussels'),
     ).toBe('2026-07-15T09:30');
     expect(Number.isNaN(zonedInputToUtc('demain', 'UTC'))).toBe(true);
+  });
+});
+
+describe('Dates proposées pour un nouvel appel', () => {
+  it('ouvre maintenant et clôt 30 jours plus tard, à l’heure du fuseau', () => {
+    // 8 December 2026, 14:05:42 UTC = 15:05 in Brussels (UTC+1).
+    const now = Date.UTC(2026, 11, 8, 14, 5, 42);
+    expect(defaultCallWindow(now, 'Europe/Brussels')).toEqual({
+      opens: '2026-12-08T15:05',
+      closes: '2027-01-07T15:05',
+    });
+  });
+
+  it('donne un appel déjà ouvert une fois enregistré', () => {
+    const now = Date.UTC(2026, 11, 8, 14, 5, 42);
+    const { opens, closes } = defaultCallWindow(now, 'Africa/Dakar');
+    const call = {
+      opensAt: zonedInputToUtc(opens, 'Africa/Dakar'),
+      closesAt: zonedInputToUtc(closes, 'Africa/Dakar'),
+    };
+    expect(callWindowState(call, now)).toBe('open');
   });
 });

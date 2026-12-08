@@ -467,6 +467,25 @@ export function utcToZonedInput(ms: number, timeZone: string): string {
   return `${p.year}-${pad(p.month)}-${pad(p.day)}T${pad(p.hour)}:${pad(p.minute)}`;
 }
 
+// Opening and closing pre-filled in the editor of a NEW call: open now, close
+// 30 days later, in the call's time zone. An empty opening left the back office
+// free to pick a future date by mistake, and the call then stayed invisible to
+// members until that date (QA M-14).
+export const DEFAULT_CALL_DURATION_DAYS = 30;
+
+export function defaultCallWindow(
+  now: number,
+  timeZone: string,
+): { opens: string; closes: string } {
+  return {
+    opens: utcToZonedInput(now, timeZone),
+    closes: utcToZonedInput(
+      now + DEFAULT_CALL_DURATION_DAYS * 24 * 60 * 60 * 1000,
+      timeZone,
+    ),
+  };
+}
+
 export const CALL_TIME_ZONES = [
   'Africa/Abidjan',
   'Africa/Dakar',

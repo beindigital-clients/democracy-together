@@ -151,11 +151,15 @@ function PublicationRow({
   async function requestAiReview() {
     setPending(true);
     try {
-      const { scheduled } = await analyze({ publicationId: pub._id });
-      notify(
-        scheduled ? t('aiAnalyzeScheduled') : t('aiAnalyzeDisabled'),
-        scheduled ? 'success' : 'error',
-      );
+      const result = await analyze({ publicationId: pub._id });
+      if (result.scheduled) notify(t('aiAnalyzeScheduled'), 'success');
+      else
+        notify(
+          result.reason === 'decided'
+            ? t('aiAnalyzeDecided')
+            : t('aiAnalyzeDisabled'),
+          'error',
+        );
     } catch (err) {
       fail(err);
     } finally {

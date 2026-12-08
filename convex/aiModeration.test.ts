@@ -854,10 +854,24 @@ describe('Droits', () => {
     const modId = await seedUser(t, 'moderateur');
     const pubId = await seedPending(t);
 
-    const { scheduled } = await t
+    const result = await t
       .withIdentity({ subject: `${modId}|s` })
       .mutation(api.aiModeration.requestReview, { publicationId: pubId });
-    expect(scheduled).toBe(false);
+    expect(result).toEqual({ scheduled: false, reason: 'off' });
+  });
+
+  // QA MO-06: a submission already decided got the same "system is off"
+  // message, which sent the moderator looking for a setting.
+  it("dit qu'un dépôt déjà traité n'est plus à analyser, même mécanisme allumé", async () => {
+    const t = convexTest(schema, modules);
+    await setMode(t, { mode: 'assist' });
+    const modId = await seedUser(t, 'moderateur');
+    const pubId = await seedPending(t, { status: 'published' });
+
+    const result = await t
+      .withIdentity({ subject: `${modId}|s` })
+      .mutation(api.aiModeration.requestReview, { publicationId: pubId });
+    expect(result).toEqual({ scheduled: false, reason: 'decided' });
   });
 });
 
