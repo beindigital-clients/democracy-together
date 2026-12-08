@@ -176,6 +176,13 @@ export const PUBLIC_FORM_LIMITS = {
     perIp: { max: 30, windowMs: HOUR },
     global: { max: 300, windowMs: HOUR },
   },
+  // Cloud space: asking for a code and trying one (anonymous). A code request
+  // sends an e-mail to a guest-list address only, so the cost is bounded, but
+  // the per-IP cap still stops one source from hammering the door.
+  cloudAccess: {
+    perIp: { max: 40, windowMs: HOUR },
+    global: { max: 400, windowMs: HOUR },
+  },
   // Donation form (F-28), open to visitors. The global cap is wide: a
   // fundraising campaign causes legitimate spikes.
   donation: {

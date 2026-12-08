@@ -317,6 +317,13 @@ export function latestApplicationForEmail(email: string) {
   } | null>('organizations:latestApplicationForEmail', { email });
 }
 
+// Clears the cloud space's rate-limit counters (DEV only, AUTH_DEV_OTP guard).
+// A spec replayed many times from one machine meets the per-IP cap on purpose;
+// this starts each run from a clean slate.
+export function resetCloudLimits(): void {
+  convexRun('cloudDev:resetAccessLimits');
+}
+
 // Reads the latest OTP code in clear (DEV only, AUTH_DEV_OTP guard).
 // Small retry: the code is written by an action right after the signIn call.
 export async function getOtp(email: string): Promise<string> {

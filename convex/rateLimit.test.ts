@@ -287,6 +287,7 @@ describe('Plafond non forgeable — global par formulaire', () => {
     expect(Object.keys(PUBLIC_FORM_LIMITS).sort()).toEqual([
       'apply',
       'cercleRequest',
+      'cloudAccess',
       'contact',
       'donation',
       'eventRegister',

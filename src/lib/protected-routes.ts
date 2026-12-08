@@ -15,6 +15,13 @@ import { routing } from '@/i18n/routing';
 // First segment of the routes reserved for a signed-in account. The ROLE
 // check (admin, moderator…) stays on the Convex side: the middleware knows
 // nothing about roles, it only decides "signed in or not".
+//
+// `cloud` is DELIBERATELY absent. The cloud space is for guests: people whose
+// address is on the guest list and who have no site account. A signed-out
+// visitor must reach the page, which does its own sign-in (a code sent by
+// e-mail). Listing it here would send every guest to /connexion, a door they
+// cannot open. Its private nature is kept by the page's own gate, the Convex
+// session checks, and `Disallow` in robots.txt.
 export const PROTECTED_SEGMENTS = [
   'admin',
   'espace-membre',
