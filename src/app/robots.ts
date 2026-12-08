@@ -20,6 +20,10 @@ const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 //
 // `inscription` stays here: the page only redirects to /adhesion, it
 // carries no metadata and has no business in an index.
+//
+// `cloud` (the guests-only cloud space) is deliberately NOT here: its page
+// declares `noindex`, and a `Disallow` would stop a crawler from ever reading
+// it. The page holds no data anyway; everything is behind the guest's code.
 const PRIVATE = ['admin', 'espace-membre', 'espaces', 'inscription'];
 
 export default function robots(): MetadataRoute.Robots {

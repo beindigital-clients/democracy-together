@@ -185,6 +185,9 @@ export const ADMIN_NAV_GROUPS: readonly AdminNavGroup[] = [
       // Cercle des Amis requests: decided by an administrator (the president),
       // like `cercle.reviewRequest`.
       { href: '/admin/cercle', key: 'cercle' },
+      // Cloud space: the guest list and the full journal. Administrators, like
+      // `cloudAdmin.*` (convex/cloudAdmin.ts).
+      { href: '/admin/cloud', key: 'cloud' },
       { href: '/admin/journal', key: 'journal' },
     ],
   },

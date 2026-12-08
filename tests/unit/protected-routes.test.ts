@@ -45,6 +45,17 @@ describe('isProtectedPath — zones privées', () => {
     expect(isProtectedPath('/fr/espaces/')).toBe(true);
   });
 
+  it("ne protège PAS l'espace cloud : ses invités n'ont pas de compte du site", () => {
+    // The page does its own sign-in (code by e-mail). Gating it here would send
+    // every guest to /connexion.
+    expect(isProtectedPath('/fr/cloud')).toBe(false);
+    expect(isProtectedPath('/en/cloud')).toBe(false);
+    expect(isProtectedPath('/fr/cloud/dossier')).toBe(false);
+    expect((PROTECTED_SEGMENTS as readonly string[]).includes('cloud')).toBe(
+      false,
+    );
+  });
+
   it('ne protège PAS un segment qui commence pareil', () => {
     // The trap: matching by simple string prefix would lock
     // unrelated public pages.

@@ -43,6 +43,7 @@ import { editorialTables } from './lib/tables/editorial';
 export { locale, SITE_LOCALES, type SiteLocale } from './lib/locales';
 import { diffusionTables } from './lib/tables/diffusion';
 import { cercleTables } from './lib/tables/cercle';
+import { cloudTables } from './lib/tables/cloud';
 import { kohopTables } from './lib/tables/kohop';
 
 export default defineSchema({
@@ -1097,6 +1098,7 @@ export default defineSchema({
   ...paiementsTables,
   ...diffusionTables,
   ...cercleTables,
+  ...cloudTables,
   ...communauteTables,
   ...contenusTables,
   ...comptesTables,

@@ -50,6 +50,15 @@ crons.cron(
   internal.cercleMailing.purgeExpiredPending,
   {},
 );
+// Cloud space: expired verification codes and ended sessions are deleted
+// (convex/cloudMaintenance.ts). The journal is never purged. Every hour,
+// minute 53.
+crons.cron(
+  'cloud-purge-expired',
+  '53 * * * *',
+  internal.cloudMaintenance.purgeExpired,
+  {},
+);
 // Audience measurement: raw events become per-day counters
 // and are deleted — none lives more than a few minutes.
 crons.interval(

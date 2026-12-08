@@ -86,6 +86,8 @@ const ADMIN_ITEMS = [
   'Utilisateurs',
   // Cercle des Amis requests: decided by an administrator only.
   'Cercle des Amis',
+  // Cloud space guest list and journal: administrators only, like `cloudAdmin.*`.
+  'Espace cloud',
   'Journal',
 ];
 // KOHOP's queue is reserved to review chiefs and administrators: an editor

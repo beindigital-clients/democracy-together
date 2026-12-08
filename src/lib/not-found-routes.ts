@@ -30,6 +30,7 @@ export const KNOWN_LOCALE_SEGMENTS = [
   'bibliotheque',
   'boite-a-outils',
   'cercle',
+  'cloud',
   'confidentialite',
   'connexion',
   'connexion-otp',

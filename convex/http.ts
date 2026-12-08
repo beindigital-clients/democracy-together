@@ -10,6 +10,7 @@ import {
   unsubscribeOneClick as cercleUnsubscribeOneClick,
   unsubscribeRedirect as cercleUnsubscribeRedirect,
 } from './cercleHttp';
+import { serveFile as serveCloudFile } from './cloudHttp';
 
 const http = httpRouter();
 
@@ -58,6 +59,10 @@ http.route({
 // posts the file here, never straight to storage: this is where size and PDF
 // signature are checked.
 http.route({ path: '/cercle/cv', method: 'POST', handler: cvUpload });
+
+// Cloud space — the only road a stored document takes out: a one-time,
+// 60-second ticket from `cloudFiles.requestDownload` (convex/cloudHttp.ts).
+http.route({ path: '/cloud/file', method: 'GET', handler: serveCloudFile });
 http.route({
   path: '/cercle/cv',
   method: 'OPTIONS',
