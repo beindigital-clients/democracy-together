@@ -67,6 +67,17 @@ export async function importCodedContent(): Promise<void> {
   convexRun('contenus/migration:importCodedContent');
 }
 
+// Creates a PUBLISHED event dated a week from now (DEV, AUTH_DEV_OTP guard), so a
+// spec that needs an open registration form does not depend on the coded
+// catalog's hard dates. The slug must start with `e2e-`: `deleteE2eContent`
+// removes it at the end of the run. Idempotent.
+export async function seedUpcomingEvent(
+  slug: string,
+  title: string,
+): Promise<void> {
+  convexRun('contenus/devSeed:seedUpcomingEvent', { slug, title });
+}
+
 // Removes the content created by the specs (`e2e-…` slugs and files). Guarded
 // by AUTH_DEV_OTP on the Convex side, like the other test helpers.
 // `stamp`: the spec's timestamp — the cleanup only touches ITS content

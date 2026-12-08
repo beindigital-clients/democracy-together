@@ -1,5 +1,10 @@
 import { test, expect } from '@playwright/test';
-import { importCodedContent, isEventRegistered } from './_helpers';
+import {
+  deleteE2eContent,
+  importCodedContent,
+  isEventRegistered,
+  seedUpcomingEvent,
+} from './_helpers';
 
 test.use({ locale: 'fr-FR' });
 
@@ -7,16 +12,23 @@ test.use({ locale: 'fr-FR' });
 // `contentEvents` TABLE (pentest item M-5): the event must exist there,
 // published and not over. CI imports the coded content; locally, we
 // import it here (idempotent) so as not to depend on the deployment's state.
+//
+// The registration form only exists while an event is OPEN. The coded events
+// are hard-dated, so the specs below register for an event seeded relative to
+// the clock (a week from now): they never expire. The production rule — the
+// server closes a past event (EVENT_CLOSED), the page drops the form — is
+// untouched and covered by the "événement passé" test further down.
+const stamp = Date.now();
+const SLUG = `e2e-event-register-${stamp}`;
+
 test.beforeAll(async () => {
   await importCodedContent();
+  await seedUpcomingEvent(SLUG, `Webinaire inscription E2E ${stamp}`);
 });
 
-// Non-featured event (the RSVP form is shown; the inaugural conference
-// keeps its paid ticketing, outside the F-53 scope). Dated 3 December
-// 2026: after that date, the server closes it (EVENT_CLOSED) and the event page
-// no longer shows the form — that is the rule, and this test will then have to target
-// an upcoming event (see `contenus-evenements.spec.ts`, which creates one).
-const SLUG = 'webinaire-gouvernance-plateformes';
+test.afterAll(async () => {
+  await deleteE2eContent(stamp);
+});
 
 // F-53 — Event registration: form -> success + real Convex storage.
 test('événement : inscription valide -> succès + stockage (F-53)', async ({
