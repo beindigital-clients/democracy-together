@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { THEME_STORAGE_KEY } from '@/lib/theme';
 
 // The theme (light/dark) is a purely visual preference with no SEO stakes:
 // localStorage is legitimate here. It is applied before paint by the layout's
@@ -25,7 +26,7 @@ export function useTheme(): [Theme, (next: Theme) => void] {
   function setTheme(next: Theme) {
     document.documentElement.setAttribute('data-theme', next);
     try {
-      localStorage.setItem('dt-theme', next);
+      localStorage.setItem(THEME_STORAGE_KEY, next);
     } catch {
       /* storage unavailable: ignore */
     }

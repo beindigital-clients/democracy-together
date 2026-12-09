@@ -15,11 +15,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // The focus outline takes the TEXT colour by default: near-white here,
-        // invisible on a light page. Give it the accent instead.
+        // FILLED variants: the focus outline would take the TEXT colour, white
+        // or paper, invisible on the light page (QA VIS-005). Its colour is
+        // set WITHOUT the `focus-visible:` prefix on purpose: `transition-colors`
+        // animates `outline-color`, so a colour applied only on focus starts
+        // from that white label colour. The same colour as the global focus
+        // outline (globals.css), ≥ 3:1 against the page in both themes
+        // (tests/unit/button-focus-ring.test.ts).
         default:
-          'bg-accent text-accent-contrast hover:bg-accent-strong focus-visible:outline-accent',
-        destructive: 'bg-bar-5 text-paper hover:opacity-90',
+          'bg-accent text-accent-contrast outline-accent-text hover:bg-accent-strong',
+        destructive: 'bg-bar-5 text-paper outline-accent-text hover:opacity-90',
         outline: 'border border-line-strong text-ink hover:bg-surface-2',
         secondary: 'bg-surface-2 text-ink hover:bg-line',
         ghost: 'text-accent-text hover:bg-accent-tint',
