@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Citations } from '@/lib/publications';
 import { CopyButton } from './copy-button';
+import { DownloadTextButton } from './download-text-button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 // "Citer cette publication" block (F-34) — client island: APA / BibTeX toggle,
@@ -12,6 +13,7 @@ import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 // (lib/publications) and passed as props.
 export function CiteBlock({
   citations,
+  risFileName,
 }: {
   citations: Citations;
   risFileName: string;
@@ -62,13 +64,13 @@ export function CiteBlock({
           >
             {t('citeCopy')}
           </CopyButton>
-          <CopyButton
+          <DownloadTextButton
             text={citations.ris}
-            copiedLabel={t('risCopied')}
-            failedLabel={t('copyFailed')}
+            fileName={risFileName}
+            mimeType="application/x-research-info-systems"
           >
             {t('citeExportRis')}
-          </CopyButton>
+          </DownloadTextButton>
         </div>
       </div>
     </section>
