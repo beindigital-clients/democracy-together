@@ -187,7 +187,12 @@ export function MessageThread({
   // Opening the thread counts as reading — and so does each message received
   // while the thread is open.
   useEffect(() => {
-    if (unread > 0) void markRead({ conversationId }).catch(() => undefined);
+    // A failed read receipt is retried on the next message; logged only.
+    if (unread > 0) {
+      void markRead({ conversationId }).catch((err: unknown) =>
+        console.warn('[messages] markRead failed', err),
+      );
+    }
   }, [unread, conversationId, markRead]);
 
   // --- Scrolling ------------------------------------------------------------

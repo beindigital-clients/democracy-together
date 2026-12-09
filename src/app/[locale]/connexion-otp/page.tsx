@@ -38,9 +38,12 @@ export default function OtpSignInPage() {
 
   // What this screen must not say — whether an account exists — goes by
   // e-mail to the address itself: the server decides, and answers nothing
-  // (convex/accountNotices.ts). A failure here changes nothing on screen.
+  // (convex/accountNotices.ts). A failure here changes nothing on screen:
+  // it is only logged (without the address) so that it can be noticed.
   function askForNotice() {
-    requestNotice({ email, purpose: 'signin', locale }).catch(() => {});
+    requestNotice({ email, purpose: 'signin', locale }).catch((err: unknown) =>
+      console.warn('[connexion-otp] account notice not requested', err),
+    );
   }
 
   async function onEmail(e: FormEvent<HTMLFormElement>) {

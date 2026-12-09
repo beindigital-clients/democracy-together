@@ -54,7 +54,9 @@ export function CloudSpace({
     setSigningOut(true);
     // The server revokes the token; if it cannot be reached the session still
     // ends here, and the server's own end time closes it.
-    await signOut({ token: session.token }).catch(() => {});
+    await signOut({ token: session.token }).catch((err: unknown) =>
+      console.warn('[cloud] server sign-out failed, ending locally', err),
+    );
     onEnd(false);
   }
 
