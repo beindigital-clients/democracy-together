@@ -1,5 +1,6 @@
 import { test, expect, type Locator, type Page } from '@playwright/test';
 import { SESSIONS } from './_sessions';
+import { adminEntryName, openAdminMenu } from './_admin-nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -73,7 +74,7 @@ async function fitsOnScreen(page: Page, width: number) {
 
   for (const item of ALL_ITEMS) {
     const box = await bar
-      .getByRole('link', { name: `${item} (Administration)`, exact: true })
+      .getByRole('link', { name: adminEntryName(item) })
       .boundingBox();
     expect(
       box,
@@ -112,6 +113,8 @@ test.describe('navigation du back-office sur téléphone (session dédiée)', ()
     await expect(
       page.getByRole('heading', { level: 1, name: 'Tableau de bord' }),
     ).toBeVisible();
+    // Below `lg` the entries fold behind a disclosure (QA INT-003).
+    await openAdminMenu(page);
     await fitsOnScreen(page, PHONE.width);
   });
 
@@ -119,6 +122,7 @@ test.describe('navigation du back-office sur téléphone (session dédiée)', ()
     page,
   }) => {
     await page.goto('/fr/admin');
+    await openAdminMenu(page);
     for (const group of GROUPS) {
       // The group heading names its list (`aria-labelledby`): that is what
       // makes the grouping perceivable other than visually.
@@ -146,12 +150,9 @@ test.describe('navigation du back-office en large (session dédiée)', () => {
     // on a sub-route.
     const current = nav(page).locator('a[aria-current="page"]');
     await expect(current).toHaveCount(1);
-    await expect(current).toHaveText('Journal');
+    await expect(current).toHaveText(adminEntryName('Journal'));
     await expect(
-      nav(page).getByRole('link', {
-        name: 'Tableau de bord (Administration)',
-        exact: true,
-      }),
+      nav(page).getByRole('link', { name: adminEntryName('Tableau de bord') }),
     ).not.toHaveAttribute('aria-current', 'page');
   });
 });

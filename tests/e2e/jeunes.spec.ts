@@ -28,12 +28,12 @@ test('jeunes : toutes les sections du hub (F-40)', async ({ page }) => {
     page.getByRole('heading', { name: 'Un binôme, pas un formulaire' }),
   ).toBeVisible();
   await expect(page.getByText('Jeunes engagés')).toBeVisible();
-  // CTA → /adhesion
+  // CTA → the youth application section of the same page (QA INT-004)
   await expect(
     page.getByRole('heading', { name: 'Prêt à rejoindre le hub ?' }),
   ).toBeVisible();
   await page.getByRole('link', { name: 'Créer mon profil' }).click();
-  await expect(page).toHaveURL(/\/fr\/adhesion$/);
+  await expect(page).toHaveURL(/\/fr\/jeunes#rejoindre$/);
 });
 
 test('jeunes : accès via la nav + version EN (F-03/F-40)', async ({ page }) => {
