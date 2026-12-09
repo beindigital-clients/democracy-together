@@ -75,3 +75,26 @@ describe('Sélecteur de fichier stylé (VIS-015)', () => {
     }
   });
 });
+
+describe('nom accessible du sélecteur de fichier', () => {
+  it('le libellé du champ nomme seul le fichier ; le bouton ne s’y ajoute pas', () => {
+    render(
+      <>
+        <label htmlFor="cv">CV court</label>
+        <FilePicker
+          id="cv"
+          chooseLabel="Choisir un fichier"
+          emptyLabel="Aucun fichier choisi"
+          fileName={null}
+        />
+      </>,
+    );
+    const input = screen.getByLabelText('CV court');
+    const wrapping = input.closest('label');
+    const visible = wrapping?.querySelector('[aria-hidden="true"]:not(svg)');
+    expect(visible?.textContent).toBe('Choisir un fichier');
+    // The chosen file's name is announced when it changes.
+    const status = document.getElementById(`${input.id}-file`);
+    expect(status?.getAttribute('aria-live')).toBe('polite');
+  });
+});

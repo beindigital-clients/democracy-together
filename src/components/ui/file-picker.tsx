@@ -50,10 +50,13 @@ export function FilePicker({
           className="sr-only"
         />
         <Paperclip aria-hidden="true" />
-        {chooseLabel}
+        {/* Hidden from the accessible name: the `Field` label already names
+            the input, and a second label would be read after it. */}
+        <span aria-hidden="true">{chooseLabel}</span>
       </label>
       <span
         id={statusId}
+        aria-live="polite"
         className="min-w-0 wrap-anywhere text-sm text-ink-soft"
       >
         {fileName || emptyLabel}
