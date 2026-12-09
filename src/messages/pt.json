@@ -90,6 +90,7 @@
     "submitWarning": "Depois de submetida, a candidatura já não pode ser alterada. Ainda a poderá retirar.",
     "missingDocs": "Faltam documentos obrigatórios: {list}",
     "submitApplication": "Submeter a minha candidatura",
+    "submitConfirmTitle": "Submeter «{title}»?",
     "withdraw": "Retirar a minha candidatura",
     "decisionNote": "Nota:",
     "appStatus_draft": "Rascunho",

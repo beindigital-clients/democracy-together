@@ -90,6 +90,7 @@
     "submitWarning": "بعد الإيداع لا يمكن تعديل الملف، لكن يبقى بإمكانكم سحبه.",
     "missingDocs": "وثائق إلزامية ناقصة: {list}",
     "submitApplication": "إيداع ملفي",
+    "submitConfirmTitle": "تقديم «{title}»؟",
     "withdraw": "سحب ترشّحي",
     "decisionNote": "ملاحظة:",
     "appStatus_draft": "مسودة",

@@ -90,6 +90,7 @@
     "submitWarning": "Una vez presentado, el expediente ya no puede modificarse. Aún podrá retirarlo.",
     "missingDocs": "Faltan documentos obligatorios: {list}",
     "submitApplication": "Presentar mi expediente",
+    "submitConfirmTitle": "¿Presentar «{title}»?",
     "withdraw": "Retirar mi candidatura",
     "decisionNote": "Nota:",
     "appStatus_draft": "Borrador",

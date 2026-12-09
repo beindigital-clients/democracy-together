@@ -90,6 +90,7 @@
     "submitWarning": "Once submitted, the application can no longer be changed. You can still withdraw it.",
     "missingDocs": "Missing required documents: {list}",
     "submitApplication": "Submit my application",
+    "submitConfirmTitle": "Submit “{title}”?",
     "withdraw": "Withdraw my application",
     "decisionNote": "Note:",
     "appStatus_draft": "Draft",
