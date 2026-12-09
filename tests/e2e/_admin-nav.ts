@@ -16,6 +16,9 @@ export function adminEntryName(label: string): RegExp {
 // before reading or clicking them. No-op on wide screens, where the button
 // is hidden.
 export async function openAdminMenu(page: Page) {
+  // Wait for the admin shell: before the session resolves, neither the nav
+  // nor its button is on the page, and `isVisible()` does not wait.
+  await page.getByRole('navigation', { name: 'Administration' }).waitFor();
   const button = page.getByRole('button', { name: /Menu d’administration/ });
   if (!(await button.isVisible())) return;
   // A click before hydration is lost: retry until the panel reports open.
