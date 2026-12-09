@@ -157,6 +157,8 @@ export function AccountActions({
             }
             hint={t('suspendReasonHint')}
             value={reason}
+            // INT-103: the panel opens on the field it exists for.
+            autoFocus
             maxLength={500}
             rows={2}
             onChange={(e) => setReason(e.target.value)}
@@ -198,6 +200,7 @@ export function AccountActions({
           <TextField
             label={t('deleteStep2Label', { email: row.email ?? '' })}
             value={confirmEmail}
+            autoFocus
             dir="ltr"
             autoComplete="off"
             onChange={(e) => setConfirmEmail(e.target.value)}
