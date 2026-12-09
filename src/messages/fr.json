@@ -3627,7 +3627,7 @@
     "myLearningEmpty": "Vous ne suivez aucun parcours.",
     "browsePaths": "Découvrir les parcours",
     "completedOn": "Terminé le {date}.",
-    "backToLearning": "← Mes parcours",
+    "backToLearning": "Mes parcours",
     "print": "Imprimer ou enregistrer en PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Attestation de fin de parcours",
@@ -3668,7 +3668,8 @@
     "stepResourceNoResults": "Aucune ressource ne correspond à cette recherche.",
     "stepUrl": "Ou adresse (replay, page)",
     "stepUrlHint": "Un replay se référence par son adresse, par exemple /replays/…",
-    "stepNote": "Consigne (facultative)"
+    "stepNote": "Consigne (facultative)",
+    "certificateHolderFallback": "Membre du réseau"
   },
   "peerReview": {
     "stage_submitted": "Soumis",

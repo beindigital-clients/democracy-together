@@ -3627,7 +3627,7 @@
     "myLearningEmpty": "Não segue nenhum percurso.",
     "browsePaths": "Descobrir os percursos",
     "completedOn": "Concluído a {date}.",
-    "backToLearning": "← Os meus percursos",
+    "backToLearning": "Os meus percursos",
     "print": "Imprimir ou guardar em PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificado de conclusão",
@@ -3668,7 +3668,8 @@
     "stepResourceNoResults": "Nenhum recurso corresponde a esta pesquisa.",
     "stepUrl": "Ou endereço (gravação, página)",
     "stepUrlHint": "Uma gravação é referenciada pelo endereço, por exemplo /replays/…",
-    "stepNote": "Instruções (facultativas)"
+    "stepNote": "Instruções (facultativas)",
+    "certificateHolderFallback": "Membro da rede"
   },
   "peerReview": {
     "stage_submitted": "Submetido",

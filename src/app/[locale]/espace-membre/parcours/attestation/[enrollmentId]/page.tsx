@@ -49,7 +49,7 @@ function Certificate({
           {t('certificateAwardedTo')}
         </p>
         <p className="mt-2 wrap-anywhere font-display text-3xl text-ink">
-          {cert.holderName}
+          {cert.holderName ?? t('certificateHolderFallback')}
         </p>
         <p className="mt-8 text-lg text-ink-soft">{t('certificateFor')}</p>
         <p className="mt-2 wrap-anywhere font-display text-2xl text-accent-text">

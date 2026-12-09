@@ -3627,7 +3627,7 @@
     "myLearningEmpty": "لا تتابعون أي مسار.",
     "browsePaths": "اكتشاف المسارات",
     "completedOn": "أُنجز في {date}.",
-    "backToLearning": "→ مساراتي",
+    "backToLearning": "مساراتي",
     "print": "طباعة أو حفظ بصيغة PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "شهادة إتمام المسار",
@@ -3668,7 +3668,8 @@
     "stepResourceNoResults": "لا يوجد مورد يطابق هذا البحث.",
     "stepUrl": "أو عنوان (تسجيل، صفحة)",
     "stepUrlHint": "يُشار إلى التسجيل بعنوانه، مثل /replays/…",
-    "stepNote": "تعليمات (اختيارية)"
+    "stepNote": "تعليمات (اختيارية)",
+    "certificateHolderFallback": "عضو في الشبكة"
   },
   "peerReview": {
     "stage_submitted": "مُقدَّم",

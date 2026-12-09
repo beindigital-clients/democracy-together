@@ -3627,7 +3627,7 @@
     "myLearningEmpty": "No sigue ningún itinerario.",
     "browsePaths": "Descubrir los itinerarios",
     "completedOn": "Terminado el {date}.",
-    "backToLearning": "← Mis itinerarios",
+    "backToLearning": "Mis itinerarios",
     "print": "Imprimir o guardar en PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificado de finalización",
@@ -3668,7 +3668,8 @@
     "stepResourceNoResults": "Ningún recurso coincide con esta búsqueda.",
     "stepUrl": "O dirección (grabación, página)",
     "stepUrlHint": "Una grabación se referencia por su dirección, por ejemplo /replays/…",
-    "stepNote": "Instrucciones (opcional)"
+    "stepNote": "Instrucciones (opcional)",
+    "certificateHolderFallback": "Miembro de la red"
   },
   "peerReview": {
     "stage_submitted": "Enviado",

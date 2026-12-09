@@ -3627,7 +3627,7 @@
     "myLearningEmpty": "You are not following any path.",
     "browsePaths": "Discover the paths",
     "completedOn": "Completed on {date}.",
-    "backToLearning": "← My paths",
+    "backToLearning": "My paths",
     "print": "Print or save as PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificate of completion",
@@ -3668,7 +3668,8 @@
     "stepResourceNoResults": "No resource matches this search.",
     "stepUrl": "Or address (replay, page)",
     "stepUrlHint": "A replay is referenced by its address, for example /replays/…",
-    "stepNote": "Instructions (optional)"
+    "stepNote": "Instructions (optional)",
+    "certificateHolderFallback": "Network member"
   },
   "peerReview": {
     "stage_submitted": "Submitted",
