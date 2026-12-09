@@ -34,7 +34,7 @@ export function SiteFooter() {
       title: t('col2Title'),
       links: [
         ['/thematiques', t('col2d')],
-        ['/analyses', t('col2a')],
+        ['/bibliotheque', t('col2a')],
         ['/barometre', t('col2b')],
         ['/tribune', t('col2e')],
         ['/experts', t('col2f')],

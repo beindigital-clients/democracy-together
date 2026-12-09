@@ -13,8 +13,57 @@ import type { EventFormat } from '@/lib/events-content';
 // PROPER NOUN: it is not translated (same rule as the layout's `title`).
 export const SITE_NAME = 'Democracy Together';
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+type SiteEnv = Partial<
+  Record<
+    | 'NEXT_PUBLIC_SITE_URL'
+    | 'VERCEL'
+    | 'VERCEL_ENV'
+    | 'VERCEL_URL'
+    | 'VERCEL_PROJECT_PRODUCTION_URL'
+    | 'NODE_ENV',
+    string
+  >
+>;
+
+/**
+ * Canonical origin of the site, for canonicals, hreflang, og:url, the
+ * sitemap and robots.txt (QA SEO-006).
+ *
+ * 1. `NEXT_PUBLIC_SITE_URL` when set — the only source that names the
+ *    official domain explicitly.
+ * 2. On Vercel without it: the project's production domain for a production
+ *    deployment, the deployment's own address for a preview. Both are
+ *    system variables Vercel sets on every build and function.
+ * 3. On Vercel with neither: throw. Emitting localhost there would tell
+ *    search engines the site lives on the visitor's own machine.
+ * 4. Off Vercel (development, CI build, local acceptance run): localhost.
+ *
+ * Every page reads `SITE_URL` below; none recomputes it.
+ */
+export function resolveSiteUrl(env: SiteEnv): string {
+  const explicit = env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (env.VERCEL) {
+    const host =
+      env.VERCEL_ENV === 'production'
+        ? (env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL)
+        : env.VERCEL_URL;
+    if (host) return `https://${host}`;
+    throw new Error(
+      'NEXT_PUBLIC_SITE_URL is not set and Vercel gave no deployment URL: refusing to publish canonical URLs on localhost.',
+    );
+  }
+  return 'http://localhost:3000';
+}
+
+export const SITE_URL = resolveSiteUrl({
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VERCEL: process.env.VERCEL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_URL: process.env.VERCEL_URL,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  NODE_ENV: process.env.NODE_ENV,
+});
 
 // Open Graph expects a territorialized language tag (`fr_FR`), not a short
 // ISO code (`fr`). A missing value is better than an invented one:
@@ -83,6 +132,27 @@ export function alternatesFor(locale: string, path: string) {
     canonical: `${SITE_URL}/${locale}${suffix}`,
     languages: hreflangFor(path),
   };
+}
+
+// Search engines cut a meta description at about 160 characters (QA SEO-003).
+export const META_DESCRIPTION_MAX = 160;
+
+/**
+ * Shortens a meta description built from data we do not control (an event
+ * title, a standfirst typed in the back office) to `max` characters. The cut
+ * lands on a word boundary and ends with an ellipsis, so the snippet never
+ * stops in the middle of a word.
+ */
+export function clampDescription(
+  text: string,
+  max: number = META_DESCRIPTION_MAX,
+): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const head = clean.slice(0, max - 1);
+  const space = head.lastIndexOf(' ');
+  const cut = space > max / 2 ? head.slice(0, space) : head;
+  return `${cut.replace(/[\s,;:.·–—-]+$/u, '')}…`;
 }
 
 /**
@@ -257,6 +327,79 @@ export function articleJsonLd(input: ArticleJsonLdInput) {
     mainEntityOfPage: { '@type': 'WebPage', '@id': url },
     url,
     publisher: { '@id': ORGANIZATION_ID },
+  };
+}
+
+export type PublicationJsonLdInput = {
+  headline: string;
+  slug: string;
+  /** URL prefix of the page. */
+  locale: string;
+  /** Library publication type, as stored. */
+  type: 'rapport' | 'policy-brief' | 'working-paper' | 'note' | 'dataset';
+  description: string;
+  /** Publication instant (ms). */
+  publishedAt: number;
+  /** Languages of the publication, the writing language first. */
+  inLanguage: string[];
+  /** Author names, as the page shows them. */
+  authors: string[];
+  access: 'open' | 'members';
+};
+
+/**
+ * Entry for a library publication page (QA SEO-002). A report is a
+ * schema.org `Report`; the other types (policy brief, working paper, note,
+ * dataset page) are `Article`s.
+ *
+ * As for `articleJsonLd`, the entry only declares what the page shows: the
+ * authors it names, its date, whether it is free to read. The stored DOI is
+ * NOT declared — it is not registered yet (audit A-2), and the page itself
+ * hides it.
+ */
+export function publicationJsonLd(input: PublicationJsonLdInput) {
+  const url = `${SITE_URL}/${input.locale}/bibliotheque/${input.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': input.type === 'rapport' ? 'Report' : 'Article',
+    headline: input.headline,
+    description: input.description,
+    datePublished: new Date(input.publishedAt).toISOString(),
+    ...(input.inLanguage.length ? { inLanguage: input.inLanguage } : {}),
+    author: input.authors.map((name) => ({ '@type': 'Person', name })),
+    isAccessibleForFree: input.access === 'open',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+}
+
+/**
+ * `openGraph` block of an article page (og:type `article`).
+ *
+ * Next merges metadata SHALLOWLY: a page that sets `openGraph` replaces the
+ * layout's whole block. So the block repeats what the layout sets (site
+ * name, locales) and states the page's own title, description and address,
+ * which Next no longer derives once the page owns the block.
+ */
+export function articleOpenGraph(input: {
+  locale: string;
+  title: string;
+  description: string;
+  url: string;
+  publishedTime: string;
+  authors: string[];
+}) {
+  return {
+    type: 'article' as const,
+    siteName: SITE_NAME,
+    locale: openGraphLocale(input.locale),
+    alternateLocale: alternateOpenGraphLocales(input.locale),
+    title: input.title,
+    description: input.description,
+    url: input.url,
+    publishedTime: input.publishedTime,
+    authors: input.authors,
   };
 }
 

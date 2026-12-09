@@ -694,7 +694,7 @@
   },
   "partners": {
     "metaTitle": "Socios y apoyos",
-    "metaDescription": "Los tipos de socios que dan vida a Democracy Together: instituciones públicas, fundaciones, centros de estudios miembros, medios y socios técnicos. Lo que cada uno aporta y recibe.",
+    "metaDescription": "Instituciones públicas, fundaciones, centros de estudios miembros, medios y socios técnicos: quién da vida a Democracy Together, qué aporta y recibe.",
     "eyebrow": "Apoyar a la red",
     "title": "Socios y apoyos",
     "lead": "Democracy Together es un bien común: avanza gracias a quienes lo sostienen. Estas son las grandes familias de socios, lo que aportan a la red y lo que reciben de ella, sin jerarquía ni exclusividad.",
@@ -707,7 +707,7 @@
   },
   "press": {
     "metaTitle": "Sala de prensa",
-    "metaDescription": "Kit de prensa de Democracy Together: presentación lista para citar, hechos clave contrastados, contacto de prensa y recursos en acceso abierto (sobre la red y datos del Barómetro, CC-BY).",
+    "metaDescription": "Kit de prensa de Democracy Together: presentación para citar, hechos clave contrastados, contacto de prensa y recursos abiertos (la red, Barómetro, CC-BY).",
     "eyebrow": "Sala de prensa",
     "title": "Sala de prensa y kit de medios",
     "lead": "Todo lo necesario para hablar de Democracy Together: un texto de presentación listo para citar, hechos clave verificados y recursos reutilizables. Para una entrevista o una petición concreta, escríbanos.",
@@ -746,7 +746,7 @@
   },
   "replays": {
     "metaTitle": "Repeticiones de los seminarios web",
-    "metaDescription": "Las repeticiones de los seminarios web y talleres pasados de Democracy Together. Consulte el programa de cada encuentro de la red, del más reciente al más antiguo.",
+    "metaDescription": "Las repeticiones de los seminarios web y talleres pasados de Democracy Together: el programa de cada encuentro de la red, del más reciente al más antiguo.",
     "eyebrow": "Centro de conocimiento",
     "title": "Repeticiones de los seminarios web",
     "lead": "Los encuentros ya celebrados por la red. Cada grabación se publica después del evento: aquí encontrará el título, la fecha y la duración, a la espera del vídeo.",
@@ -1943,7 +1943,7 @@
   },
   "experts": {
     "metaTitle": "Directorio de expertos",
-    "metaDescription": "Las autoras y autores de las publicaciones de Democracy Together: un directorio derivado de los análisis publicados por la red, con los ejes de trabajo de cada persona.",
+    "metaDescription": "Las autoras y autores de las publicaciones de Democracy Together: un directorio surgido de los análisis de la red, con los ejes de trabajo de cada persona.",
     "eyebrow": "Centro de conocimiento",
     "title": "Los expertos de la red",
     "lead": "Las autoras y autores que firman las publicaciones de Democracy Together. Este directorio se construye a partir de los análisis publicados: para cada persona, el número de publicaciones y los ejes de trabajo a los que ha contribuido.",
@@ -1989,7 +1989,8 @@
     "fullNotice": "Este evento está completo: no quedan plazas.",
     "filterMonth": "Mes",
     "featuredBadge": "Destacado",
-    "factTime": "Horario"
+    "factTime": "Horario",
+    "metaDescription": "{title}, el {date} ({place}). Un evento de la red Democracy Together."
   },
   "calendar": {
     "title": "Calendario de eventos",
@@ -4723,5 +4724,18 @@
     "summaryRetry": "Volver a generar el resumen",
     "summaryRetried": "Resumen reiniciado.",
     "summaryRetryErr": "No se ha podido reiniciar el resumen."
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Democracy Together, red internacional de centros de estudios de África, Europa y más allá: agregar análisis, defender una voz común, reforzar capacidades.",
+      "barometer": "Índice compuesto África-Europa a partir de fuentes con licencia abierta: metodología publicada, datos citables, comité científico independiente.",
+      "events": "Cumbre anual en París, seminarios web temáticos abiertos y talleres regionales en Dakar y Bruselas: los encuentros de la red, próximos y en diferido.",
+      "membership": "Centros de estudios e investigadores de África, Europa y más allá: presente su candidatura a Democracy Together. Nuestro comité la examinará.",
+      "cercle": "El Círculo reúne a quienes apoyan Democracy Together: siguen nuestras novedades, animan una base territorial o buscan colaboradores para KOHOP.",
+      "privacy": "Qué datos personales trata Democracy Together, con qué finalidad y cuáles son sus derechos en virtud del Reglamento General de Protección de Datos (RGPD).",
+      "accessibility": "Declaración de accesibilidad del sitio Democracy Together en todas sus lenguas, conforme al artículo 47 de la ley francesa n.º 2005-102.",
+      "legal": "Aviso legal del sitio Democracy Together: su editor y su alojamiento, conforme a la ley francesa n.º 2004-575, de 21 de junio de 2004."
+    },
+    "homeTitle": "Democracy Together · Centros de estudios por la democracia"
   }
 }

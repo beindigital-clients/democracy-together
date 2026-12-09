@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { resolveLocale } from '@/i18n/locale';
 import { getHomeContent } from '@/lib/home-content';
 import { ArrowForward } from '@/components/ui/arrow';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 // Map colours by category (1 = most free … 5).
 const CAT_FILL = [
@@ -43,8 +43,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const c = getHomeContent(resolveLocale(locale));
+  const loc = resolveLocale(locale);
+  const c = getHomeContent(loc);
+  const tSeo = await getTranslations({ locale: loc, namespace: 'seo' });
   return {
+    // A title of its own, per language (QA SEO-005): the layout default is
+    // the bare site name, which the five home pages and the 404 shared.
+    // `absolute` skips the "%s · Democracy Together" template, since the
+    // title already starts with the site name.
+    title: { absolute: tSeo('homeTitle') },
     description: c.hero.lead,
     alternates: {
       canonical: `${SITE}/${locale}`,

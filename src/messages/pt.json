@@ -694,7 +694,7 @@
   },
   "partners": {
     "metaTitle": "Parceiros e apoios",
-    "metaDescription": "Os tipos de parceiros que dão vida à Democracy Together: instituições públicas, fundações, centros de estudos membros, meios de comunicação e parceiros técnicos. O que cada um traz e recebe.",
+    "metaDescription": "Instituições públicas, fundações, centros de estudos membros, media e parceiros técnicos: quem dá vida à Democracy Together, o que traz e recebe.",
     "eyebrow": "Apoiar a rede",
     "title": "Parceiros e apoios",
     "lead": "A Democracy Together é um bem comum: avança graças a quem a sustenta. Eis as grandes famílias de parceiros, o que trazem à rede e o que dela recebem — sem hierarquia nem exclusividade.",
@@ -707,7 +707,7 @@
   },
   "press": {
     "metaTitle": "Sala de imprensa",
-    "metaDescription": "Kit de imprensa da Democracy Together: apresentação pronta a citar, factos-chave verificados, contacto de imprensa e recursos em acesso aberto (sobre a rede e dados do Barómetro, CC-BY).",
+    "metaDescription": "Kit de imprensa da Democracy Together: apresentação para citar, factos-chave verificados, contacto de imprensa e recursos abertos (rede, Barómetro, CC-BY).",
     "eyebrow": "Sala de imprensa",
     "title": "Sala de imprensa e kit de media",
     "lead": "Tudo o que é preciso para falar da Democracy Together: um texto de apresentação pronto a citar, factos-chave verificados e recursos reutilizáveis. Para uma entrevista ou um pedido específico, escreva-nos.",
@@ -1989,7 +1989,8 @@
     "fullNotice": "Este evento está esgotado: já não há lugares disponíveis.",
     "filterMonth": "Mês",
     "featuredBadge": "Em destaque",
-    "factTime": "Horário"
+    "factTime": "Horário",
+    "metaDescription": "{title}, a {date} ({place}). Um evento da rede Democracy Together."
   },
   "calendar": {
     "title": "Calendário de eventos",
@@ -4723,5 +4724,18 @@
     "summaryRetry": "Repetir o resumo",
     "summaryRetried": "Resumo reiniciado.",
     "summaryRetryErr": "Não foi possível reiniciar o resumo."
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Democracy Together, rede internacional de centros de estudos de África, Europa e mais além: agregar análises, defender uma voz comum, reforçar capacidades.",
+      "barometer": "Índice compósito África-Europa a partir de fontes com licença aberta: metodologia publicada, dados citáveis, comité científico independente.",
+      "events": "Cimeira anual em Paris, seminários online temáticos abertos e oficinas regionais em Dakar e Bruxelas: os encontros da rede, futuros e em diferido.",
+      "membership": "Centros de estudos e investigadores de África, Europa e mais além: apresente a sua candidatura à Democracy Together. O nosso comité examina-a.",
+      "cercle": "O Círculo reúne quem apoia a Democracy Together: acompanha as nossas novidades, anima uma base territorial ou procura colaboradores para o KOHOP.",
+      "privacy": "Que dados pessoais a Democracy Together trata, com que finalidade e quais são os seus direitos ao abrigo do Regulamento Geral sobre a Proteção de Dados.",
+      "accessibility": "Declaração de acessibilidade do sítio Democracy Together em todas as suas línguas, nos termos do artigo 47.º da lei francesa n.º 2005-102.",
+      "legal": "Informações legais do sítio Democracy Together: o seu editor e o seu alojamento, nos termos da lei francesa n.º 2004-575, de 21 de junho de 2004."
+    },
+    "homeTitle": "Democracy Together · Centros de estudos pela democracia"
   }
 }

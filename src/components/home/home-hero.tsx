@@ -2,12 +2,7 @@
 
 import { Fragment, useRef } from 'react';
 import Image from 'next/image';
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
+import { m, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 
@@ -132,7 +127,7 @@ export function HomeHero({ hero }: { hero: Hero }) {
             className="relative aspect-[16/10] overflow-hidden rounded-sm border border-line bg-surface-2 shadow-pop lg:aspect-[4/5]"
           >
             {/* over-framing to absorb the parallax offset (no gap) */}
-            <motion.div
+            <m.div
               data-reveal=""
               className="absolute inset-0 scale-[1.15]"
               style={{ y: parallax }}
@@ -145,7 +140,7 @@ export function HomeHero({ hero }: { hero: Hero }) {
                 sizes="(max-width: 1024px) 100vw, 520px"
                 className="object-cover"
               />
-            </motion.div>
+            </m.div>
             <figcaption className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-black/80 to-transparent p-4 text-[12px] leading-snug text-white">
               {hero.visualCaption}
             </figcaption>

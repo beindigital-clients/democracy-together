@@ -694,7 +694,7 @@
   },
   "partners": {
     "metaTitle": "Partenaires & soutiens",
-    "metaDescription": "Les types de partenaires qui font vivre Democracy Together : institutions publiques, fondations, think tanks membres, médias et partenaires techniques. Ce que chacun apporte et reçoit.",
+    "metaDescription": "Institutions publiques, fondations, think tanks membres, médias, partenaires techniques : qui fait vivre Democracy Together, ce que chacun apporte et reçoit.",
     "eyebrow": "Soutenir le réseau",
     "title": "Partenaires & soutiens",
     "lead": "Democracy Together est un commun : il avance grâce à celles et ceux qui le portent. Voici les grandes familles de partenaires, ce qu'elles apportent au réseau et ce qu'elles en reçoivent — sans hiérarchie ni exclusivité.",
@@ -707,7 +707,7 @@
   },
   "press": {
     "metaTitle": "Espace presse",
-    "metaDescription": "Kit média de Democracy Together : présentation à reprendre, faits clés établis, contact presse et ressources en accès ouvert (à-propos et données du Baromètre, CC-BY).",
+    "metaDescription": "Kit média de Democracy Together : présentation à reprendre, faits clés établis, contact presse, ressources en accès ouvert (à-propos, Baromètre, CC-BY).",
     "eyebrow": "Espace presse",
     "title": "Espace presse & kit média",
     "lead": "Tout ce qu'il faut pour parler de Democracy Together : un texte de présentation prêt à citer, des faits clés vérifiés et des ressources réutilisables. Pour une interview ou une demande précise, écrivez-nous.",
@@ -1989,7 +1989,8 @@
     "fullNotice": "Cet événement est complet : il ne reste plus de place.",
     "filterMonth": "Mois",
     "featuredBadge": "À la une",
-    "factTime": "Horaire"
+    "factTime": "Horaire",
+    "metaDescription": "{title}, le {date} ({place}). Un événement du réseau Democracy Together."
   },
   "calendar": {
     "title": "Calendrier des événements",
@@ -4723,5 +4724,18 @@
     "summaryRetry": "Relancer le résumé",
     "summaryRetried": "Résumé relancé.",
     "summaryRetryErr": "Le résumé n'a pas pu être relancé."
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Réseau international de think tanks d'Afrique, d'Europe et au-delà, Democracy Together agrège les analyses, porte une voix commune et renforce les capacités.",
+      "barometer": "Indice composite Afrique-Europe issu de sources sous licence ouverte : méthodologie publiée, jeux de données citables, comité scientifique indépendant.",
+      "events": "Sommet annuel à Paris, webinaires thématiques ouverts à tous, ateliers régionaux à Dakar et Bruxelles : les rencontres du réseau, à venir et en rediffusion.",
+      "membership": "Think tanks et chercheurs d'Afrique, d'Europe et au-delà : déposez votre candidature pour rejoindre Democracy Together. Notre comité l'examine.",
+      "cercle": "Le Cercle réunit ceux qui soutiennent Democracy Together : ils suivent nos nouvelles, animent une base territoriale ou trouvent des contributeurs pour KOHOP.",
+      "privacy": "Quelles données personnelles Democracy Together traite, pourquoi, et quels sont vos droits au titre du Règlement général sur la protection des données (RGPD).",
+      "accessibility": "Déclaration d'accessibilité du site Democracy Together, dans toutes ses langues, au titre de l'article 47 de la loi n° 2005-102 du 11 février 2005.",
+      "legal": "Mentions légales du site Democracy Together : éditeur et hébergeur, conformément à la loi n° 2004-575 du 21 juin 2004 (LCEN)."
+    },
+    "homeTitle": "Democracy Together · Think tanks pour la démocratie"
   }
 }
