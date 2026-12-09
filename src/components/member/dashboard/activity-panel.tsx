@@ -3,6 +3,7 @@
 import { useMutation, useQuery } from 'convex/react';
 import { Activity, FileText, Megaphone } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { withNameFallback } from '@/lib/member-identity';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { Link, useRouter } from '@/i18n/navigation';
@@ -101,7 +102,10 @@ function Notifications({
                   )}
                 >
                   {tn.has(n.titleKey)
-                    ? tt(n.titleKey, n.params)
+                    ? tt(
+                        n.titleKey,
+                        withNameFallback(n.params, tn('memberFallback')),
+                      )
                     : t('activityUnknown')}
                   {n.read ? null : (
                     <span className="sr-only"> {t('activityUnread')}</span>

@@ -105,7 +105,9 @@ export default async function KohopArticlePage({
     },
     locale,
   );
-  const authorLine = page.authors.map((a) => a.name).join(', ');
+  // A nameless author is not listed (QA VIS-103): sign with a neutral label.
+  const authorLine =
+    page.authors.map((a) => a.name).join(', ') || t('authorFallback');
   const iso = new Date(page.publishedAt).toISOString().slice(0, 10);
   const jsonLd = scholarlyArticleJsonLd({
     headline: page.title,

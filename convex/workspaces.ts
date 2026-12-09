@@ -35,16 +35,14 @@ import {
 // live in convex/workspaceFiles.ts.
 
 // Display name of a member in a workspace (facilitator, participant, note
-// author). Accounts created by invitation or by membership approval have
-// no `name` — only an address: they were all displayed as "Membre", hence
-// indistinguishable from each other (measured on 27/09, member A-11). Fallback to the
-// local part of the address, which identifies without exposing the full domain; the
-// generic label remains only for an account with neither name NOR address.
+// author, invitation sender, file author, notification). The account name,
+// or an EMPTY string when there is none: the interface then prints a
+// localized neutral label ("Membre du réseau"). Never any part of the
+// e-mail address — its local part was shown to every invited member
+// ("Animé par delivered+qa-vis-membre", QA VIS-103), and it is personal
+// data the person never chose to show.
 export function memberName(user: Doc<'users'>): string {
-  const name = user.name?.trim();
-  if (name) return name;
-  const local = user.email?.split('@')[0]?.trim();
-  return local || 'Membre';
+  return user.name?.trim() ?? '';
 }
 
 // Membership (workspace, user) — uniqueness via the composite index.

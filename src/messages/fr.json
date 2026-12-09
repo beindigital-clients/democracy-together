@@ -580,7 +580,8 @@
     "kohopReviewerNeeded": "« {title} » a besoin d’un nouveau relecteur : aucun suppléant n’est disponible.",
     "kohopReviewsReady": "Les deux analyses de « {title} » sont rendues : vous pouvez les lire et réviser votre texte.",
     "kohopDecisionDue": "« {title} » attend votre décision.",
-    "kohopProofOverdue": "KOHOP : l’épreuve de « {title} » n’a pas reçu de réponse dans les 5 jours."
+    "kohopProofOverdue": "KOHOP : l’épreuve de « {title} » n’a pas reçu de réponse dans les 5 jours.",
+    "memberFallback": "Membre du réseau"
   },
   "eventRegister": {
     "intro": "Réservez votre place pour « {event} ». Nous vous enverrons les informations pratiques par e-mail.",
@@ -2146,7 +2147,8 @@
     "errQuota": "L’espace a atteint son quota de stockage. Supprimez des fichiers pour en déposer d’autres.",
     "errTooManyFiles": "L’espace compte déjà le nombre maximal de fichiers.",
     "errTooManyVersions": "Ce fichier a atteint le nombre maximal de versions.",
-    "errForbidden": "Seuls l’auteur du fichier et les animateurs peuvent le supprimer."
+    "errForbidden": "Seuls l’auteur du fichier et les animateurs peuvent le supprimer.",
+    "memberFallback": "Membre du réseau"
   },
   "errors": {
     "notFoundTitle": "Page introuvable",
@@ -4487,7 +4489,8 @@
     "rg5Title": "5. La note confidentielle",
     "rg5Body": "Vous pouvez écrire au chef de revue ce que vous ne voulez pas publier : cette note n’est jamais publiée ni transmise à l’auteur·rice.",
     "rg6Title": "6. Ce qui paraît, et vos données",
-    "rg6Body": "Votre analyse paraît avec votre nom et votre affiliation si la contribution est publiée, et y reste même si vous supprimez votre compte. Votre note confidentielle, elle, est effacée."
+    "rg6Body": "Votre analyse paraît avec votre nom et votre affiliation si la contribution est publiée, et y reste même si vous supprimez votre compte. Votre note confidentielle, elle, est effacée.",
+    "authorFallback": "Membre du réseau"
   },
   "cercle": {
     "eyebrow": "Cercle des Amis",

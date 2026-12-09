@@ -244,7 +244,7 @@ export function WorkspaceFiles({
                       <p className="mt-1 font-mono text-[11px] text-muted">
                         {t('fileMeta', {
                           version: latest.version,
-                          author: latest.authorName,
+                          author: latest.authorName || t('memberFallback'),
                           date: fmtDate(latest.createdAt),
                           size: formatBytes(latest.size, locale),
                         })}
@@ -306,7 +306,7 @@ export function WorkspaceFiles({
                           <span className="wrap-anywhere">
                             {t('fileMeta', {
                               version: ver.version,
-                              author: ver.authorName,
+                              author: ver.authorName || t('memberFallback'),
                               date: fmtDate(ver.createdAt),
                               size: formatBytes(ver.size, locale),
                             })}

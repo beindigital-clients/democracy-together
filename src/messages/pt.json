@@ -580,7 +580,8 @@
     "kohopReviewerNeeded": "«{title}» precisa de um novo revisor: não há suplente disponível.",
     "kohopReviewsReady": "As duas análises de «{title}» foram entregues: pode lê-las e rever o texto.",
     "kohopDecisionDue": "«{title}» aguarda a sua decisão.",
-    "kohopProofOverdue": "KOHOP: a prova de «{title}» não obteve resposta em 5 dias."
+    "kohopProofOverdue": "KOHOP: a prova de «{title}» não obteve resposta em 5 dias.",
+    "memberFallback": "Membro da rede"
   },
   "eventRegister": {
     "intro": "Reserve o seu lugar para «{event}». Enviar-lhe-emos as informações práticas por correio eletrónico.",
@@ -2146,7 +2147,8 @@
     "errQuota": "O espaço atingiu a sua quota de armazenamento. Elimine ficheiros para enviar outros.",
     "errTooManyFiles": "O espaço já tem o número máximo de ficheiros.",
     "errTooManyVersions": "Este ficheiro atingiu o número máximo de versões.",
-    "errForbidden": "Só o autor do ficheiro e quem dinamiza o espaço o podem eliminar."
+    "errForbidden": "Só o autor do ficheiro e quem dinamiza o espaço o podem eliminar.",
+    "memberFallback": "Membro da rede"
   },
   "errors": {
     "notFoundTitle": "Página não encontrada",
@@ -4487,7 +4489,8 @@
     "rg5Title": "5. A nota confidencial",
     "rg5Body": "Pode escrever ao chefe de revisão o que não deseja publicar: esta nota nunca é publicada nem transmitida ao autor.",
     "rg6Title": "6. O que é publicado e os seus dados",
-    "rg6Body": "A sua análise aparece com o seu nome e afiliação se a contribuição for publicada, e permanece mesmo que elimine a conta. A sua nota confidencial é apagada."
+    "rg6Body": "A sua análise aparece com o seu nome e afiliação se a contribuição for publicada, e permanece mesmo que elimine a conta. A sua nota confidencial é apagada.",
+    "authorFallback": "Membro da rede"
   },
   "cercle": {
     "eyebrow": "Círculo de Amigos",

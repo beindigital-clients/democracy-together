@@ -272,11 +272,13 @@ describe('Espaces — les notes ne se lisent qu’une fois dedans (R-11)', () =>
   });
 });
 
-describe('Espaces — nom affiché d’un compte sans `name` (A-11)', () => {
-  // Invited accounts have only an address: they were all displayed as
-  // "Membre", indistinguishable from each other (measured on 27/09). Fallback to the
-  // local part of the address; the name, when it exists, keeps priority.
-  it('replie sur la partie locale de l’e-mail pour l’animateur, les membres et les notes', async () => {
+describe('Espaces — nom affiché d’un compte sans `name` (A-11, VIS-103)', () => {
+  // Invited accounts have only an address. The local part of it was shown
+  // to every invited member ("Animé par delivered+qa-vis-membre", QA
+  // VIS-103): no part of the address leaves now. A nameless account comes
+  // out as "", which the interface prints as a localized neutral label;
+  // the name, when it exists, is used.
+  it('ne donne aucune partie de l’e-mail pour l’animateur, les membres et les notes', async () => {
     const t = convexTest(schema, modules);
     const sansNom = await member(t, 'awa.diop@institut-sahel.org');
     const avecNom = await member(t, 'b@test.org', 'Bakary Koné');
@@ -293,14 +295,10 @@ describe('Espaces — nom affiché d’un compte sans `name` (A-11)', () => {
     const detail = await sansNom.as.query(api.workspaces.getWorkspace, {
       workspaceId: id,
     });
-    expect(detail?.ownerName).toBe('awa.diop');
-    expect(detail?.members.map((m) => m.userName)).toEqual([
-      'awa.diop',
-      'Bakary Koné',
-    ]);
-    expect(detail?.notes[0].authorName).toBe('awa.diop');
-    // The generic label no longer appears as soon as an address exists.
-    expect(JSON.stringify(detail)).not.toContain('"Membre"');
+    expect(detail?.ownerName).toBe('');
+    expect(detail?.members.map((m) => m.userName)).toEqual(['', 'Bakary Koné']);
+    expect(detail?.notes[0].authorName).toBe('');
+    expect(JSON.stringify(detail)).not.toContain('awa.diop');
   });
 });
 
