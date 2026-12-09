@@ -28,6 +28,7 @@ import { useActionFeedback } from '@/components/admin/action-feedback';
 import { vocabulary } from '@/i18n/vocabulary';
 import { isAdmin } from '@/lib/roles';
 import { Checkbox } from '@/components/ui/checkbox';
+import { AiAnalysisError } from '@/components/admin/ai-analysis-error';
 
 // AI-ASSISTED MODERATION PANEL (administrator).
 //
@@ -573,9 +574,7 @@ function TestBench() {
             </p>
           ) : null}
           {result.error ? (
-            <p className="mt-2 text-sm text-muted">
-              {t('aiTestError', { code: result.error })}
-            </p>
+            <AiAnalysisError error={result.error} className="mt-2 text-sm" />
           ) : null}
           {signals.length > 0 ? (
             <ul className="mt-3 space-y-2">
@@ -664,10 +663,16 @@ function DecisionLog() {
                     {review.summary}
                   </p>
                 ) : null}
-                <p className="mt-1 text-xs text-muted">
+                {/* `wrap-anywhere`: a model id is one long token. The error,
+                    once raw JSON that widened the whole page on a phone
+                    (QA 09/12, VIS-017), is now a sentence with its detail
+                    folded. */}
+                <p className="mt-1 wrap-anywhere text-xs text-muted">
                   {t('aiModelUsed', { model: review.model })}
-                  {review.error ? ` · ${review.error}` : ''}
                 </p>
+                {review.error ? (
+                  <AiAnalysisError error={review.error} className="mt-1" />
+                ) : null}
               </li>
             ))}
           </ul>

@@ -115,7 +115,7 @@ export default function AdminEvents() {
                 </div>
                 <div className="mt-3 overflow-hidden rounded-md border border-line">
                   <ScrollableRegion label={title}>
-                    <table className="w-full border-collapse text-start text-sm">
+                    <table className="w-full min-w-[640px] border-collapse text-start text-sm">
                       <thead>
                         <tr className="border-b border-line text-[12px] uppercase tracking-[0.04em] text-muted">
                           {/* First column pinned while scrolling (27/09, C-1). */}

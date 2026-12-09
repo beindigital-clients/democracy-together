@@ -1,6 +1,12 @@
 // @vitest-environment happy-dom
 import { describe, it, expect, afterEach } from 'vitest';
-import { render, screen, cleanup, within } from '@testing-library/react';
+import {
+  render,
+  screen,
+  cleanup,
+  within,
+  fireEvent,
+} from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '@/messages/fr.json';
 import {
@@ -97,10 +103,15 @@ const KOHOP_ITEMS = ['Manuscrits (Revue KOHOP)'];
 // The entries' accessible NAME specifies the area (RGAA 6.1, see admin-nav.tsx):
 // "Publications (Administration)". The VISIBLE text remains the bare
 // label — that is what `linkNames` compares.
+// Visually hidden parts (`.sr-only`) are left out: they belong to the name,
+// not to what the eye reads.
+function visibleText(el: Element): string {
+  const clone = el.cloneNode(true) as Element;
+  clone.querySelectorAll('.sr-only').forEach((n) => n.remove());
+  return (clone.textContent ?? '').trim();
+}
 function linkNames(nav: HTMLElement): string[] {
-  return within(nav)
-    .getAllByRole('link')
-    .map((a) => a.textContent ?? '');
+  return within(nav).getAllByRole('link').map(visibleText);
 }
 
 // Total number of entries: derived from the three named lists above, so
@@ -211,7 +222,7 @@ describe('Navigation du back-office — entrée courante (issue #49)', () => {
     const current = within(nav)
       .getAllByRole('link')
       .filter((a) => a.getAttribute('aria-current') === 'page');
-    expect(current.map((a) => a.textContent)).toEqual(['Utilisateurs']);
+    expect(current.map(visibleText)).toEqual(['Utilisateurs']);
   });
 
   it('une sous-route allume son entrée de section', () => {
@@ -393,5 +404,90 @@ describe('Navigation du back-office — entrées réservées au chef de revue', 
     expect(adminMinRoleForPath('/admin/kohop')).toBe('moderateur');
     expect(adminPathRequiresReviewChief('/admin/publications')).toBe(false);
     expect(adminPathRequiresReviewChief('/admin/inconnu')).toBe(false);
+  });
+});
+
+// QA 09/12, A11Y-002 (WCAG 2.5.3, axe `label-content-name-mismatch`): the
+// waiting count is VISIBLE on the link, so it must be part of the link's
+// name: a voice-control user saying "Candidatures 3" must reach the link.
+describe('Navigation du back-office — compteur dans le nom accessible (A11Y-002)', () => {
+  function renderWithCounts() {
+    render(
+      <NextIntlClientProvider locale="fr" messages={messages}>
+        <AdminNav
+          role="moderateur"
+          pathname="/admin"
+          counts={{ applications: 3 }}
+        />
+      </NextIntlClientProvider>,
+    );
+    return screen.getByRole('navigation', { name: 'Administration' });
+  }
+
+  it('le lien n’écrase plus son contenu par un aria-label', () => {
+    const nav = renderWithCounts();
+    for (const link of within(nav).getAllByRole('link')) {
+      expect(link.hasAttribute('aria-label')).toBe(false);
+    }
+  });
+
+  it('le nom contient le texte visible, compteur compris, puis la zone', () => {
+    const nav = renderWithCounts();
+    const link = within(nav).getByRole('link', {
+      name: 'Candidatures 3 en attente (Administration)',
+    });
+    expect(visibleText(link).replace(/\s+/g, ' ')).toBe('Candidatures 3');
+    // The count is announced once: in the name, not again as a description.
+    expect(link.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('sans attente, le nom reste « libellé (Administration) »', () => {
+    const nav = renderWithCounts();
+    expect(
+      within(nav).getByRole('link', { name: 'Bibliothèque (Administration)' }),
+    ).toBeTruthy();
+  });
+});
+
+// QA 09/12, INT-003: on a 375 px phone the full list of entries pushed the
+// screen's <h1> below the first screen. Below `lg` the entries now fold behind
+// a disclosure button, like "Menu de mon espace" in the member area. The
+// hiding itself is Tailwind (`hidden lg:block`), which happy-dom does not
+// apply: the contract tested here is the button and the classes it toggles.
+describe('Navigation du back-office — repliée sur petit écran (INT-003)', () => {
+  const classes = (el: Element) => el.className.split(/\s+/);
+
+  it('un bouton replié annonce le menu et l’écran courant', () => {
+    const nav = renderNav('admin', '/admin/utilisateurs');
+    const button = within(nav).getByRole('button', {
+      name: /Menu d’administration/,
+    });
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.textContent).toContain('Utilisateurs');
+    expect(classes(button)).toContain('lg:hidden');
+    const panel = document.getElementById(
+      button.getAttribute('aria-controls') ?? '',
+    );
+    expect(panel).not.toBeNull();
+    expect(classes(panel!)).toContain('hidden');
+    expect(classes(panel!)).toContain('lg:block');
+    // The entries stay in the document: desktop shows them unchanged.
+    expect(within(panel!).getAllByRole('link').length).toBeGreaterThan(0);
+  });
+
+  it('le bouton déplie puis replie les entrées', () => {
+    const nav = renderNav('admin', '/admin/utilisateurs');
+    const button = within(nav).getByRole('button', {
+      name: /Menu d’administration/,
+    });
+    const panel = document.getElementById(
+      button.getAttribute('aria-controls') ?? '',
+    )!;
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(classes(panel)).not.toContain('hidden');
+    fireEvent.click(button);
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(classes(panel)).toContain('hidden');
   });
 });
