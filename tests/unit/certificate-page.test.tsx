@@ -18,7 +18,7 @@ import ar from '@/messages/ar.json';
 
 afterEach(cleanup);
 
-const cert = vi.hoisted(() => ({ value: null }));
+const cert: { value: unknown } = vi.hoisted(() => ({ value: undefined }));
 
 vi.mock('convex/react', () => ({ useQuery: () => cert.value }));
 vi.mock('next/navigation', () => ({
