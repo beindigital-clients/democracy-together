@@ -474,19 +474,19 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       api.publications.submitPublication,
       SUBMIT,
     );
-    // A DIFFERENT text under the same title: an identical resubmission is a
-    // double click, deduplicated (FON-002, below).
-    const b = await asMember.mutation(api.publications.submitPublication, {
-      ...SUBMIT,
-      abstract: `${SUBMIT.abstract} Deuxième édition.`,
-    });
+    const b = await asMember.mutation(
+      api.publications.submitPublication,
+      SUBMIT,
+    );
     expect(a.slug).not.toBe(b.slug);
   });
 
   // QA FON-002: a double click on "Envoyer pour validation" created two
   // pending publications, hence two AI reviews billed and two entries in
-  // the review queue. The same submission from the same author, again within
-  // a few minutes, now returns the first one instead of creating a copy.
+  // the review queue. The form now sends an idempotency key, drawn when it
+  // opens: the same key from the same author is the same submission, and
+  // the first one is returned instead of creating a copy. Comparing the
+  // CONTENT instead lost a corrected PDF resent under the same title.
   describe('double submission (FON-002)', () => {
     async function withAi() {
       const t = convexTest(schema, modules);
@@ -514,11 +514,21 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       );
     }
 
-    it('returns the first submission and schedules one AI review only', async () => {
+    function storePdf(t: TestConvex<typeof schema>, text: string) {
+      return t.run((ctx) =>
+        ctx.storage.store(
+          new Blob([`%PDF-1.7 ${text}`], { type: 'application/pdf' }),
+        ),
+      );
+    }
+
+    it('a double click (same key) creates one submission and one AI review', async () => {
       const { t, as } = await withAi();
+      const fileId = await storePdf(t, 'v1');
+      const click = { ...SUBMIT, fileId, submissionKey: 'form-open-1' };
       const [a, b] = await Promise.all([
-        as.mutation(api.publications.submitPublication, SUBMIT),
-        as.mutation(api.publications.submitPublication, SUBMIT),
+        as.mutation(api.publications.submitPublication, click),
+        as.mutation(api.publications.submitPublication, click),
       ]);
       expect(b).toEqual(a);
       expect(await pendingOf(t)).toHaveLength(1);
@@ -528,38 +538,46 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       expect(scheduled).toHaveLength(1);
     });
 
-    it('still accepts the same text from another member', async () => {
+    it('a corrected PDF resent under the same title is a new submission', async () => {
+      const { t, as } = await withAi();
+      const first = await as.mutation(api.publications.submitPublication, {
+        ...SUBMIT,
+        fileId: await storePdf(t, 'v1'),
+        submissionKey: 'form-open-1',
+      });
+      const fixedFile = await storePdf(t, 'v2');
+      const second = await as.mutation(api.publications.submitPublication, {
+        ...SUBMIT,
+        fileId: fixedFile,
+        submissionKey: 'form-open-2',
+      });
+      expect(second.id).not.toBe(first.id);
+      const pending = await pendingOf(t);
+      expect(pending).toHaveLength(2);
+      expect(pending.map((p) => p.fileId)).toContain(fixedFile);
+    });
+
+    it('a key only deduplicates the submissions of its own author', async () => {
       const { t, as } = await withAi();
       const otherId = await t.run((ctx) =>
         ctx.db.insert('users', { role: 'membre', email: 'o@test.org' }),
       );
-      await as.mutation(api.publications.submitPublication, SUBMIT);
+      const click = { ...SUBMIT, submissionKey: 'same-key' };
+      await as.mutation(api.publications.submitPublication, click);
       await t
         .withIdentity({ subject: `${otherId}|s` })
-        .mutation(api.publications.submitPublication, SUBMIT);
+        .mutation(api.publications.submitPublication, click);
       expect(await pendingOf(t)).toHaveLength(2);
     });
 
-    it('still accepts a resubmission once the window has passed', async () => {
-      const { t, memberId, as } = await withAi();
-      // The same text, submitted an hour ago.
-      await t.run((ctx) =>
-        ctx.db.insert('publications', {
-          ...docBase,
-          ...pubDoc({ title: SUBMIT.title }),
-          abstract: SUBMIT.abstract,
-          slug: 'earlier',
-          status: 'pending',
-          authorUserId: memberId,
-          submittedAt: Date.now() - 60 * 60 * 1000,
+    it('rejects an oversized key', async () => {
+      const { as } = await withAi();
+      await expect(
+        as.mutation(api.publications.submitPublication, {
+          ...SUBMIT,
+          submissionKey: 'k'.repeat(101),
         }),
-      );
-      const { slug } = await as.mutation(
-        api.publications.submitPublication,
-        SUBMIT,
-      );
-      expect(slug).not.toBe('earlier');
-      expect(await pendingOf(t)).toHaveLength(2);
+      ).rejects.toThrow('INVALID_SUBMISSION_KEY');
     });
   });
 

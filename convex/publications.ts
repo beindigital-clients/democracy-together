@@ -286,10 +286,6 @@ const ALLOWED_FILE_TYPES = ['application/pdf'];
 // 'pending' status — never exposed publicly until a moderator has
 // published it. Validated server-side (defense in depth, the UI validates too).
 // Audited.
-// How long an identical resubmission counts as a double click (FON-002).
-// Wide enough to cover two parallel uploads of a 20 MB file finishing apart.
-const DUPLICATE_SUBMISSION_WINDOW_MS = 5 * 60 * 1000;
-
 export const submitPublication = mutation({
   args: {
     title: v.string(),
@@ -304,6 +300,8 @@ export const submitPublication = mutation({
     keypoints: v.optional(v.array(v.string())),
     fileId: v.optional(v.id('_storage')),
     fileName: v.optional(v.string()),
+    // Idempotency key drawn by the form when it opens (FON-002).
+    submissionKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Reserved for validated members (membership model B) — a visitor must
@@ -337,26 +335,24 @@ export const submitPublication = mutation({
 
     // Double submission (QA FON-002): a double click on "Envoyer pour
     // validation" ran this mutation twice — two pending publications, two
-    // AI reviews billed, two entries in the review queue. The same text
-    // (title and abstract) from the same author within a few minutes is
-    // the same submission: the first one is returned, nothing is created.
-    // Checked before the rate limit, so a duplicate does not consume it.
-    // The file is not compared: each click uploads its own blob, the second
-    // one simply stays orphaned.
-    const duplicateSince = Date.now() - DUPLICATE_SUBMISSION_WINDOW_MS;
-    for await (const earlier of ctx.db
-      .query('publications')
-      .withIndex('by_author', (q) => q.eq('authorUserId', user._id))
-      .order('desc')) {
-      if (earlier._creationTime < duplicateSince) break;
-      if (
-        earlier.status === 'pending' &&
-        (earlier.submittedAt ?? 0) >= duplicateSince &&
-        earlier.title === title &&
-        earlier.abstract === abstract
-      ) {
-        return { id: earlier._id, slug: earlier.slug };
-      }
+    // AI reviews billed, two entries in the review queue. The form sends an
+    // idempotency key drawn when it opens: the same key from the same author
+    // is the same submission, and the first one is returned. Keyed rather
+    // than compared on content, so a corrected PDF resent under the same
+    // title and abstract (from a fresh form) is a NEW submission. Checked
+    // before the rate limit, so a duplicate does not consume it.
+    const submissionKey = args.submissionKey?.trim() || undefined;
+    if (submissionKey && submissionKey.length > 100) {
+      throw new Error('INVALID_SUBMISSION_KEY');
+    }
+    if (submissionKey) {
+      const earlier = await ctx.db
+        .query('publications')
+        .withIndex('by_author_and_submission_key', (q) =>
+          q.eq('authorUserId', user._id).eq('submissionKey', submissionKey),
+        )
+        .first();
+      if (earlier) return { id: earlier._id, slug: earlier.slug };
     }
 
     await enforceRateLimit(ctx, {
@@ -432,6 +428,7 @@ export const submitPublication = mutation({
       createdAt: now,
       ...(args.fileId ? { fileId: args.fileId } : {}),
       ...(args.fileName ? { fileName: args.fileName.slice(0, 200) } : {}),
+      ...(submissionKey ? { submissionKey } : {}),
       // Global search (diffusion workstream): haystack maintained on write.
       // A `pending` submission is indexed but NEVER served — the search pins
       // `status: 'published'` in the index read.

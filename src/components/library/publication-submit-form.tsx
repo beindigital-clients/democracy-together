@@ -55,6 +55,18 @@ async function looksLikePdf(file: File): Promise<boolean> {
 }
 const CURRENT_YEAR = new Date().getFullYear();
 
+// Idempotency key of ONE submission (QA FON-002), drawn when the form opens
+// and again on "Déposer un autre document". The server returns the first
+// submission for a key it already holds: a double click or a retry after a
+// lost answer creates nothing more, while a fresh form (a corrected PDF, say)
+// is a new submission. Never rendered, so the server and client draws need
+// not match.
+function newSubmissionKey(): string {
+  return typeof crypto !== 'undefined' && 'randomUUID' in crypto
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+}
+
 // `checking`: the click is taken, the inputs and the PDF are being checked.
 type Status = 'idle' | 'checking' | 'uploading' | 'sending' | 'success';
 
@@ -112,6 +124,7 @@ export function PublicationSubmitForm() {
   // ref is set synchronously on the first click, before anything is awaited;
   // a state update would not be visible to a click already queued.
   const inFlight = useRef(false);
+  const [submissionKey, setSubmissionKey] = useState(newSubmissionKey);
 
   // Pre-fills the lead author with the signed-in member's name (once).
   useEffect(() => {
@@ -141,6 +154,7 @@ export function PublicationSubmitForm() {
     setError(null);
     setPercent(null);
     setStatus('idle');
+    setSubmissionKey(newSubmissionKey());
   }
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
@@ -150,6 +164,12 @@ export function PublicationSubmitForm() {
     setStatus('checking');
     try {
       await send();
+    } catch {
+      // `send` handles the upload and submission failures itself; anything
+      // else must still leave a form that can be sent again.
+      setError(t('submit.errorGeneric'));
+      setStatus('idle');
+      setPercent(null);
     } finally {
       inFlight.current = false;
     }
@@ -249,6 +269,7 @@ export function PublicationSubmitForm() {
         keypoints: keypoints.length ? keypoints : undefined,
         fileId,
         fileName,
+        submissionKey,
       });
       setSubmittedTitle(title);
       setStatus('success');
