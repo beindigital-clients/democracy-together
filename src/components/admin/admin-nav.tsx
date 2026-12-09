@@ -1,10 +1,16 @@
 'use client';
 
+import { useState } from 'react';
+import { ChevronDown, Menu } from 'lucide-react';
 import { LEGACY_PEER_REVIEW_UI } from '@/lib/legacy-review';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { roleRank, isReviewChief, type NetworkRole } from '@/lib/roles';
+
+const PANEL_ID = 'admin-nav-entries';
 
 // BACK-OFFICE NAVIGATION (issue #49).
 //
@@ -36,6 +42,12 @@ import { roleRank, isReviewChief, type NetworkRole } from '@/lib/roles';
 //  3. in a column, the available width no longer depends on the number of
 //     entries: a fifteenth entry lengthens the list instead of pushing the
 //     others off screen.
+//
+// Point 1 was revised by the QA campaign of 09/12 (INT-003): on a 375 px
+// phone the wrapped groups were up to 850 px tall, so every screen opened on
+// the menu and its <h1> sat below the first screen. Below `lg` the groups now
+// fold behind one disclosure button (the member area's pattern); from `lg` up
+// the column still shows everything.
 //
 // The order follows usage: what one opens every session (steering), then
 // what awaits a decision (moderation), then the programmes, then editing,
@@ -302,10 +314,10 @@ export function isAdminNavItemActive(href: string, pathname: string): boolean {
 // WORK WAITING, per entry (membership applications, publications, contact
 // messages). A moderator used to learn of a new application only by opening
 // the dashboard; the menu they use on every screen now says where something
-// waits. The count is a DESCRIPTION of the link, not part of its name: the
-// name stays "Candidatures (Administration)" — what the entry is, whatever
-// the queue holds — and the pill itself is hidden from assistive technology,
-// which reads the description instead.
+// waits. The count is PART of the link's name, as it is part of what the eye
+// reads (WCAG 2.5.3): a voice-control user who says the visible "Candidatures
+// 3" must reach the link. A hidden "en attente" after the pill says what the
+// number means, so it is announced once, with its meaning.
 export type AdminNavCounts = Partial<Record<string, number>>;
 
 export function AdminNav({
@@ -320,72 +332,121 @@ export function AdminNav({
   counts?: AdminNavCounts;
 }) {
   const t = useTranslations('admin');
+  // The small-screen menu is open FOR a path: following a link changes the
+  // path, which closes it without an effect to write (same as the member area).
+  const [openFor, setOpenFor] = useState<string | null>(null);
+  const open = openFor === pathname;
+  const key = adminScreenKey(pathname);
   return (
     <nav
       aria-label={t('title')}
-      className="space-y-5 border-b border-line pb-5 lg:sticky lg:top-8 lg:self-start lg:space-y-6 lg:border-b-0 lg:pb-0"
+      className="border-b border-line pb-4 lg:sticky lg:top-8 lg:self-start lg:border-b-0 lg:pb-0"
     >
-      {visibleAdminNavGroups(role, reviewChief).map((group) => {
-        const labelId = `admin-nav-${group.key}`;
-        return (
-          <div key={group.key}>
-            {/* Group title carried by a `<span>` linked to the list via
+      {/* Small screens (QA 09/12, INT-003): up to twenty-five entries
+          pushed the screen's <h1> below the first screen of a phone. They
+          fold behind this button, as in the member area's "Menu de mon
+          espace"; the button names the current screen, so the folded menu
+          still says where one is. From `lg` up the column shows every entry,
+          unchanged. */}
+      <Button
+        type="button"
+        variant="outline"
+        aria-expanded={open}
+        aria-controls={PANEL_ID}
+        onClick={() => setOpenFor(open ? null : pathname)}
+        className="min-h-12 w-full justify-start gap-3 whitespace-normal rounded-md px-3 py-2 text-start lg:hidden"
+      >
+        <span className="min-w-0 flex-1">
+          {t('menuButton')}
+          {key ? (
+            <span className="block text-xs font-normal text-muted">
+              {t(key)}
+            </span>
+          ) : null}
+        </span>
+        <Menu aria-hidden="true" className="size-[18px] text-muted" />
+        <ChevronDown
+          aria-hidden="true"
+          className={cn(
+            'size-4 text-muted transition-transform',
+            open && 'rotate-180',
+          )}
+        />
+      </Button>
+      <div
+        id={PANEL_ID}
+        className={cn(
+          'space-y-5 lg:space-y-6',
+          open ? 'mt-4 block lg:mt-0' : 'hidden lg:block',
+        )}
+      >
+        {visibleAdminNavGroups(role, reviewChief).map((group) => {
+          const labelId = `admin-nav-${group.key}`;
+          return (
+            <div key={group.key}>
+              {/* Group title carried by a `<span>` linked to the list via
                 `aria-labelledby`, and not by an `<h2>`: the navigation precedes
                 the screen's `<h1>`, a level-2 heading there would break the page's
                 heading order. The group name is announced anyway. */}
-            <span
-              id={labelId}
-              className="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted"
-            >
-              {t(group.labelKey)}
-            </span>
-            <ul
-              aria-labelledby={labelId}
-              className="mt-2 flex flex-wrap gap-1 lg:flex-col lg:gap-0.5"
-            >
-              {group.items.map(({ href, key }) => {
-                const active = isAdminNavItemActive(href, pathname);
-                const waiting = counts[key] ?? 0;
-                const countId = `admin-nav-count-${key}`;
-                return (
-                  <li key={key}>
-                    <Link
-                      href={href}
-                      aria-current={active ? 'page' : undefined}
-                      // EXPLICIT LINK (RGAA 6.1). "Événements", "Jeunes",
-                      // "Newsletter" ALSO exist in the public header, pointing to
-                      // other pages: measured in the 27/09 audit, a list of the
-                      // links of `/admin/utilisateurs` showed two of each,
-                      // with nothing to tell them apart (the landmark name is not
-                      // context in the RGAA sense). The name starts with the visible
-                      // text (WCAG 2.5.3) and states the targeted area.
-                      aria-label={`${t(key)} (${t('title')})`}
-                      aria-describedby={waiting > 0 ? countId : undefined}
-                      className={`flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-sm transition-colors ${
-                        active
-                          ? 'bg-accent-tint font-medium text-accent-text'
-                          : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
-                      }`}
-                    >
-                      {t(key)}
-                      {waiting > 0 ? (
-                        <Badge aria-hidden="true" variant="solid" size="count">
-                          {waiting > 99 ? '99+' : waiting}
-                        </Badge>
-                      ) : null}
-                    </Link>
-                    {waiting > 0 ? (
-                      <span id={countId} className="sr-only">
-                        {t('navWaiting', { count: waiting })}
-                      </span>
-                    ) : null}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        );
-      })}
+              <span
+                id={labelId}
+                className="block font-mono text-[11px] uppercase tracking-[0.14em] text-muted"
+              >
+                {t(group.labelKey)}
+              </span>
+              <ul
+                aria-labelledby={labelId}
+                className="mt-2 flex flex-wrap gap-1 lg:flex-col lg:gap-0.5"
+              >
+                {group.items.map(({ href, key }) => {
+                  const active = isAdminNavItemActive(href, pathname);
+                  const waiting = counts[key] ?? 0;
+                  return (
+                    <li key={key}>
+                      {/* EXPLICIT LINK (RGAA 6.1). "Événements", "Jeunes",
+                        "Newsletter" ALSO exist in the public header, pointing to
+                        other pages: measured in the 27/09 audit, a list of the
+                        links of `/admin/utilisateurs` showed two of each, with
+                        nothing to tell them apart (the landmark name is not
+                        context in the RGAA sense). The area is stated by a
+                        visually hidden suffix rather than an `aria-label`: the
+                        name is then computed FROM the content, so it always
+                        holds the visible text, count included (WCAG 2.5.3,
+                        QA 09/12 A11Y-002) — "Candidatures 3 en attente
+                        (Administration)". The `{' '}` separators collapse in
+                        the flex row but keep the words apart in the name. */}
+                      <Link
+                        href={href}
+                        aria-current={active ? 'page' : undefined}
+                        className={`flex items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-sm transition-colors ${
+                          active
+                            ? 'bg-accent-tint font-medium text-accent-text'
+                            : 'text-ink-soft hover:bg-surface-2 hover:text-ink'
+                        }`}
+                      >
+                        {t(key)}
+                        {waiting > 0 ? (
+                          <>
+                            {' '}
+                            <Badge variant="solid" size="count">
+                              {waiting > 99 ? '99+' : waiting}
+                            </Badge>
+                            <span className="sr-only">
+                              {' '}
+                              {t('navWaitingSuffix')}
+                            </span>
+                          </>
+                        ) : null}
+                        <span className="sr-only"> ({t('title')})</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
     </nav>
   );
 }

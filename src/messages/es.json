@@ -1203,6 +1203,7 @@
   },
   "admin": {
     "title": "Administración",
+    "menuButton": "Menú de administración",
     "dashboard": "Panel de control",
     "applications": "Candidaturas",
     "publications": "Biblioteca",
@@ -1464,7 +1465,7 @@
     "jrFilterActor": "Actor: {actor}",
     "jrClearActor": "Quitar el filtro de actor",
     "applicationsListLabel": "Lista de candidaturas",
-    "navWaiting": "Pendientes: {count}",
+    "navWaitingSuffix": "en espera",
     "publicationsListLabel": "Lista de publicaciones que moderar",
     "navGroup_automatisation": "Automatización",
     "aiModeration": "Moderación con IA",

@@ -1203,6 +1203,7 @@
   },
   "admin": {
     "title": "Administration",
+    "menuButton": "Admin menu",
     "dashboard": "Dashboard",
     "applications": "Applications",
     "publications": "Library",
@@ -1464,7 +1465,7 @@
     "jrFilterActor": "Actor: {actor}",
     "jrClearActor": "Remove actor filter",
     "applicationsListLabel": "List of applications",
-    "navWaiting": "Waiting: {count}",
+    "navWaitingSuffix": "waiting",
     "publicationsListLabel": "List of publications under review",
     "navGroup_automatisation": "Automation",
     "aiModeration": "AI moderation",

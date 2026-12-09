@@ -1203,6 +1203,7 @@
   },
   "admin": {
     "title": "Administration",
+    "menuButton": "Menu d’administration",
     "dashboard": "Tableau de bord",
     "applications": "Candidatures",
     "publications": "Bibliothèque",
@@ -1464,7 +1465,7 @@
     "jrFilterActor": "Acteur : {actor}",
     "jrClearActor": "Retirer le filtre d'acteur",
     "applicationsListLabel": "Liste des candidatures",
-    "navWaiting": "En attente : {count}",
+    "navWaitingSuffix": "en attente",
     "publicationsListLabel": "Liste des publications à modérer",
     "navGroup_automatisation": "Automatisation",
     "aiModeration": "Modération IA",

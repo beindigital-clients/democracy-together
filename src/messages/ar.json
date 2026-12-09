@@ -1203,6 +1203,7 @@
   },
   "admin": {
     "title": "الإدارة",
+    "menuButton": "قائمة الإدارة",
     "dashboard": "لوحة القيادة",
     "applications": "الترشيحات",
     "publications": "المكتبة",
@@ -1464,7 +1465,7 @@
     "jrFilterActor": "الفاعل: {actor}",
     "jrClearActor": "إزالة مرشّح الفاعل",
     "applicationsListLabel": "لائحة الترشيحات",
-    "navWaiting": "قيد الانتظار: {count}",
+    "navWaitingSuffix": "قيد الانتظار",
     "publicationsListLabel": "لائحة المنشورات المعروضة للمراجعة",
     "navGroup_automatisation": "الأتمتة",
     "aiModeration": "المراجعة بالذكاء الاصطناعي",
