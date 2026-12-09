@@ -116,3 +116,28 @@ describe('Médiathèque — format refusé (FON-104)', () => {
     );
   });
 });
+
+// INT-008 (pre-launch QA, 09/12): without a file, the browser's bubble ("Please
+// select a file.", in the browser's language) showed instead of the form's
+// own message. The form validates itself (`noValidate`).
+describe('Médiathèque — fichier manquant (INT-008)', () => {
+  it('désactive la bulle native et affiche le message de l’application', async () => {
+    afficher();
+    const form = screen
+      .getByRole('button', { name: 'Téléverser' })
+      .closest('form')!;
+    expect(form.noValidate).toBe(true);
+    fireEvent.change(screen.getByLabelText('Texte alternatif'), {
+      target: { value: 'Affiche de la rencontre' },
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Téléverser' }));
+    });
+    const input = screen.getByLabelText('Fichier');
+    expect(input.getAttribute('aria-invalid')).toBe('true');
+    expect(document.body.textContent).toContain(
+      fr.contentAdmin.md_fileRequired,
+    );
+    expect(convex.generateUploadUrl).not.toHaveBeenCalled();
+  });
+});

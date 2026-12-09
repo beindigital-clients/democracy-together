@@ -239,7 +239,9 @@ function UploadForm() {
       <h2 id="media-upload-title" className="font-display text-xl">
         {t('md_upload')}
       </h2>
-      <form onSubmit={onSubmit} className="mt-4 grid gap-4">
+      {/* noValidate (INT-008): the form's own localized message, not the
+          browser's bubble, says the file is missing. */}
+      <form noValidate onSubmit={onSubmit} className="mt-4 grid gap-4">
         <Field label={t('md_file')} hint={t('md_fileHint')} error={fileError}>
           {(control) => (
             <FilePicker
