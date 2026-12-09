@@ -113,6 +113,13 @@ test.describe
     await membre.page
       .getByRole('button', { name: 'Déposer mon dossier' })
       .click();
+    // A deposited file can no longer be edited: the deposit is confirmed in
+    // a dialog that names the project.
+    const confirmDeposit = membre.page.getByRole('dialog');
+    await expect(confirmDeposit).toContainText(projectTitle);
+    await confirmDeposit
+      .getByRole('button', { name: 'Déposer mon dossier' })
+      .click();
     await expect(
       membre.page.getByText('Déposé', { exact: true }),
     ).toBeVisible();
