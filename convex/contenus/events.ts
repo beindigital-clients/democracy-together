@@ -37,6 +37,7 @@ import {
   eventType,
 } from '../lib/tables/contenus';
 import { NETWORK_THEMES } from '../lib/themes';
+import { eventSearchText } from '../lib/searchText';
 
 // AGENDA (F-52) AND WEBINARS (F-54) — public reading and editing.
 //
@@ -429,6 +430,8 @@ export const save = mutation({
       featured: input.featured,
       imageMediaId: input.imageMediaId,
       ...clean,
+      // Site search haystack (`search.globalSearch`), recomputed on every save.
+      searchText: eventSearchText(clean),
       updatedAt: Date.now(),
       updatedBy: user._id,
     };

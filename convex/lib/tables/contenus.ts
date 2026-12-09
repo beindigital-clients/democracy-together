@@ -93,13 +93,20 @@ export const contenusTables = {
     imageMediaId: v.optional(v.id('contentMedia')),
     // Announced duration (minutes) — taken from the catalogue for replays.
     durationMin: v.optional(v.number()),
+    // Folded haystack of the site search (`eventSearchText`): title, venue and
+    // standfirst in every language, maintained on each save.
+    searchText: v.optional(v.string()),
     updatedAt: v.number(),
     updatedBy: v.optional(v.id('users')),
   })
     .index('by_slug', ['slug'])
     // Public agenda: published (and cancelled) events by date.
     .index('by_status_and_startsAt', ['status', 'startsAt'])
-    .index('by_imageMediaId', ['imageMediaId']),
+    .index('by_imageMediaId', ['imageMediaId'])
+    .searchIndex('search_text', {
+      searchField: 'searchText',
+      filterFields: ['status'],
+    }),
 
   // Replays (F-54): YouTube / Vimeo / file video link, attached or not to an
   // event.

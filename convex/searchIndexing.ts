@@ -3,6 +3,7 @@ import { internalMutation } from './_generated/server';
 import { internal } from './_generated/api';
 import { countryTerms } from './lib/directory';
 import {
+  eventSearchText,
   organizationSearchText,
   publicationSearchText,
   tribuneSearchText,
@@ -27,7 +28,12 @@ import {
 // or for a single table:
 //   npx convex run searchIndexing:backfill '{"table":"publications"}'
 
-const TABLES = ['publications', 'organizations', 'tribunePosts'] as const;
+const TABLES = [
+  'publications',
+  'organizations',
+  'tribunePosts',
+  'contentEvents',
+] as const;
 const tableValidator = v.union(...TABLES.map((t) => v.literal(t)));
 const PAGE = 200;
 
@@ -72,6 +78,18 @@ export const backfill = internalMutation({
         const searchText = organizationSearchText(o, countryTerms);
         if (o.searchText !== searchText) {
           await ctx.db.patch(o._id, { searchText });
+          updated++;
+        }
+      }
+      page = r;
+    } else if (table === 'contentEvents') {
+      const r = await ctx.db
+        .query('contentEvents')
+        .paginate({ numItems: PAGE, cursor });
+      for (const e of r.page) {
+        const searchText = eventSearchText(e);
+        if (e.searchText !== searchText) {
+          await ctx.db.patch(e._id, { searchText });
           updated++;
         }
       }

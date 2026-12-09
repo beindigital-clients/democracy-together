@@ -1768,7 +1768,7 @@
   "search": {
     "eyebrow": "Search",
     "title": "Search the site",
-    "subtitle": "Search across publications, network members, the Forum, experts and news.",
+    "subtitle": "Search across publications, network members, events, the Forum, experts and news.",
     "placeholder": "Publication, member, news…",
     "cta": "Search",
     "prompt": "Type at least 2 characters to search.",
@@ -1784,6 +1784,7 @@
     "unavailable": "The search service is not responding. Please try again in a moment.",
     "section_publications": "Publications",
     "section_organizations": "Network members",
+    "section_events": "Events",
     "section_tribune": "Forum",
     "section_experts": "Experts",
     "filters": "Refine the search",

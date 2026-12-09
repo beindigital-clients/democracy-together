@@ -1768,7 +1768,7 @@
   "search": {
     "eyebrow": "Búsqueda",
     "title": "Buscar en el sitio",
-    "subtitle": "Busque en las publicaciones, los miembros de la red, la Tribuna, los expertos y la actualidad.",
+    "subtitle": "Busque en las publicaciones, los miembros de la red, los eventos, la Tribuna, los expertos y la actualidad.",
     "placeholder": "Publicación, miembro, noticia…",
     "cta": "Buscar",
     "prompt": "Escriba al menos 2 caracteres para iniciar la búsqueda.",
@@ -1784,6 +1784,7 @@
     "unavailable": "El servicio de búsqueda no responde. Inténtelo de nuevo en unos instantes.",
     "section_publications": "Publicaciones",
     "section_organizations": "Miembros de la red",
+    "section_events": "Eventos",
     "section_tribune": "Tribuna",
     "section_experts": "Expertos",
     "filters": "Afinar la búsqueda",

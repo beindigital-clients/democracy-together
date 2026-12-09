@@ -124,6 +124,7 @@ export default async function SearchPage({
             source,
             q,
             filters,
+            locale: resolveLocale(locale),
             paginationOpts: { numItems: PAGE_SIZE, cursor },
           }),
         undefined,
@@ -138,7 +139,12 @@ export default async function SearchPage({
     } else {
       const res = await fetchOrFallback(
         'recherche',
-        () => fetchQuery(api.search.globalSearch, { q, filters }),
+        () =>
+          fetchQuery(api.search.globalSearch, {
+            q,
+            filters,
+            locale: resolveLocale(locale),
+          }),
         undefined,
       );
       if (res === undefined) indisponible = true;

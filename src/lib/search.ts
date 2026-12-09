@@ -1,6 +1,7 @@
 import { countryFlag, countryName } from '@/lib/orgs';
 import { vocabulary, type VocabularyTranslator } from '@/i18n/vocabulary';
 import { contentLangAttrs } from '@/i18n/content-lang';
+import { intlLocale } from '@/i18n/locale';
 
 // GLOBAL SEARCH RESULTS — rendering shared by the palette and the
 // /recherche page (F-06 / F-34, "diffusion" workstream).
@@ -19,6 +20,7 @@ export type SearchHitLike = {
   country?: string;
   count?: number;
   lang?: string;
+  date?: string;
 };
 
 type PluralTranslator = (
@@ -44,6 +46,15 @@ export function hitMeta(
   }
   if (hit.source === 'tribune' && hit.theme) {
     return vocabulary(ctx.library, 'themes.', hit.theme);
+  }
+  if (hit.source === 'events' && hit.date) {
+    // A day, not an instant: read at noon UTC so no time zone shifts it.
+    return new Intl.DateTimeFormat(intlLocale(ctx.locale), {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric',
+      timeZone: 'UTC',
+    }).format(new Date(`${hit.date}T12:00:00Z`));
   }
   if (hit.source === 'experts' && hit.count !== undefined) {
     return ctx.search('expertCount', { count: hit.count });

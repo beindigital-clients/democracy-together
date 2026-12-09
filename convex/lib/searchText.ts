@@ -82,6 +82,20 @@ export function tribuneSearchText(p: {
   return buildSearchText([p.title, p.authorName, p.body]);
 }
 
+// An event is searchable in EVERY language it was entered in: "webinar"
+// finds the French page as "webinaire" finds the English one. The title shown
+// is picked in the visitor's language at query time.
+type LocalizedParts = Partial<Record<string, string>> | undefined;
+
+export function eventSearchText(e: {
+  title: LocalizedParts;
+  place: LocalizedParts;
+  summary?: LocalizedParts;
+}): string {
+  const all = (t: LocalizedParts) => Object.values(t ?? {}).join(' ');
+  return buildSearchText([all(e.title), all(e.place), all(e.summary)]);
+}
+
 /** Year (UTC) of a timestamp — "date" filter for day-dated content. */
 export function yearOf(ms: number): number {
   return new Date(ms).getUTCFullYear();
