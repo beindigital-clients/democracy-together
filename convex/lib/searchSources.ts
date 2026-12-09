@@ -284,11 +284,16 @@ const SOURCES: Record<SearchSourceKey, SourceDef> = {
     filters: [],
     search: async (ctx, needle, _f, page, loc) => {
       if (!(await hasPublicEvents(ctx))) {
-        // A few dozen hard-coded events: one page, matched in memory.
+        // A few dozen hard-coded events, matched in memory; the cursor is
+        // the offset of the next page, so callers still see `isDone: false`
+        // ("see more") when the matches exceed the page.
+        const all = codedEventHits(needle, loc);
+        const start = Math.max(0, Number(page.cursor ?? 0) || 0);
+        const end = start + page.numItems;
         return {
-          page: codedEventHits(needle, loc),
-          isDone: true,
-          continueCursor: '',
+          page: all.slice(start, end),
+          isDone: end >= all.length,
+          continueCursor: String(end),
         };
       }
       return mapPage(

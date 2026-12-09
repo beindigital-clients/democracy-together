@@ -160,6 +160,28 @@ describe('Recherche du site — événements (INT-002)', () => {
     );
   });
 
+  it('pagine le catalogue codé au lieu de tout rendre en une page', async () => {
+    const t = convexTest(schema, modules);
+    const first = await t.query(api.search.searchBySource, {
+      source: 'events',
+      q: 'dakar',
+      locale: 'fr',
+      paginationOpts: { numItems: 2, cursor: null },
+    });
+    expect(first.page).toHaveLength(2);
+    expect(first.isDone).toBe(false);
+
+    const second = await t.query(api.search.searchBySource, {
+      source: 'events',
+      q: 'dakar',
+      locale: 'fr',
+      paginationOpts: { numItems: 2, cursor: first.continueCursor },
+    });
+    expect(second.page.length).toBeGreaterThan(0);
+    const firstPaths = first.page.map((h) => h.path);
+    expect(second.page.some((h) => firstPaths.includes(h.path))).toBe(false);
+  });
+
   it('remplit la botte de foin des événements écrits avant l’index', async () => {
     const t = convexTest(schema, modules);
     await t.run((ctx) =>
