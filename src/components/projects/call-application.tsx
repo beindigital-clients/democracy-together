@@ -11,6 +11,7 @@ import { PROGRAMME_LIMITS, callWindowState } from '@convex/lib/programmes';
 import type { SiteLocale } from '@convex/lib/locales';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   Field,
   FormError,
@@ -154,6 +155,22 @@ function Draft({
   const [error, setError] = useState<string | null>(null);
   const [status, setStatus] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  // A deposited file can no longer be edited: the deposit is confirmed first,
+  // in a dialog that names the project (QA M-14 retest).
+  const [confirmSubmit, setConfirmSubmit] = useState(false);
+
+  async function onSubmit(applicationId: MyApplication['_id']) {
+    setError(null);
+    setPending(true);
+    try {
+      await submit({ applicationId });
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setPending(false);
+      setConfirmSubmit(false);
+    }
+  }
 
   async function onSave(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -271,20 +288,20 @@ function Draft({
             <Button
               className="mt-3 min-h-11"
               disabled={missing.length > 0 || pending}
-              onClick={async () => {
-                setError(null);
-                setPending(true);
-                try {
-                  await submit({ applicationId: application._id });
-                } catch (err) {
-                  setError(errorMessage(err));
-                } finally {
-                  setPending(false);
-                }
-              }}
+              onClick={() => setConfirmSubmit(true)}
             >
               {t('submitApplication')}
             </Button>
+            <ConfirmDialog
+              open={confirmSubmit}
+              title={t('submitConfirmTitle', { title: application.title })}
+              description={t('submitWarning')}
+              confirmLabel={t('submitApplication')}
+              cancelLabel={t('cancel')}
+              pending={pending}
+              onConfirm={() => onSubmit(application._id)}
+              onCancel={() => setConfirmSubmit(false)}
+            />
           </section>
         </>
       ) : (

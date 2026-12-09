@@ -124,9 +124,12 @@ export function PathSteps({ path }: { path: Path }) {
                 <div className="min-w-0 flex-1">
                   {enrolled ? (
                     // The checkbox is INSIDE its label: the whole row is a
-                    // 44 px target, and the step title names the checkbox.
+                    // 44 px target. Chrome does not name a button-based
+                    // checkbox from a wrapping label, so the step title is
+                    // linked explicitly (QA V-06 retest).
                     <label className="flex min-h-11 cursor-pointer items-start gap-3 wrap-anywhere font-medium text-ink">
                       <Checkbox
+                        aria-labelledby={`step-title-${s._id}`}
                         className="mt-1"
                         checked={isDone(s._id)}
                         onCheckedChange={async (checked) => {
@@ -146,7 +149,9 @@ export function PathSteps({ path }: { path: Path }) {
                           }
                         }}
                       />
-                      {t('stepTitle', { n: i + 1, title: s.title })}
+                      <span id={`step-title-${s._id}`}>
+                        {t('stepTitle', { n: i + 1, title: s.title })}
+                      </span>
                     </label>
                   ) : (
                     <h3 className="wrap-anywhere font-medium text-ink">

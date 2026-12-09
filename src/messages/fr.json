@@ -90,6 +90,7 @@
     "submitWarning": "Une fois déposé, le dossier ne peut plus être modifié. Vous pourrez encore le retirer.",
     "missingDocs": "Pièces obligatoires manquantes : {list}",
     "submitApplication": "Déposer mon dossier",
+    "submitConfirmTitle": "Déposer « {title} » ?",
     "withdraw": "Retirer ma candidature",
     "decisionNote": "Note :",
     "appStatus_draft": "Brouillon",
