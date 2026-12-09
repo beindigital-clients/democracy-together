@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useInView, type Variants } from 'framer-motion';
+import { m, useInView, type Variants } from 'framer-motion';
 
 // The veil is only applied AFTER hydration (audit F-05).
 //
@@ -88,11 +88,11 @@ export function Reveal({
   id?: string;
   'aria-label'?: string;
 }) {
-  // `motion[as]` is a UNION of components; typing the ref against each of them at
+  // `m[as]` is a UNION of components; typing the ref against each of them at
   // once is impossible. The cast is on the TYPE only — at runtime
   // it is indeed the requested tag that is rendered, and all the props
   // used here (className, ref, variants, animate) are common to them.
-  const Comp = motion[as] as typeof motion.div;
+  const Comp = m[as] as typeof m.div;
   const ref = useRef<HTMLDivElement>(null);
   const etat = useEtatReveal(ref, '-80px');
   return (
@@ -135,7 +135,7 @@ export function RevealGroup({
   as?: 'div' | 'ul' | 'ol';
   'aria-label'?: string;
 }) {
-  const Comp = motion[as] as typeof motion.div;
+  const Comp = m[as] as typeof m.div;
   const ref = useRef<HTMLDivElement>(null);
   const etat = useEtatReveal(ref, '-60px');
   return (
@@ -162,7 +162,7 @@ export function RevealItem({
   className?: string;
   as?: 'div' | 'li';
 }) {
-  const Comp = motion[as];
+  const Comp = m[as];
   return (
     <Comp data-reveal="" className={className} variants={itemVariants}>
       {children}
