@@ -272,7 +272,10 @@ export const saveMentorProfile = mutation({
     const goals = args.goals.trim();
     if (displayName.length < 2 || displayName.length > FIELD_MAX.name)
       throw new ConvexError('INVALID_NAME');
-    if (goals.length < 10 || goals.length > PROGRAMME_LIMITS.goals)
+    if (
+      goals.length < PROGRAMME_LIMITS.goalsMin ||
+      goals.length > PROGRAMME_LIMITS.goals
+    )
       throw new ConvexError('INVALID_GOALS');
     const themes = cleanVocabulary(args.themes, PROGRAMME_THEMES);
     if (!themes || themes.length === 0) throw new ConvexError('INVALID_THEMES');
@@ -478,9 +481,14 @@ export const updatePairGoals = mutation({
     if (pair.status === 'declined' || pair.status === 'ended')
       throw new ConvexError('PAIR_CLOSED');
     const text = goals.trim();
-    if (text.length > PROGRAMME_LIMITS.goals)
+    // Same rule as the profile goals and the stated message (QA FON-102):
+    // 10 to PROGRAMME_LIMITS.goals characters.
+    if (
+      text.length < PROGRAMME_LIMITS.goalsMin ||
+      text.length > PROGRAMME_LIMITS.goals
+    )
       throw new ConvexError('INVALID_GOALS');
-    await ctx.db.patch(pairId, { goals: text || undefined });
+    await ctx.db.patch(pairId, { goals: text });
     return null;
   },
 });

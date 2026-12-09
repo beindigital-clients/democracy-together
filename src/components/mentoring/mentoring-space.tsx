@@ -276,7 +276,8 @@ function ProfileForm({
     if (themes.length === 0) return setError(t('errThemes'));
     if (languages.length === 0) return setError(t('errLanguages'));
     if (!region) return setError(t('errRegion'));
-    if (goals.trim().length < 10) return setError(t('errGoals'));
+    if (goals.trim().length < PROGRAMME_LIMITS.goalsMin)
+      return setError(t('errGoals'));
     setPending(true);
     try {
       await save({

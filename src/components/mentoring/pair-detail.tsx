@@ -149,6 +149,9 @@ function Goals({ pair, editable }: { pair: Pair; editable: boolean }) {
             e.preventDefault();
             setError(null);
             setStatus(null);
+            // Same rule as the server (QA FON-102).
+            if (goals.trim().length < PROGRAMME_LIMITS.goalsMin)
+              return setError(t('errGoals'));
             try {
               await update({ pairId: pair._id, goals });
               setStatus(t('saved'));

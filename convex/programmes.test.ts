@@ -464,6 +464,37 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
     expect(pair.menteeReview).toContain('précieux');
   });
 
+  // QA FON-102: the stated rule (errors.programme_INVALID_GOALS) is 10 to
+  // 2,000 characters; the pair's shared goals only checked the maximum.
+  it('objectifs partagés du binôme : 10 à 2 000 caractères, comme le profil', async () => {
+    const t = convexTest(schema, modules);
+    const { coord, mentee, mentorA, menteeProfile, profileA } = await setup(t);
+    const pairId = await coord.as.mutation(api.mentoring.proposePair, {
+      menteeProfileId: menteeProfile,
+      mentorProfileId: profileA,
+    });
+    await mentee.as.mutation(api.mentoring.respondToPair, {
+      pairId,
+      accept: true,
+    });
+    await mentorA.as.mutation(api.mentoring.respondToPair, {
+      pairId,
+      accept: true,
+    });
+    for (const goals of ['court', '', '   ', 'x'.repeat(2001)]) {
+      await expect(
+        mentee.as.mutation(api.mentoring.updatePairGoals, { pairId, goals }),
+      ).rejects.toMatchObject({ data: 'INVALID_GOALS' });
+    }
+    await mentee.as.mutation(api.mentoring.updatePairGoals, {
+      pairId,
+      goals: '  Dix lettres  ',
+    });
+    expect(
+      (await coord.as.query(api.mentoring.getPair, { pairId })).goals,
+    ).toBe('Dix lettres');
+  });
+
   it('un mentor à capacité pleine n’est plus suggéré ni appariable', async () => {
     const t = convexTest(schema, modules);
     const { coord, menteeProfile, profileB } = await setup(t);
