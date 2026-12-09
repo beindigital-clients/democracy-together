@@ -20,13 +20,14 @@ import {
   eventJsonLd,
   jsonLdScript,
   hreflangFor,
+  SITE_URL,
 } from '@/lib/seo';
 import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 function longDate(e: EventData, loc: Locale): string {
   return new Intl.DateTimeFormat(intlLocale(loc), {

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { fetchQuery } from 'convex/nextjs';
@@ -18,7 +18,7 @@ import {
 import { ArrowBack } from '@/components/ui/arrow';
 import { Badge } from '@/components/ui/badge';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 type ReportView = {
   year: number;

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getLegalContent } from '@/lib/legal-content';
 import {
@@ -8,7 +8,7 @@ import {
 } from '@/components/legal/legal-document';
 import { AudienceOptOut } from '@/components/analytics/audience-opt-out';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 const PATH = 'confidentialite';
 
 // The "Cookies et traceurs" sections sit at the same position in all five

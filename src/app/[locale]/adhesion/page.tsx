@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -11,7 +11,7 @@ import { ScrollableRegion } from '@/components/ui/scrollable-region';
 import { ArrowForward } from '@/components/ui/arrow';
 import { Badge } from '@/components/ui/badge';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,

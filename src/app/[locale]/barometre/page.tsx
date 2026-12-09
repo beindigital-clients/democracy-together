@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { isRegisteredDoi } from '@/lib/publications';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -27,7 +27,7 @@ const CAT_FILL = [
   'var(--color-bar-5)',
 ];
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,

@@ -19,8 +19,9 @@ import {
 import { resolveArticleDisplay } from '@/lib/article-translation';
 import { fetchOrFallback } from '@/lib/convex-fallback';
 import { Badge } from '@/components/ui/badge';
+import { SITE_URL } from '@/lib/seo';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 async function load(id: string) {
   try {

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getLegalContent } from '@/lib/legal-content';
 import { LegalDocument } from '@/components/legal/legal-document';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 const PATH = 'accessibilite';
 
 export async function generateMetadata({

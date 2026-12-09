@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { Reveal } from '@/components/motion/reveal';
 import { PathList, ToolboxCatalog } from '@/components/toolbox/toolbox-catalog';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 // Toolbox (F-56): filterable public catalogue of training resources,
 // and learning paths (F-57).

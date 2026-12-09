@@ -28,8 +28,9 @@ import {
   searchHref,
   type SearchHitLike,
 } from '@/lib/search';
+import { SITE_URL } from '@/lib/seo';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 const PAGE_SIZE = 20;
 
 export async function generateMetadata({

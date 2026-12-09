@@ -13,8 +13,57 @@ import type { EventFormat } from '@/lib/events-content';
 // PROPER NOUN: it is not translated (same rule as the layout's `title`).
 export const SITE_NAME = 'Democracy Together';
 
-export const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+type SiteEnv = Partial<
+  Record<
+    | 'NEXT_PUBLIC_SITE_URL'
+    | 'VERCEL'
+    | 'VERCEL_ENV'
+    | 'VERCEL_URL'
+    | 'VERCEL_PROJECT_PRODUCTION_URL'
+    | 'NODE_ENV',
+    string
+  >
+>;
+
+/**
+ * Canonical origin of the site, for canonicals, hreflang, og:url, the
+ * sitemap and robots.txt (QA SEO-006).
+ *
+ * 1. `NEXT_PUBLIC_SITE_URL` when set — the only source that names the
+ *    official domain explicitly.
+ * 2. On Vercel without it: the project's production domain for a production
+ *    deployment, the deployment's own address for a preview. Both are
+ *    system variables Vercel sets on every build and function.
+ * 3. On Vercel with neither: throw. Emitting localhost there would tell
+ *    search engines the site lives on the visitor's own machine.
+ * 4. Off Vercel (development, CI build, local acceptance run): localhost.
+ *
+ * Every page reads `SITE_URL` below; none recomputes it.
+ */
+export function resolveSiteUrl(env: SiteEnv): string {
+  const explicit = env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, '');
+  if (explicit) return explicit;
+  if (env.VERCEL) {
+    const host =
+      env.VERCEL_ENV === 'production'
+        ? (env.VERCEL_PROJECT_PRODUCTION_URL ?? env.VERCEL_URL)
+        : env.VERCEL_URL;
+    if (host) return `https://${host}`;
+    throw new Error(
+      'NEXT_PUBLIC_SITE_URL is not set and Vercel gave no deployment URL: refusing to publish canonical URLs on localhost.',
+    );
+  }
+  return 'http://localhost:3000';
+}
+
+export const SITE_URL = resolveSiteUrl({
+  NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
+  VERCEL: process.env.VERCEL,
+  VERCEL_ENV: process.env.VERCEL_ENV,
+  VERCEL_URL: process.env.VERCEL_URL,
+  VERCEL_PROJECT_PRODUCTION_URL: process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  NODE_ENV: process.env.NODE_ENV,
+});
 
 // Open Graph expects a territorialized language tag (`fr_FR`), not a short
 // ISO code (`fr`). A missing value is better than an invented one:
