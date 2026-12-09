@@ -48,7 +48,7 @@ export default async function PathsPage({
         {t('pathsLead')}
       </p>
       <div className="mt-8">
-        <PathList />
+        <PathList headingLevel="h2" />
       </div>
     </div>
   );

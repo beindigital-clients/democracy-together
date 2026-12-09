@@ -176,8 +176,14 @@ export function ToolboxCatalog() {
   );
 }
 
-// List of published learning paths (F-57).
-export function PathList() {
+// List of published learning paths (F-57). The card title is an <h3> under
+// the <h2> of /boite-a-outils, an <h2> right under the <h1> of /parcours
+// (QA INT-023: no skipped heading level).
+export function PathList({
+  headingLevel: Heading = 'h3',
+}: {
+  headingLevel?: 'h2' | 'h3';
+} = {}) {
   const t = useTranslations('toolbox');
   const tl = useTranslations('library');
   const paths = useQuery(api.toolbox.listPaths);
@@ -197,11 +203,11 @@ export function PathList() {
             {vocabulary(tl, 'langs.', p.language)} ·{' '}
             {t('stepsCount', { count: p.steps })}
           </p>
-          <h3 className="mt-2 wrap-anywhere font-display text-lg leading-tight">
+          <Heading className="mt-2 wrap-anywhere font-display text-lg leading-tight">
             <Link href={`/parcours/${p.slug}`} className="hover:underline">
               {p.title}
             </Link>
-          </h3>
+          </Heading>
           <p className="mt-2 wrap-anywhere text-[14px] text-ink-soft">
             {p.summary}
           </p>
