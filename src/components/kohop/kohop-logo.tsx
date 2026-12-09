@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { cn } from '@/lib/utils';
 
 // KOHOP identity — LOGO SUPPLIED BY THE CLIENT (file `logos_Kohop.ai`), cut

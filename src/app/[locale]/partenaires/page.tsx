@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { Button } from '@/components/ui/button';
 import { resolveLocale } from '@/i18n/locale';
