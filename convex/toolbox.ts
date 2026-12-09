@@ -384,7 +384,7 @@ export const getCertificate = query({
   returns: v.union(
     v.null(),
     v.object({
-      holderName: v.string(),
+      holderName: v.union(v.string(), v.null()),
       pathTitle: v.string(),
       pathSlug: v.string(),
       level: levelValidator,
@@ -409,7 +409,9 @@ export const getCertificate = query({
     const path = await ctx.db.get(e.pathId);
     if (!path) throw new ConvexError('NOT_FOUND');
     return {
-      holderName: user.name?.trim() || user.email || '—',
+      // Never the e-mail address: the certificate is printed and shown
+      // (QA VIS-102). With no name, the page prints a neutral label.
+      holderName: user.name?.trim() || null,
       pathTitle: path.title,
       pathSlug: path.slug,
       level: path.level,

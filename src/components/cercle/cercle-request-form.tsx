@@ -8,6 +8,7 @@ import { Check } from 'lucide-react';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
+import { FilePicker } from '@/components/ui/file-picker';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Field,
@@ -220,14 +221,15 @@ export function CercleRequestForm() {
 
       <Field label={t('cv')} hint={t('cvHint')} error={fileError}>
         {(control) => (
-          <input
+          <FilePicker
             {...control}
             ref={fileRef}
-            type="file"
             accept="application/pdf,.pdf"
             required
             onChange={(e) => pickFile(e.target.files?.[0] ?? null)}
-            className="block min-h-11 w-full text-sm text-ink-soft file:me-3 file:cursor-pointer file:rounded-sm file:border file:border-line-strong file:bg-surface-2 file:px-3 file:py-2 file:text-sm file:font-medium file:text-ink hover:file:bg-line"
+            chooseLabel={t('cvChoose')}
+            emptyLabel={t('cvEmpty')}
+            fileName={file?.name}
           />
         )}
       </Field>

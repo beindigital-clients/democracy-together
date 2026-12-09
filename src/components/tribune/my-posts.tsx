@@ -3,21 +3,11 @@
 import { useQuery } from 'convex/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
-import type { ContentStatus } from '@convex/lib/communaute';
 import { intlLocale, resolveLocale } from '@/i18n/locale';
 import { Link } from '@/i18n/navigation';
 import { isMember } from '@/lib/roles';
 import { vocabulary } from '@/i18n/vocabulary';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
-
-// Status badge (shadcn `Badge`): accent once online, the `pending` and `bad`
-// bar tones otherwise (contrast ≥ 4.5:1 in light and dark mode).
-export const STATUS_BADGE: Record<ContentStatus, BadgeVariant> = {
-  published: 'accent',
-  pending: 'pending',
-  rejected: 'bad',
-  removed: 'bad',
-};
+import { StatusBadge } from '@/components/ui/status-badge';
 
 // "Mes billets" (A-11, F-45) — client island on /tribune, visible to the
 // author only. The public feed only shows published posts: each post
@@ -94,9 +84,9 @@ export function MyPosts() {
                     </span>
                   ) : null}
                 </div>
-                <Badge variant={STATUS_BADGE[p.status]} className="shrink-0">
+                <StatusBadge circuit="tribune" status={p.status}>
                   {vocabulary(t, 'status_', p.status)}
-                </Badge>
+                </StatusBadge>
               </li>
             );
           })}

@@ -10,6 +10,7 @@ import {
   eventFallbackLead,
   eventVisualCopy,
   getEventsLabels,
+  eventFallbackVisual,
   langLabel,
   monthAbbr,
   type EventData,
@@ -28,6 +29,7 @@ import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
+import { MonitorPlay } from 'lucide-react';
 
 const SITE = SITE_URL;
 
@@ -112,13 +114,19 @@ export default async function EventDetailPage({
   const { event, full } = detail;
 
   const d = L.detail;
+  const fallback = eventFallbackVisual(event.format, L);
   // The RICH content (programme, speakers, ticketing) is hard-coded for the
   // inaugural conference only; any other page is built from its fields.
   const isFeatured = event.slug === FEATURED_SLUG;
   const conf = d.conf;
   const fallbackLead = eventFallbackLead(d, event.upcoming);
   const lead = isFeatured ? conf.lead : (event.lead ?? fallbackLead);
-  const visual = eventVisualCopy(d, isFeatured, event);
+  // Online: the neutral panel's pin and caption (VIS-012). Otherwise the
+  // venue photo, captioned for this event's own place (INT-109).
+  const visual =
+    event.format === 'en-ligne'
+      ? fallback
+      : eventVisualCopy(d, isFeatured, event);
   const cancelled = event.status === 'cancelled';
   // Registrations open: upcoming, published, not full. Same rule as the
   // server (`requireOpenEvent` + capacity) — the UI merely states it.
@@ -282,14 +290,24 @@ export default async function EventDetailPage({
                 </Badge>
                 <div className="relative aspect-[4/3]">
                   {/* ILLUSTRATION photo (the same for several pieces of content):
-                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit). */}
-                  <Image
-                    src="/library/paris.jpg"
-                    alt=""
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 460px"
-                    className="object-cover"
-                  />
+                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit).
+                    An online event gets a neutral panel instead (VIS-012). */}
+                  {fallback.src ? (
+                    <Image
+                      src={fallback.src}
+                      alt=""
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 460px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 grid place-items-center bg-accent-tint text-accent-text"
+                    >
+                      <MonitorPlay className="size-16" strokeWidth={1.25} />
+                    </div>
+                  )}
                 </div>
                 <p className="bg-surface px-3 py-2 text-[12px] text-muted">
                   {visual.caption}

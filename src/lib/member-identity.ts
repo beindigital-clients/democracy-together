@@ -10,6 +10,17 @@
 // The name is used WHOLE. Cutting it down to a "first name" guesses at a
 // naming order that varies across the network's languages and cultures, and
 // guesses wrong on an organisation-style display name.
+/** Notification values with an empty `name` replaced by `fallback`: an
+ *  account without a name is sent as "" (QA VIS-103). */
+export function withNameFallback(
+  params: Record<string, string>,
+  fallback: string,
+): Record<string, string> {
+  return 'name' in params && !params.name.trim()
+    ? { ...params, name: fallback }
+    : params;
+}
+
 export function memberName(input: {
   profileExists: boolean;
   profileName: string | null | undefined;

@@ -581,7 +581,8 @@
     "kohopReviewerNeeded": "«{title}» necesita un nuevo revisor: no hay suplente disponible.",
     "kohopReviewsReady": "Los dos análisis de «{title}» están entregados: puede leerlos y revisar su texto.",
     "kohopDecisionDue": "«{title}» espera su decisión.",
-    "kohopProofOverdue": "KOHOP: la prueba de «{title}» no recibió respuesta en 5 días."
+    "kohopProofOverdue": "KOHOP: la prueba de «{title}» no recibió respuesta en 5 días.",
+    "memberFallback": "Miembro de la red"
   },
   "eventRegister": {
     "intro": "Reserve su plaza para «{event}». Le enviaremos la información práctica por correo electrónico.",
@@ -2149,7 +2150,8 @@
     "errQuota": "El espacio ha alcanzado su cuota de almacenamiento. Elimine archivos para subir otros.",
     "errTooManyFiles": "El espacio ya tiene el número máximo de archivos.",
     "errTooManyVersions": "Este archivo ha alcanzado el número máximo de versiones.",
-    "errForbidden": "Solo quien subió el archivo y quienes animan el espacio pueden eliminarlo."
+    "errForbidden": "Solo quien subió el archivo y quienes animan el espacio pueden eliminarlo.",
+    "memberFallback": "Miembro de la red"
   },
   "errors": {
     "notFoundTitle": "Página no encontrada",
@@ -2380,7 +2382,8 @@
     "countrySearchPlaceholder": "Buscar un país…",
     "countryNoResults": "Ningún país coincide con esta búsqueda.",
     "notReviewer": "No proponerme como revisor",
-    "notReviewerHint": "KOHOP: los autores eligen a sus revisores en el directorio. Active esta opción para no aparecer como posible revisor."
+    "notReviewerHint": "KOHOP: los autores eligen a sus revisores en el directorio. Active esta opción para no aparecer como posible revisor.",
+    "asideLabel": "Vista previa de tu perfil"
   },
   "member": {
     "navLabel": "Mi espacio",
@@ -2537,7 +2540,8 @@
     "myTextsStartedOn": "Empezado el {date}",
     "myTextsUntitled": "Sin título",
     "myTextsListLabel": "Mis textos",
-    "publishKohopPilot": "Por ahora, la Revista KOHOP solo recibe manuscritos de las organizaciones del piloto. Si un autor le invita a revisar, la invitación aparecerá en «Manuscritos por revisar»."
+    "publishKohopPilot": "Por ahora, la Revista KOHOP solo recibe manuscritos de las organizaciones del piloto. Si un autor le invita a revisar, la invitación aparecerá en «Manuscritos por revisar».",
+    "sidebarLabel": "Menú del espacio de miembros"
   },
   "people": {
     "title": "Directorio de personas",
@@ -3267,7 +3271,9 @@
     "ev_unpublishBodyRegistrants": "{count, plural, one {# persona está inscrita} other {# personas están inscritas}}: la página pública que conocen dejará de estar disponible. Para anunciar un aplazamiento o una anulación, use mejor «Cancelar el evento».",
     "ev_unpublishCounting": "Comprobando las inscripciones…",
     "ev_endBeforeStart": "El final debe ser posterior al inicio.",
-    "listTooLong": "Demasiado largo: {items, number} entradas como máximo, de {length, number} caracteres cada una como máximo."
+    "listTooLong": "Demasiado largo: {items, number} entradas como máximo, de {length, number} caracteres cada una como máximo.",
+    "md_fileChoose": "Elegir un archivo",
+    "md_fileEmpty": "Ningún archivo elegido"
   },
   "accounts": {
     "suspendedSignIn": "Esta cuenta está suspendida. Si cree que se trata de un error, póngase en contacto con la secretaría de Democracy Together.",
@@ -3641,7 +3647,7 @@
     "myLearningEmpty": "No sigue ningún itinerario.",
     "browsePaths": "Descubrir los itinerarios",
     "completedOn": "Terminado el {date}.",
-    "backToLearning": "← Mis itinerarios",
+    "backToLearning": "Mis itinerarios",
     "print": "Imprimir o guardar en PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificado de finalización",
@@ -3682,7 +3688,8 @@
     "stepResourceNoResults": "Ningún recurso coincide con esta búsqueda.",
     "stepUrl": "O dirección (grabación, página)",
     "stepUrlHint": "Una grabación se referencia por su dirección, por ejemplo /replays/…",
-    "stepNote": "Instrucciones (opcional)"
+    "stepNote": "Instrucciones (opcional)",
+    "certificateHolderFallback": "Miembro de la red"
   },
   "peerReview": {
     "stage_submitted": "Enviado",
@@ -4501,7 +4508,8 @@
     "rg5Body": "Puede escribir al jefe de revisión lo que no desea publicar: esta nota nunca se publica ni se transmite al autor.",
     "rg6Title": "6. Qué se publica y sus datos",
     "rg6Body": "Su análisis aparece con su nombre y afiliación si se publica la contribución, y permanece aunque elimine su cuenta. Su nota confidencial se borra.",
-    "copyFailed": "Copia bloqueada, texto seleccionado"
+    "copyFailed": "Copia bloqueada, texto seleccionado",
+    "authorFallback": "Miembro de la red"
   },
   "cercle": {
     "eyebrow": "Círculo de Amigos",
@@ -4741,7 +4749,9 @@
     "summaryFailed": "No se ha podido producir el resumen automático: lea el CV.",
     "summaryRetry": "Volver a generar el resumen",
     "summaryRetried": "Resumen reiniciado.",
-    "summaryRetryErr": "No se ha podido reiniciar el resumen."
+    "summaryRetryErr": "No se ha podido reiniciar el resumen.",
+    "cvChoose": "Elegir un archivo",
+    "cvEmpty": "Ningún archivo elegido"
   },
   "seo": {
     "descriptions": {

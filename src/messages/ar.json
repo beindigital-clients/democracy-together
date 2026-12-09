@@ -581,7 +581,8 @@
     "kohopReviewerNeeded": "«{title}» بحاجة إلى مراجع جديد: لا يوجد بديل.",
     "kohopReviewsReady": "اكتمل تحليلا «{title}»: يمكنكم قراءتهما وتنقيح نصكم.",
     "kohopDecisionDue": "«{title}» بانتظار قراركم.",
-    "kohopProofOverdue": "KOHOP: لم تتلقَّ بروفة «{title}» رداً خلال 5 أيام."
+    "kohopProofOverdue": "KOHOP: لم تتلقَّ بروفة «{title}» رداً خلال 5 أيام.",
+    "memberFallback": "عضو في الشبكة"
   },
   "eventRegister": {
     "intro": "احجزوا مقعدكم في «{event}». سنرسل إليكم المعلومات العملية عبر البريد الإلكتروني.",
@@ -2149,7 +2150,8 @@
     "errQuota": "بلغت المساحة حصتها من التخزين. احذف ملفات لرفع أخرى.",
     "errTooManyFiles": "تضم المساحة بالفعل الحد الأقصى من الملفات.",
     "errTooManyVersions": "بلغ هذا الملف الحد الأقصى من النسخ.",
-    "errForbidden": "لا يمكن حذف الملف إلا لصاحبه أو للمنشّطين."
+    "errForbidden": "لا يمكن حذف الملف إلا لصاحبه أو للمنشّطين.",
+    "memberFallback": "عضو في الشبكة"
   },
   "errors": {
     "notFoundTitle": "الصفحة غير موجودة",
@@ -2380,7 +2382,8 @@
     "countrySearchPlaceholder": "البحث عن بلد…",
     "countryNoResults": "لا يوجد بلد يطابق هذا البحث.",
     "notReviewer": "عدم اقتراحي مراجعاً",
-    "notReviewerHint": "KOHOP: يختار المؤلفون مراجعيهم من الدليل. فعّلوا هذا الخيار لئلا تظهروا مراجعاً محتملاً."
+    "notReviewerHint": "KOHOP: يختار المؤلفون مراجعيهم من الدليل. فعّلوا هذا الخيار لئلا تظهروا مراجعاً محتملاً.",
+    "asideLabel": "معاينة ملفك الشخصي"
   },
   "member": {
     "navLabel": "فضائي",
@@ -2537,7 +2540,8 @@
     "myTextsStartedOn": "بُدئ في {date}",
     "myTextsUntitled": "بلا عنوان",
     "myTextsListLabel": "نصوصي",
-    "publishKohopPilot": "تستقبل مجلة KOHOP حالياً مخطوطات المنظمات المشاركة في المرحلة التجريبية فقط. إذا دعاكم مؤلف للمراجعة، ستظهر الدعوة في «مخطوطات للمراجعة»."
+    "publishKohopPilot": "تستقبل مجلة KOHOP حالياً مخطوطات المنظمات المشاركة في المرحلة التجريبية فقط. إذا دعاكم مؤلف للمراجعة، ستظهر الدعوة في «مخطوطات للمراجعة».",
+    "sidebarLabel": "قائمة فضاء الأعضاء"
   },
   "people": {
     "title": "دليل الأشخاص",
@@ -3267,7 +3271,9 @@
     "ev_unpublishBodyRegistrants": "{count, plural, one {شخص واحد مسجّل} two {شخصان مسجّلان} few {# أشخاص مسجّلون} many {# شخصًا مسجّلًا} other {# شخص مسجّل}}: لن تبقى الصفحة العامة التي يعرفونها متاحة. للإعلان عن تأجيل أو إلغاء، استخدم بدلًا من ذلك «إلغاء الفعالية».",
     "ev_unpublishCounting": "جارٍ التحقق من التسجيلات…",
     "ev_endBeforeStart": "يجب أن تأتي النهاية بعد البداية.",
-    "listTooLong": "طويل جدًا: {items, number} مدخلًا على الأكثر، لا يتجاوز كل منها {length, number} حرفًا."
+    "listTooLong": "طويل جدًا: {items, number} مدخلًا على الأكثر، لا يتجاوز كل منها {length, number} حرفًا.",
+    "md_fileChoose": "اختيار ملف",
+    "md_fileEmpty": "لم يُختر أي ملف"
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",
@@ -3641,7 +3647,7 @@
     "myLearningEmpty": "لا تتابعون أي مسار.",
     "browsePaths": "اكتشاف المسارات",
     "completedOn": "أُنجز في {date}.",
-    "backToLearning": "→ مساراتي",
+    "backToLearning": "مساراتي",
     "print": "طباعة أو حفظ بصيغة PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "شهادة إتمام المسار",
@@ -3682,7 +3688,8 @@
     "stepResourceNoResults": "لا يوجد مورد يطابق هذا البحث.",
     "stepUrl": "أو عنوان (تسجيل، صفحة)",
     "stepUrlHint": "يُشار إلى التسجيل بعنوانه، مثل /replays/…",
-    "stepNote": "تعليمات (اختيارية)"
+    "stepNote": "تعليمات (اختيارية)",
+    "certificateHolderFallback": "عضو في الشبكة"
   },
   "peerReview": {
     "stage_submitted": "مُقدَّم",
@@ -4501,7 +4508,8 @@
     "rg5Body": "يمكنكم أن تكتبوا لرئيس المراجعة ما لا ترغبون في نشره: لا تُنشر هذه الملاحظة ولا تُرسل إلى المؤلف.",
     "rg6Title": "6. ما يُنشر وبياناتكم",
     "rg6Body": "يظهر تحليلكم باسمكم وانتمائكم إذا نُشرت المساهمة ويبقى حتى لو حذفتم حسابكم. أما ملاحظتكم السرية فتُمحى.",
-    "copyFailed": "تعذّر النسخ، النص محدَّد"
+    "copyFailed": "تعذّر النسخ، النص محدَّد",
+    "authorFallback": "عضو في الشبكة"
   },
   "cercle": {
     "eyebrow": "حلقة الأصدقاء",
@@ -4741,7 +4749,9 @@
     "summaryFailed": "تعذّر إنتاج الملخص الآلي: اقرأوا السيرة الذاتية.",
     "summaryRetry": "إعادة إنتاج الملخص",
     "summaryRetried": "أُعيد تشغيل الملخص.",
-    "summaryRetryErr": "تعذّرت إعادة تشغيل الملخص."
+    "summaryRetryErr": "تعذّرت إعادة تشغيل الملخص.",
+    "cvChoose": "اختيار ملف",
+    "cvEmpty": "لم يُختر أي ملف"
   },
   "seo": {
     "descriptions": {

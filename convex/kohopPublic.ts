@@ -95,10 +95,13 @@ const article = v.object({
 
 const LIST_MAX = 100;
 
+// `null` when the author has no name anywhere: they are then left out of
+// `authors`, and the page signs with a localized neutral label instead of
+// "Par —" (QA VIS-103).
 async function authorName(
   ctx: QueryCtx,
   file: Doc<'kohopContributions'>,
-): Promise<string> {
+): Promise<string | null> {
   const profile = await ctx.db
     .query('memberProfiles')
     .withIndex('by_userId', (q) => q.eq('userId', file.authorUserId))
@@ -106,7 +109,15 @@ async function authorName(
   if (profile?.displayName) return profile.displayName;
   const user = await ctx.db.get(file.authorUserId);
   // The account is gone: the printed author line stays (D-14).
-  return user?.name?.trim() || file.authorSnapshot?.name || '—';
+  return user?.name?.trim() || file.authorSnapshot?.name?.trim() || null;
+}
+
+async function authorsOf(
+  ctx: QueryCtx,
+  file: Doc<'kohopContributions'>,
+): Promise<{ name: string }[]> {
+  const name = await authorName(ctx, file);
+  return name ? [{ name }] : [];
 }
 
 async function organizationOf(
@@ -134,7 +145,7 @@ async function toCard(ctx: QueryCtx, file: Doc<'kohopContributions'>) {
     standfirst: version.standfirst,
     lang: file.lang,
     fields: file.fields,
-    authors: [{ name: await authorName(ctx, file) }],
+    authors: await authorsOf(ctx, file),
     organization: await organizationOf(ctx, file),
     publishedAt: file.publishedAt,
     minutes: readingMinutes(version.wordCount),
@@ -251,11 +262,16 @@ export const bySlug = query({
         ? await versionOf(ctx, file._id, file.reviewedVersion)
         : null;
 
+    const lead = await authorName(ctx, file);
     const authors = [
-      {
-        name: await authorName(ctx, file),
-        affiliation: (await organizationOf(ctx, file))?.name ?? null,
-      },
+      ...(lead
+        ? [
+            {
+              name: lead,
+              affiliation: (await organizationOf(ctx, file))?.name ?? null,
+            },
+          ]
+        : []),
       // Co-authors: name and affiliation. Their e-mail never leaves.
       ...file.coAuthors.map((c) => ({
         name: c.name,

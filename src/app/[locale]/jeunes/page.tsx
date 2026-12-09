@@ -204,21 +204,21 @@ export default async function JeunesPage({
           </p>
         </Reveal>
         <RevealGroup className="mt-8 grid gap-4 lg:grid-cols-3">
-          <RevealItem className="flex flex-col rounded-md bg-accent p-6 text-accent-contrast lg:row-span-2">
+          <RevealItem className="flex flex-col rounded-md bg-accent-band p-6 text-accent-band-ink lg:row-span-2">
             {/* 80% and not 70: at 70% the ink blended into the saffron drops to 4.1:1
                 (measured on 27/09); 80% holds 5.1:1. */}
-            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-contrast/80">
+            <span className="font-mono text-[11px] uppercase tracking-[0.08em] text-accent-band-ink/80">
               {c.programmes.featured.kicker}
             </span>
-            <h3 className="mt-2 font-display text-2xl text-accent-contrast">
+            <h3 className="mt-2 font-display text-2xl text-accent-band-ink">
               {c.programmes.featured.title}
             </h3>
-            <p className="mt-3 leading-relaxed text-accent-contrast/90">
+            <p className="mt-3 leading-relaxed text-accent-band-ink/90">
               {c.programmes.featured.body}
             </p>
             <a
               href="#mentorat"
-              className="mt-5 inline-flex w-fit items-center justify-center rounded-sm bg-accent-contrast px-4 py-2.5 text-sm font-semibold text-accent transition-opacity hover:opacity-90"
+              className="mt-5 inline-flex w-fit items-center justify-center rounded-sm bg-accent-band-action px-4 py-2.5 text-sm font-semibold text-accent-band-action-ink transition-opacity hover:opacity-90"
             >
               {c.programmes.featured.cta}
             </a>
@@ -382,13 +382,13 @@ export default async function JeunesPage({
         </div>
       </section>
 
-      <section className="bg-accent text-accent-contrast">
+      <section className="bg-accent-band text-accent-band-ink">
         <div className={`${WRAP} py-16 text-center`}>
           <Reveal>
-            <h2 className="mx-auto max-w-[20ch] font-display text-[clamp(26px,3.4vw,40px)] text-accent-contrast">
+            <h2 className="mx-auto max-w-[20ch] font-display text-[clamp(26px,3.4vw,40px)] text-accent-band-ink">
               {c.cta.title}
             </h2>
-            <p className="mx-auto mt-4 max-w-[52ch] leading-relaxed text-accent-contrast/90">
+            <p className="mx-auto mt-4 max-w-[52ch] leading-relaxed text-accent-band-ink/90">
               {c.cta.body}
             </p>
             <div className="mt-7 flex flex-wrap justify-center gap-3">
@@ -397,13 +397,13 @@ export default async function JeunesPage({
                   for a signed-in account, the link to its youth space. */}
               <a
                 href="#rejoindre"
-                className="inline-flex items-center justify-center rounded-sm bg-accent-contrast px-5 py-2.5 text-sm font-semibold text-accent transition-opacity hover:opacity-90"
+                className="inline-flex items-center justify-center rounded-sm bg-accent-band-action px-5 py-2.5 text-sm font-semibold text-accent-band-action-ink transition-opacity hover:opacity-90"
               >
                 {c.cta.primary}
               </a>
               <Link
                 href="/"
-                className="inline-flex items-center justify-center rounded-sm border border-accent-contrast/40 px-5 py-2.5 text-sm font-semibold text-accent-contrast transition-colors hover:bg-accent-contrast/10"
+                className="inline-flex items-center justify-center rounded-sm border border-accent-band-ink/40 px-5 py-2.5 text-sm font-semibold text-accent-band-ink transition-colors hover:bg-accent-band-ink/10"
               >
                 {c.cta.secondary}
               </Link>

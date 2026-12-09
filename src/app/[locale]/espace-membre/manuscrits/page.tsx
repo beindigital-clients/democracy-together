@@ -390,7 +390,7 @@ function ManuscriptsPage() {
   if (me === undefined) return <AuthGateLoading />;
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <MemberPageHeader title={t('authorTitle')} lead={t('authorIntro')} />
       <p className="mt-4 max-w-[62ch] text-sm text-muted">{t('blindAdvice')}</p>
 

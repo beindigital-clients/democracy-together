@@ -1337,6 +1337,31 @@ describe('Boîte à outils et parcours (F-56, F-57)', () => {
         ?.completedAt,
     ).toBeNull();
   });
+
+  // QA VIS-102: with no name on the account, the certificate printed the
+  // e-mail address in large type. The holder is `null` then, and the page
+  // prints a neutral label — never the address.
+  it('attestation d’un compte sans nom : ni l’adresse e-mail, ni un tiret', async () => {
+    const t = convexTest(schema, modules);
+    const { pathId, s1, s2 } = await seedPath(t);
+    const id = await t.run((ctx) =>
+      ctx.db.insert('users', {
+        role: 'membre',
+        name: '  ',
+        email: 'sans.nom@test.org',
+      }),
+    );
+    const anon = t.withIdentity({ subject: `${id}|s` });
+    const enrollmentId = await anon.mutation(api.toolbox.enroll, { pathId });
+    for (const stepId of [s1, s2])
+      await anon.mutation(api.toolbox.setStepDone, { stepId, done: true });
+    const cert = await anon.query(api.toolbox.getCertificate, {
+      enrollmentId,
+    });
+    expect(cert).not.toBeNull();
+    expect(cert?.holderName).toBeNull();
+    expect(JSON.stringify(cert)).not.toContain('sans.nom');
+  });
 });
 
 // ---------------------------------------------------------------------------

@@ -98,7 +98,7 @@ export function MyInvitations({
                 )}
                 <p className="mt-1 text-[13px] text-ink-soft">
                   {t('invitationFrom', {
-                    name: i.invitedByName,
+                    name: i.invitedByName || t('memberFallback'),
                     role: roleLabel(i.role),
                   })}
                 </p>

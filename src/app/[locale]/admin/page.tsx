@@ -47,7 +47,9 @@ export default function AdminDashboard() {
           const waiting = c.href !== null && (c.value ?? 0) > 0;
           const body = (
             <>
-              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+              {/* `ink-soft`, not `muted`: on the tint of a waiting card,
+                  `muted` fell to 4.42:1 (QA A11Y-001). */}
+              <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-ink-soft">
                 {t(c.key)}
               </p>
               <p

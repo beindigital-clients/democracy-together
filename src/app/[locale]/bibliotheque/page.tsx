@@ -95,7 +95,12 @@ export default async function LibraryPage({
             <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-soft">
               {t('lead')}
             </p>
-            <form role="search" className="mt-7 flex max-w-[640px] gap-3">
+            {/* Below `sm` the field takes the full row and the button goes
+                under it: beside it, the placeholder was cut (QA VIS-009). */}
+            <form
+              role="search"
+              className="mt-7 flex max-w-[640px] flex-col gap-3 sm:flex-row"
+            >
               {filters.themes.length ? (
                 <input
                   type="hidden"

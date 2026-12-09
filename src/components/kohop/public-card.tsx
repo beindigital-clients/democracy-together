@@ -52,7 +52,10 @@ export async function PublicCard({
         {item.standfirst}
       </p>
       <p className="mt-3 text-sm text-ink-soft">
-        {t('by', { authors: item.authors.map((a) => a.name).join(', ') })}
+        {t('by', {
+          authors:
+            item.authors.map((a) => a.name).join(', ') || t('authorFallback'),
+        })}
         {item.organization ? ` · ${item.organization.name}` : ''}
       </p>
       <p className="mt-1 text-[13px] text-muted">

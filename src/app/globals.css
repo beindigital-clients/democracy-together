@@ -32,6 +32,16 @@
   --accent-tint: rgba(31, 61, 110, 0.08);
   --accent-edge: rgba(31, 61, 110, 0.22);
 
+  /* ACCENT BAND: full-bleed accent sections and cards ("Hub jeunes" on the
+     home page, the saffron blocks of /jeunes), with their own text and
+     inverted button. The accent itself, except in the dark youth universe
+     (QA VIS-014). Redeclared wherever `--accent` changes: a `var()` in a
+     custom property resolves where it is declared, not where it is used. */
+  --accent-band: var(--accent);
+  --accent-band-ink: var(--accent-contrast);
+  --accent-band-action: var(--accent-contrast);
+  --accent-band-action-ink: var(--accent);
+
   /* barometer — diverging scale, colour-blind friendly (never red/green alone) */
   --bar-1: #2e6e8e;
   --bar-2: #7ba7b0;
@@ -108,6 +118,10 @@
   --accent-contrast: var(--ink);
   --accent-tint: rgba(245, 139, 26, 0.13);
   --accent-edge: rgba(245, 139, 26, 0.35);
+  --accent-band: var(--accent);
+  --accent-band-ink: var(--accent-contrast);
+  --accent-band-action: var(--accent-contrast);
+  --accent-band-action-ink: var(--accent);
 }
 
 /* dark */
@@ -166,6 +180,13 @@
   --accent-contrast: var(--paper);
   --accent-tint: rgba(245, 139, 26, 0.16);
   --accent-edge: rgba(245, 139, 26, 0.34);
+  /* The bright saffron as a ~900 px slab glared on a dark page (QA
+     VIS-014): the band becomes a dimmed saffron, light text on it (≥ 10:1),
+     and the button carries the saffron instead (6:1 against the band). */
+  --accent-band: #3b2410;
+  --accent-band-ink: var(--ink);
+  --accent-band-action: var(--accent);
+  --accent-band-action-ink: var(--paper);
 }
 
 /* Logo (see components/layout/logo.tsx): we serve the navy original in light
@@ -213,6 +234,10 @@
   --color-accent-contrast: var(--accent-contrast);
   --color-accent-tint: var(--accent-tint);
   --color-accent-edge: var(--accent-edge);
+  --color-accent-band: var(--accent-band);
+  --color-accent-band-ink: var(--accent-band-ink);
+  --color-accent-band-action: var(--accent-band-action);
+  --color-accent-band-action-ink: var(--accent-band-action-ink);
 
   --color-bar-1: var(--bar-1);
   --color-bar-2: var(--bar-2);

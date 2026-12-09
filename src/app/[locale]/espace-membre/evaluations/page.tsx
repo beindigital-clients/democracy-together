@@ -23,7 +23,7 @@ function Page() {
 
 export default function EvaluationsPage() {
   return (
-    <AuthGate className="max-w-3xl">
+    <AuthGate>
       <Page />
     </AuthGate>
   );

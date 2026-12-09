@@ -6,7 +6,7 @@ import { vocabulary } from '@/i18n/vocabulary';
 import { formatLongDate } from '@/lib/publications';
 import { cn } from '@/lib/utils';
 import { ScrollableRegion } from '@/components/ui/scrollable-region';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 
 // The member's library submissions (F-32), all statuses — shared by the
 // dashboard (the latest few) and "Mes publications" (all of them).
@@ -22,14 +22,6 @@ export type MyPublication = {
   status: string;
   submittedAt: number;
   reviewNotes: string | null;
-};
-
-// Status badges (shadcn `Badge`, barometer tones whose contrast holds in both
-// themes). The status is WRITTEN in the badge: the colour only repeats it.
-const STATUS_BADGE: Record<string, BadgeVariant> = {
-  published: 'good',
-  pending: 'pending',
-  draft: 'default',
 };
 
 const TH =
@@ -91,13 +83,9 @@ export function PublicationsTable({
                 ) : null}
               </td>
               <td className="px-4 py-3">
-                <Badge
-                  variant={STATUS_BADGE[p.status] ?? STATUS_BADGE.draft}
-                  size="label"
-                  className="whitespace-nowrap"
-                >
+                <StatusBadge circuit="library" status={p.status}>
                   {vocabulary(t, 'status.', p.status)}
-                </Badge>
+                </StatusBadge>
               </td>
               <td className="hidden whitespace-nowrap px-4 py-3 font-mono text-xs text-muted md:table-cell">
                 {formatLongDate(p.submittedAt, locale)}

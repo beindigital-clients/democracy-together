@@ -522,6 +522,36 @@ describe('Projection publique figée', () => {
     expect(page.reviews.map((r) => r.displayName)).toEqual(['Rita Relectrice']);
   });
 
+  // QA VIS-103: an author with no name anywhere (account, profile,
+  // snapshot) was signed "—" on the public page ("Par —"). A nameless
+  // author is left out of `authors`; the page prints a neutral label.
+  it('un auteur sans nom ne signe pas « — » : il sort de la liste des auteurs', async () => {
+    const w = await published();
+    const slug = await w.t.run(async (ctx) => {
+      const file = (await ctx.db.get(w.id))!;
+      await ctx.db.patch(file.authorUserId, { name: undefined });
+      for (const p of await ctx.db
+        .query('memberProfiles')
+        .withIndex('by_userId', (q) => q.eq('userId', file.authorUserId))
+        .collect())
+        await ctx.db.delete(p._id);
+      if (file.authorSnapshot)
+        await ctx.db.patch(w.id, {
+          authorSnapshot: { ...file.authorSnapshot, name: '' },
+        });
+      return file.slug!;
+    });
+    const page = (await w.t.query(api.kohopPublic.bySlug, { slug }))!;
+    const list = await w.t.query(api.kohopPublic.list, {});
+    for (const authors of [page.authors, list[0].authors]) {
+      for (const a of authors) {
+        expect(a.name.trim()).not.toBe('');
+        expect(a.name).not.toBe('—');
+      }
+    }
+    assertClean(page);
+  });
+
   it('un dossier non publié n’existe pas pour le public : ni par adresse, ni dans la liste', async () => {
     const w = await ready();
     const slug = (await w.t.run((ctx) => ctx.db.get(w.id)))!.slug!;

@@ -8,10 +8,9 @@ import { vocabulary } from '@/i18n/vocabulary';
 import { formatLongDate } from '@/lib/publications';
 import { isMember } from '@/lib/roles';
 import { AuthGate, AuthGateLoading } from '@/components/auth/auth-gate';
-import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { STATUS_BADGE as TRIBUNE_BADGE } from '@/components/tribune/my-posts';
+import { StatusBadge } from '@/components/ui/status-badge';
 import {
   MemberPageBody,
   MemberPageHeader,
@@ -29,26 +28,12 @@ type Row = {
   circuit: Circuit;
   title: string;
   status: string;
-  variant: BadgeVariant;
+  // The raw status or stage, for the shared badge mapping (VIS-011).
+  state: string;
   at: number;
   started: boolean;
   href: string;
 };
-
-const LIBRARY_BADGE: Record<string, BadgeVariant> = {
-  published: 'accent',
-  pending: 'pending',
-  draft: 'default',
-};
-
-// KOHOP: published reads as done, the final refusals as stopped, a draft as
-// not sent yet; every other stage is work in progress.
-function kohopBadge(stage: string): BadgeVariant {
-  if (stage === 'published') return 'accent';
-  if (stage === 'refused' || stage === 'retracted') return 'bad';
-  if (stage === 'draft' || stage === 'withdrawn') return 'default';
-  return 'pending';
-}
 
 function MyTexts() {
   const t = useTranslations('member');
@@ -82,7 +67,7 @@ function MyTexts() {
           circuit: 'library' as const,
           title: p.title,
           status: vocabulary(tl, 'status.', p.status),
-          variant: LIBRARY_BADGE[p.status] ?? 'default',
+          state: p.status,
           at: p.submittedAt,
           // A library draft was never sent: it reads "Commencé le".
           started: p.status === 'draft',
@@ -96,7 +81,7 @@ function MyTexts() {
           circuit: 'tribune' as const,
           title: p.title,
           status: vocabulary(tt, 'status_', p.status),
-          variant: TRIBUNE_BADGE[p.status],
+          state: p.status,
           at: p.createdAt,
           started: false,
           href:
@@ -109,7 +94,7 @@ function MyTexts() {
           circuit: 'kohop' as const,
           title: c.title,
           status: vocabulary(tk, 'stage_', c.stage),
-          variant: kohopBadge(c.stage),
+          state: c.stage,
           at: c.submittedAt ?? c.updatedAt,
           started: c.submittedAt === null,
           href: `/espace-membre/kohop/${c._id}`,
@@ -190,9 +175,9 @@ function MyTexts() {
                           })}
                     </span>
                   </div>
-                  <Badge variant={r.variant} size="lg" className="shrink-0">
+                  <StatusBadge circuit={r.circuit} status={r.state}>
                     {r.status}
-                  </Badge>
+                  </StatusBadge>
                 </li>
               ))}
             </ul>

@@ -520,6 +520,8 @@ describe('Notifications — une icône par nature', () => {
     'filterAll',
     'filterUnread',
     'emptyUnread',
+    // The neutral name of a sender with no name (QA VIS-103).
+    'memberFallback',
   ]);
   const titles = Object.keys(fr.notifications).filter((k) => !UI_KEYS.has(k));
 

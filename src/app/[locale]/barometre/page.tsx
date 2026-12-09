@@ -584,14 +584,14 @@ export default async function BarometrePage({
                                   key={f}
                                   href={href}
                                   download
-                                  className="rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft transition-colors hover:border-ink hover:bg-accent-tint hover:text-ink"
+                                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft transition-colors hover:border-ink hover:bg-accent-tint hover:text-ink"
                                 >
                                   {f}
                                 </a>
                               ) : (
                                 <span
                                   key={f}
-                                  className="rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft"
+                                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft"
                                 >
                                   {f}
                                 </span>

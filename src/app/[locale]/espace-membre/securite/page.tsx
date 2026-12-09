@@ -23,7 +23,7 @@ function SecurityScreen() {
   return (
     <>
       <MemberPageHeader title={t('title')} lead={t('intro')} />
-      <MemberPageBody narrow>
+      <MemberPageBody>
         <div className="rounded-md border border-line bg-surface p-5 shadow-card sm:p-6">
           <TwoFactorSettings email={me?.email ?? ''} />
         </div>

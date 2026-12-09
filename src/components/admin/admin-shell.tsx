@@ -85,7 +85,7 @@ function Gate({ children }: { children: ReactNode }) {
     isStaff(me?.role) ? {} : 'skip',
   );
   useAdminDocumentTitle(pathname, me === undefined);
-  if (me === undefined) return <AuthGateLoading className="max-w-[1100px]" />;
+  if (me === undefined) return <AuthGateLoading className="max-w-(--max)" />;
   if (!isStaff(me?.role)) return <AccessDenied />;
   // Rank of the SCREEN, not just of the back office: the child page is not
   // mounted — hence makes no request — if the role is insufficient.
@@ -109,7 +109,7 @@ function Gate({ children }: { children: ReactNode }) {
   // grid instead of scrolling within their own box.
   return (
     <ActionFeedbackProvider>
-      <div className="mx-auto max-w-[1100px] px-4 py-10 sm:px-6">
+      <div className="mx-auto max-w-(--max) px-4 py-10 sm:px-6">
         <div className="lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:items-start lg:gap-10">
           <AdminNav
             role={effectiveRole(me?.role)}
@@ -138,7 +138,7 @@ function Gate({ children }: { children: ReactNode }) {
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh">
-      <AuthGate className="max-w-[1100px]">
+      <AuthGate className="max-w-(--max)">
         <Gate>{children}</Gate>
       </AuthGate>
     </div>

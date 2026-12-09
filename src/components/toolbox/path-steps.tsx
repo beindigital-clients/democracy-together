@@ -154,9 +154,11 @@ export function PathSteps({ path }: { path: Path }) {
                       </span>
                     </label>
                   ) : (
-                    <h3 className="wrap-anywhere font-medium text-ink">
+                    // An <h2>: the steps sit right under the page's <h1>
+                    // (QA INT-023, heading-order).
+                    <h2 className="wrap-anywhere font-medium text-ink">
                       {t('stepTitle', { n: i + 1, title: s.title })}
-                    </h3>
+                    </h2>
                   )}
                   {s.note ? (
                     <p className="mt-1 wrap-anywhere text-[14px] text-ink-soft">

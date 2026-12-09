@@ -581,7 +581,8 @@
     "kohopReviewerNeeded": "“{title}” needs a new reviewer: no substitute is available.",
     "kohopReviewsReady": "Both analyses of “{title}” are in: you can read them and revise your text.",
     "kohopDecisionDue": "“{title}” is waiting for your decision.",
-    "kohopProofOverdue": "KOHOP: the proof of “{title}” got no answer within 5 days."
+    "kohopProofOverdue": "KOHOP: the proof of “{title}” got no answer within 5 days.",
+    "memberFallback": "Network member"
   },
   "eventRegister": {
     "intro": "Reserve your spot for “{event}”. We'll email you the practical details.",
@@ -2149,7 +2150,8 @@
     "errQuota": "The space has reached its storage quota. Delete files to upload more.",
     "errTooManyFiles": "The space already holds the maximum number of files.",
     "errTooManyVersions": "This file has reached the maximum number of versions.",
-    "errForbidden": "Only the file’s author and the facilitators can delete it."
+    "errForbidden": "Only the file’s author and the facilitators can delete it.",
+    "memberFallback": "Network member"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -2380,7 +2382,8 @@
     "countrySearchPlaceholder": "Search for a country…",
     "countryNoResults": "No country matches this search.",
     "notReviewer": "Do not propose me as a reviewer",
-    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer."
+    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer.",
+    "asideLabel": "Your profile preview"
   },
   "member": {
     "navLabel": "My space",
@@ -2537,7 +2540,8 @@
     "myTextsStartedOn": "Started on {date}",
     "myTextsUntitled": "Untitled",
     "myTextsListLabel": "My texts",
-    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”."
+    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”.",
+    "sidebarLabel": "Member area menu"
   },
   "people": {
     "title": "People directory",
@@ -3267,7 +3271,9 @@
     "ev_unpublishBodyRegistrants": "{count, plural, one {# person is registered} other {# people are registered}}: the public page they know will no longer be available. To announce a postponement or a cancellation, use “Cancel the event” instead.",
     "ev_unpublishCounting": "Checking registrations…",
     "ev_endBeforeStart": "The end must come after the start.",
-    "listTooLong": "Too long: at most {items, number} entries, of at most {length, number} characters each."
+    "listTooLong": "Too long: at most {items, number} entries, of at most {length, number} characters each.",
+    "md_fileChoose": "Choose a file",
+    "md_fileEmpty": "No file chosen"
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",
@@ -3641,7 +3647,7 @@
     "myLearningEmpty": "You are not following any path.",
     "browsePaths": "Discover the paths",
     "completedOn": "Completed on {date}.",
-    "backToLearning": "← My paths",
+    "backToLearning": "My paths",
     "print": "Print or save as PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificate of completion",
@@ -3682,7 +3688,8 @@
     "stepResourceNoResults": "No resource matches this search.",
     "stepUrl": "Or address (replay, page)",
     "stepUrlHint": "A replay is referenced by its address, for example /replays/…",
-    "stepNote": "Instructions (optional)"
+    "stepNote": "Instructions (optional)",
+    "certificateHolderFallback": "Network member"
   },
   "peerReview": {
     "stage_submitted": "Submitted",
@@ -4501,7 +4508,8 @@
     "rg5Body": "You can write to the review chief what you do not wish to publish: this note is never published nor sent to the author.",
     "rg6Title": "6. What is published, and your data",
     "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased.",
-    "copyFailed": "Copy blocked, text selected"
+    "copyFailed": "Copy blocked, text selected",
+    "authorFallback": "Network member"
   },
   "cercle": {
     "eyebrow": "Circle of Friends",
@@ -4741,7 +4749,9 @@
     "summaryFailed": "The automatic summary could not be produced: read the CV.",
     "summaryRetry": "Run the summary again",
     "summaryRetried": "Summary restarted.",
-    "summaryRetryErr": "The summary could not be restarted."
+    "summaryRetryErr": "The summary could not be restarted.",
+    "cvChoose": "Choose a file",
+    "cvEmpty": "No file chosen"
   },
   "seo": {
     "descriptions": {

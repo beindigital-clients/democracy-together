@@ -188,14 +188,18 @@ function SidebarFallback() {
 // mid-screen and jumped when the data arrived (CLS 0.5). A full viewport
 // keeps the footer below the fold before and after.
 export function MemberShell({ children }: { children: ReactNode }) {
+  const t = useTranslations('member');
   return (
-    <div className="mx-auto min-h-dvh max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
+    <div className="mx-auto min-h-dvh max-w-(--max) px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* NOT sticky, on purpose: with every entry listed, the column is
             taller than a laptop screen, and a sticky column that tall needs
             its own scroll — a second scrollbar nobody finds, hiding the
             account entries at its bottom. It scrolls with the page. */}
-        <aside className="print:hidden">
+        {/* Named: a page may hold a second complementary region (the profile preview),
+            and two unnamed regions of one type are indistinguishable
+            (QA A11Y-004, landmark-unique). */}
+        <aside aria-label={t('sidebarLabel')} className="print:hidden">
           <WidgetBoundary fallback={<SidebarFallback />}>
             <Sidebar />
           </WidgetBoundary>
