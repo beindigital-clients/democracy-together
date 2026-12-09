@@ -947,15 +947,15 @@ const es: Labels = {
     emptyReset: 'Restablecer los filtros',
   },
   replays: {
-    eyebrow: 'Repeticiones',
-    title: 'Repeticiones de los eventos pasados',
+    eyebrow: 'Grabaciones',
+    title: 'Grabaciones de los eventos pasados',
     cta: 'Ver todos los recursos',
-    watch: '▶ Ver la repetición',
+    watch: '▶ Ver la grabación',
     durationLabel: (m) =>
       m >= 60
         ? `duración ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
         : `duración ${m} min`,
-    note: 'Datos de ilustración. Las repeticiones y duraciones son ficticias.',
+    note: 'Datos de ilustración. Las grabaciones y duraciones son ficticias.',
   },
   types: {
     sommet: 'Cumbre',
@@ -1005,12 +1005,12 @@ const es: Labels = {
     },
     founderBadge: 'Fundador',
     related: 'Otras citas',
-    resources: 'Repeticiones y recursos',
+    resources: 'Grabaciones y recursos',
     replay: {
       title: 'Retransmisión',
-      available: 'Repetición disponible',
+      available: 'Grabación disponible',
       soon: 'Grabación disponible próximamente.',
-      seeAll: 'Ver todas las repeticiones',
+      seeAll: 'Ver todas las grabaciones',
       visioTitle: 'Videoconferencia',
       visioLink: 'Enlace de videoconferencia',
       visioSent:
@@ -1203,7 +1203,7 @@ const es: Labels = {
       ],
       resources: [
         {
-          title: 'Repeticiones de los plenarios',
+          title: 'Grabaciones de los plenarios',
           body: 'Disponibles unos días después del evento, en acceso abierto.',
         },
         {
