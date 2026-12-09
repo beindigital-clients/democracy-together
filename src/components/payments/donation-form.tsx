@@ -5,6 +5,7 @@ import { useAction, useQuery } from 'convex/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import {
+  CURRENCIES,
   CURRENCY_EXPONENT,
   DONATION_BOUNDS,
   SUGGESTED_DONATIONS,
@@ -44,6 +45,22 @@ const MESSAGE_MAX = 500;
 // `RadioGroup`: one tab stop per group, the arrows move and choose.
 const CHIP = 'min-h-11 justify-center rounded-pill px-4 py-2';
 
+// Stand-in while the payment options load (QA PERF-001). A one-line
+// "Chargement…" was replaced by the full form, which pushed the side column
+// down (mobile CLS 0.394). The form is rendered right away, inert and busy,
+// so the page already has its final height; nothing can be submitted until
+// the real options arrive. Its shape is the production one: any configured
+// provider serves EVERY currency (`providerForCurrency`), so the currency
+// row is shown; the simulator notice never is, since the fake provider is
+// refused on production.
+const LOADING_OPTIONS = {
+  currencies: CURRENCIES.map((currency) => ({
+    currency,
+    recurringMode: 'native' as const,
+  })),
+  simulated: false,
+};
+
 export function DonationForm() {
   const t = useTranslations('payments');
   const locale = useLocale();
@@ -77,10 +94,8 @@ export function DonationForm() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- pre-fill only when the account loads
   }, [accountEmail, setValue]);
 
-  if (options === undefined) {
-    return <p className="text-ink-soft">{t('loading')}</p>;
-  }
-  if (options.currencies.length === 0) {
+  const loading = options === undefined;
+  if (options !== undefined && options.currencies.length === 0) {
     return (
       <PaymentsUnavailable
         bankTransfer={options.bankTransfer}
@@ -89,12 +104,13 @@ export function DonationForm() {
     );
   }
 
-  const available = options.currencies.map((c) => c.currency);
+  const shown = options ?? LOADING_OPTIONS;
+  const available = shown.currencies.map((c) => c.currency);
   const currency: Currency =
     chosenCurrency && available.includes(chosenCurrency)
       ? chosenCurrency
       : available[0];
-  const mode = options.currencies.find((c) => c.currency === currency)!;
+  const mode = shown.currencies.find((c) => c.currency === currency)!;
   const bounds = DONATION_BOUNDS[currency];
   const suggested = SUGGESTED_DONATIONS[currency];
   // Preselected amount: the second suggested amount for the displayed
@@ -121,6 +137,7 @@ export function DonationForm() {
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (loading) return;
     setError(null);
     const boundsMessage = t('errAmountBounds', {
       min: formatMajor(bounds.min, currency, locale),
@@ -163,181 +180,199 @@ export function DonationForm() {
   }
 
   return (
-    <form
-      onSubmit={onSubmit}
-      noValidate
-      aria-label={t('formLabel')}
-      className="space-y-6 rounded-md border border-line bg-surface p-6 shadow-card sm:p-8"
-    >
-      {options.simulated ? (
-        <p
-          role="note"
-          className="rounded-sm border border-accent-edge bg-accent-tint px-3 py-2 text-sm text-accent-text"
-        >
-          {t('simulatedNotice')}
+    <>
+      {/* The inert form is hidden from assistive technology while it loads:
+          this status keeps the old "Chargement…" announcement. `sr-only` is
+          absolutely positioned, so it takes no cell in the page grid. */}
+      {loading ? (
+        <p role="status" className="sr-only">
+          {t('loading')}
         </p>
       ) : null}
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        aria-label={t('formLabel')}
+        aria-busy={loading || undefined}
+        inert={loading}
+        className="space-y-6 rounded-md border border-line bg-surface p-6 shadow-card sm:p-8"
+      >
+        {shown.simulated ? (
+          <p
+            role="note"
+            className="rounded-sm border border-accent-edge bg-accent-tint px-3 py-2 text-sm text-accent-text"
+          >
+            {t('simulatedNotice')}
+          </p>
+        ) : null}
 
-      {available.length > 1 ? (
+        {available.length > 1 ? (
+          <fieldset>
+            <legend id={`${ids}-currency`} className="text-sm text-ink-soft">
+              {t('currencyLabel')}
+            </legend>
+            <RadioGroup
+              name="currency"
+              value={currency}
+              onValueChange={(v) => {
+                const next = available.find((c) => c === v);
+                if (next) switchCurrency(next);
+              }}
+              aria-labelledby={`${ids}-currency`}
+              className="mt-2 flex flex-wrap gap-2"
+            >
+              {available.map((c) => (
+                <RadioGroupChoice key={c} value={c} className={CHIP}>
+                  <RadioGroupChoiceIndicator />
+                  {vocabulary(t, 'currency_', c)}
+                </RadioGroupChoice>
+              ))}
+            </RadioGroup>
+          </fieldset>
+        ) : null}
+
         <fieldset>
-          <legend id={`${ids}-currency`} className="text-sm text-ink-soft">
-            {t('currencyLabel')}
+          <legend id={`${ids}-frequency`} className="text-sm text-ink-soft">
+            {t('frequencyLabel')}
           </legend>
           <RadioGroup
-            name="currency"
-            value={currency}
-            onValueChange={(v) => {
-              const next = available.find((c) => c === v);
-              if (next) switchCurrency(next);
-            }}
-            aria-labelledby={`${ids}-currency`}
+            name="frequency"
+            value={recurring ? 'monthly' : 'once'}
+            onValueChange={(v) => setRecurring(v === 'monthly')}
+            aria-labelledby={`${ids}-frequency`}
             className="mt-2 flex flex-wrap gap-2"
           >
-            {available.map((c) => (
-              <RadioGroupChoice key={c} value={c} className={CHIP}>
+            {(['once', 'monthly'] as const).map((f) => (
+              <RadioGroupChoice key={f} value={f} className={CHIP}>
                 <RadioGroupChoiceIndicator />
-                {vocabulary(t, 'currency_', c)}
+                {f === 'monthly' ? t('frequencyMonthly') : t('frequencyOnce')}
               </RadioGroupChoice>
             ))}
           </RadioGroup>
+          {recurring ? (
+            <p className="mt-2 text-xs text-muted">
+              {mode.recurringMode === 'native'
+                ? t('monthlyNativeHint')
+                : t('monthlyReminderHint')}
+            </p>
+          ) : null}
         </fieldset>
-      ) : null}
 
-      <fieldset>
-        <legend id={`${ids}-frequency`} className="text-sm text-ink-soft">
-          {t('frequencyLabel')}
-        </legend>
-        <RadioGroup
-          name="frequency"
-          value={recurring ? 'monthly' : 'once'}
-          onValueChange={(v) => setRecurring(v === 'monthly')}
-          aria-labelledby={`${ids}-frequency`}
-          className="mt-2 flex flex-wrap gap-2"
-        >
-          {(['once', 'monthly'] as const).map((f) => (
-            <RadioGroupChoice key={f} value={f} className={CHIP}>
+        <fieldset>
+          <legend id={`${ids}-amount`} className="text-sm text-ink-soft">
+            {t('amountLabel')}
+          </legend>
+          <RadioGroup
+            name="amount"
+            value={String(preset)}
+            onValueChange={(v) => {
+              if (v === 'other') setPreset('other');
+              else {
+                const next = suggested.find((value) => String(value) === v);
+                if (next !== undefined) setPreset(next);
+              }
+            }}
+            aria-labelledby={`${ids}-amount`}
+            className="mt-2 flex flex-wrap gap-2"
+          >
+            {suggested.map((value) => (
+              <RadioGroupChoice
+                key={value}
+                value={String(value)}
+                className={CHIP}
+              >
+                <RadioGroupChoiceIndicator />
+                {formatMajor(value, currency, locale)}
+              </RadioGroupChoice>
+            ))}
+            <RadioGroupChoice value="other" className={CHIP}>
               <RadioGroupChoiceIndicator />
-              {f === 'monthly' ? t('frequencyMonthly') : t('frequencyOnce')}
+              {t('amountOther')}
             </RadioGroupChoice>
-          ))}
-        </RadioGroup>
-        {recurring ? (
-          <p className="mt-2 text-xs text-muted">
-            {mode.recurringMode === 'native'
-              ? t('monthlyNativeHint')
-              : t('monthlyReminderHint')}
-          </p>
-        ) : null}
-      </fieldset>
+          </RadioGroup>
+          {preset === 'other' ? (
+            <TextField
+              className="mt-3 max-w-xs"
+              label={t('amountOtherLabel', { currency })}
+              hint={t('amountBoundsHint', {
+                min: formatMajor(bounds.min, currency, locale),
+                max: formatMajor(bounds.max, currency, locale),
+              })}
+              type="number"
+              inputMode="decimal"
+              min={bounds.min}
+              max={bounds.max}
+              step={10 ** -CURRENCY_EXPONENT[currency]}
+              required
+              {...field('other')}
+            />
+          ) : null}
+        </fieldset>
 
-      <fieldset>
-        <legend id={`${ids}-amount`} className="text-sm text-ink-soft">
-          {t('amountLabel')}
-        </legend>
-        <RadioGroup
-          name="amount"
-          value={String(preset)}
-          onValueChange={(v) => {
-            if (v === 'other') setPreset('other');
-            else {
-              const next = suggested.find((value) => String(value) === v);
-              if (next !== undefined) setPreset(next);
-            }
-          }}
-          aria-labelledby={`${ids}-amount`}
-          className="mt-2 flex flex-wrap gap-2"
-        >
-          {suggested.map((value) => (
-            <RadioGroupChoice
-              key={value}
-              value={String(value)}
-              className={CHIP}
-            >
-              <RadioGroupChoiceIndicator />
-              {formatMajor(value, currency, locale)}
-            </RadioGroupChoice>
-          ))}
-          <RadioGroupChoice value="other" className={CHIP}>
-            <RadioGroupChoiceIndicator />
-            {t('amountOther')}
-          </RadioGroupChoice>
-        </RadioGroup>
-        {preset === 'other' ? (
+        <div className="grid gap-4 sm:grid-cols-2">
           <TextField
-            className="mt-3 max-w-xs"
-            label={t('amountOtherLabel', { currency })}
-            hint={t('amountBoundsHint', {
-              min: formatMajor(bounds.min, currency, locale),
-              max: formatMajor(bounds.max, currency, locale),
-            })}
-            type="number"
-            inputMode="decimal"
-            min={bounds.min}
-            max={bounds.max}
-            step={10 ** -CURRENCY_EXPONENT[currency]}
+            label={t('emailLabel')}
+            hint={t('emailHint')}
+            type="email"
+            autoComplete="email"
             required
-            {...field('other')}
+            {...field('email')}
           />
-        ) : null}
-      </fieldset>
+          <TextField
+            label={t('nameLabel')}
+            autoComplete="name"
+            maxLength={120}
+            {...field('name')}
+          />
+        </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <TextField
-          label={t('emailLabel')}
-          hint={t('emailHint')}
-          type="email"
-          autoComplete="email"
-          required
-          {...field('email')}
+        <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink-soft">
+          <Checkbox
+            checked={anonymous}
+            onCheckedChange={(checked) => setAnonymous(checked === true)}
+            className="mt-0.5"
+          />
+          <span>
+            {t('anonymousLabel')}
+            <span className="block text-xs text-muted">
+              {t('anonymousHint')}
+            </span>
+          </span>
+        </label>
+
+        <TextareaField
+          label={t('messageLabel')}
+          rows={3}
+          maxLength={MESSAGE_MAX}
+          {...field('message')}
         />
-        <TextField
-          label={t('nameLabel')}
-          autoComplete="name"
-          maxLength={120}
-          {...field('name')}
-        />
-      </div>
 
-      <label className="flex min-h-11 cursor-pointer items-start gap-3 text-sm text-ink-soft">
-        <Checkbox
-          checked={anonymous}
-          onCheckedChange={(checked) => setAnonymous(checked === true)}
-          className="mt-0.5"
-        />
-        <span>
-          {t('anonymousLabel')}
-          <span className="block text-xs text-muted">{t('anonymousHint')}</span>
-        </span>
-      </label>
+        <FormError>{error}</FormError>
 
-      <TextareaField
-        label={t('messageLabel')}
-        rows={3}
-        maxLength={MESSAGE_MAX}
-        {...field('message')}
-      />
-
-      <FormError>{error}</FormError>
-
-      <div className="flex flex-wrap items-center gap-4">
-        <Button type="submit" size="lg" disabled={pending}>
-          {pending
-            ? t('redirecting')
-            : amountValid
-              ? recurring
-                ? t('submitMonthly', {
-                    amount: formatMajor(amount, currency, locale),
-                  })
-                : t('submitOnce', {
-                    amount: formatMajor(amount, currency, locale),
-                  })
-              : t('submit')}
-        </Button>
-        <p className="text-xs text-muted">
-          {vocabulary(t, 'securedBy_', mode.provider)}
+        <div className="flex flex-wrap items-center gap-4">
+          <Button type="submit" size="lg" disabled={pending || loading}>
+            {pending
+              ? t('redirecting')
+              : amountValid
+                ? recurring
+                  ? t('submitMonthly', {
+                      amount: formatMajor(amount, currency, locale),
+                    })
+                  : t('submitOnce', {
+                      amount: formatMajor(amount, currency, locale),
+                    })
+                : t('submit')}
+          </Button>
+          <p className="text-xs text-muted">
+            {'provider' in mode
+              ? vocabulary(t, 'securedBy_', mode.provider)
+              : '\u00a0'}
+          </p>
+        </div>
+        <p className="text-xs leading-relaxed text-muted">
+          {t('receiptNotice')}
         </p>
-      </div>
-      <p className="text-xs leading-relaxed text-muted">{t('receiptNotice')}</p>
-    </form>
+      </form>
+    </>
   );
 }

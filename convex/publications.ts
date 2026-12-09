@@ -300,6 +300,8 @@ export const submitPublication = mutation({
     keypoints: v.optional(v.array(v.string())),
     fileId: v.optional(v.id('_storage')),
     fileName: v.optional(v.string()),
+    // Idempotency key drawn by the form when it opens (FON-002).
+    submissionKey: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Reserved for validated members (membership model B) — a visitor must
@@ -330,6 +332,28 @@ export const submitPublication = mutation({
       args.year > nowYear + 1
     )
       throw new Error('INVALID_YEAR');
+
+    // Double submission (QA FON-002): a double click on "Envoyer pour
+    // validation" ran this mutation twice — two pending publications, two
+    // AI reviews billed, two entries in the review queue. The form sends an
+    // idempotency key drawn when it opens: the same key from the same author
+    // is the same submission, and the first one is returned. Keyed rather
+    // than compared on content, so a corrected PDF resent under the same
+    // title and abstract (from a fresh form) is a NEW submission. Checked
+    // before the rate limit, so a duplicate does not consume it.
+    const submissionKey = args.submissionKey?.trim() || undefined;
+    if (submissionKey && submissionKey.length > 100) {
+      throw new Error('INVALID_SUBMISSION_KEY');
+    }
+    if (submissionKey) {
+      const earlier = await ctx.db
+        .query('publications')
+        .withIndex('by_author_and_submission_key', (q) =>
+          q.eq('authorUserId', user._id).eq('submissionKey', submissionKey),
+        )
+        .first();
+      if (earlier) return { id: earlier._id, slug: earlier.slug };
+    }
 
     await enforceRateLimit(ctx, {
       key: `pub:${user._id}`,
@@ -404,6 +428,7 @@ export const submitPublication = mutation({
       createdAt: now,
       ...(args.fileId ? { fileId: args.fileId } : {}),
       ...(args.fileName ? { fileName: args.fileName.slice(0, 200) } : {}),
+      ...(submissionKey ? { submissionKey } : {}),
       // Global search (diffusion workstream): haystack maintained on write.
       // A `pending` submission is indexed but NEVER served — the search pins
       // `status: 'published'` in the index read.

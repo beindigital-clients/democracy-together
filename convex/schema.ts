@@ -235,6 +235,10 @@ export default defineSchema({
     // Uploaded document (F-32): file in Convex storage + original name.
     fileId: v.optional(v.id('_storage')),
     fileName: v.optional(v.string()),
+    // Idempotency key of a member submission (QA FON-002): drawn by the form
+    // when it opens, so a double click sends the same key twice and gets
+    // the first submission back (`submitPublication`).
+    submissionKey: v.optional(v.string()),
     // Submitter's organization (F-21, accounts workstream): set on submission when
     // the account is linked to an organization. This is what lets the
     // public profile list ITS publications.
@@ -251,6 +255,7 @@ export default defineSchema({
     .index('by_status', ['status'])
     .index('by_status_and_theme', ['status', 'theme'])
     .index('by_author', ['authorUserId'])
+    .index('by_author_and_submission_key', ['authorUserId', 'submissionKey'])
     .index('by_organization_and_status', ['organizationId', 'status'])
     // Review queue (F-43, convex/peerReview.ts): `reviewStage` is only set
     // on publications ENGAGED in a review — a tiny minority of the

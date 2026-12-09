@@ -8,6 +8,12 @@
 export const CONSENT_KEY = 'dt-cookie-consent';
 export type ConsentValue = 'all' | 'essential';
 
+// Runs in <head> before first paint (QA PERF-003), like the theme script.
+// When a valid choice is already stored it flags <html data-consent>, and
+// the stylesheet hides the server-rendered banner before it is painted. It
+// only READS the stored choice: it never records consent.
+export const CONSENT_INIT_SCRIPT = `(function(){try{var c=localStorage.getItem('${CONSENT_KEY}');if(c==='all'||c==='essential')document.documentElement.setAttribute('data-consent',c);}catch(e){}})();`;
+
 export function readConsent(): ConsentValue | null {
   if (typeof window === 'undefined') return null;
   try {

@@ -18,6 +18,7 @@ import { DirectionProvider } from '@/components/ui/direction';
 import { ConvexClientProvider } from '@/components/providers/convex-client-provider';
 import { MotionProvider } from '@/components/motion/motion-provider';
 import { CookieConsent } from '@/components/legal/cookie-consent';
+import { CONSENT_INIT_SCRIPT } from '@/lib/consent';
 import { AudienceBeacon } from '@/components/analytics/audience-beacon';
 import {
   SITE_NAME,
@@ -100,7 +101,9 @@ const themeInit = `(function(){try{var t=localStorage.getItem('dt-theme');var d=
 // script to animate them, the content stays invisible — measured before the
 // fix: the legal notice page entirely blank. This rule applies ONLY in the
 // absence of JavaScript, so animations remain intact elsewhere.
-const noScriptReveal = `[data-reveal]{opacity:1 !important;transform:none !important}`;
+// The cookie banner is hidden too: its buttons need JavaScript, and without
+// it the audience beacon never runs, so there is nothing to consent to.
+const noScriptReveal = `[data-reveal]{opacity:1 !important;transform:none !important}[data-cookie-banner]{display:none !important}`;
 
 export default async function LocaleLayout({
   children,
@@ -147,6 +150,9 @@ export default async function LocaleLayout({
       >
         <head>
           <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+          {/* Hides the server-rendered cookie banner before paint when a
+              choice is already stored (QA PERF-003). */}
+          <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
           <noscript>
             <style dangerouslySetInnerHTML={{ __html: noScriptReveal }} />
           </noscript>

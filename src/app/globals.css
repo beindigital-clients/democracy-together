@@ -532,3 +532,11 @@
     animation: none;
   }
 }
+
+/* Cookie banner (QA PERF-003): served in the HTML so it paints with the
+   first frame instead of becoming a late LCP element. When a choice is
+   already stored, the inline head script flags <html data-consent> and the
+   banner is hidden before paint, then unmounted after hydration. */
+[data-consent] [data-cookie-banner] {
+  display: none;
+}

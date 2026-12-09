@@ -183,9 +183,13 @@ function SidebarFallback() {
   return <MemberNav role={null} pathname={pathname} />;
 }
 
+// `min-h-dvh` (QA PERF-002): while the screen's reads load, its content is
+// one "Chargement…" line; without a reserved height the footer sat
+// mid-screen and jumped when the data arrived (CLS 0.5). A full viewport
+// keeps the footer below the fold before and after.
 export function MemberShell({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
+    <div className="mx-auto min-h-dvh max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* NOT sticky, on purpose: with every entry listed, the column is
             taller than a laptop screen, and a sticky column that tall needs
