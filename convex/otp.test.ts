@@ -301,7 +301,7 @@ describe('Codes OTP — stockage en clair, réservé au développement', () => {
 // dev flag may print it.
 describe('Codes OTP — journaux sans fournisseur d’e-mail', () => {
   const journalise = (spy: ReturnType<typeof vi.spyOn>) =>
-    spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n');
+    spy.mock.calls.map((c: unknown[]) => c.map(String).join(' ')).join('\n');
 
   it.each(PROVIDERS)(
     '%s : sans AUTH_DEV_OTP, le code n’apparaît jamais dans les journaux',
