@@ -1197,6 +1197,8 @@
     "errName": "Enter a name (2 characters minimum).",
     "errEmail": "Enter a valid contact email address.",
     "errCountry": "Enter a country.",
+    "errMessageTooLong": "Your presentation cannot exceed {max} characters.",
+    "charCount": "{count, number} / {max, number} characters",
     "errorGeneric": "Sending failed. Please try again in a moment.",
     "rateLimited": "Too many attempts. Please try again in a moment.",
     "captchaFailed": "Anti-bot verification failed. Please reload the page and try again.",

@@ -1197,6 +1197,8 @@
     "errName": "Indique un nombre (mínimo 2 caracteres).",
     "errEmail": "Escriba una dirección de correo de contacto válida.",
     "errCountry": "Indique un país.",
+    "errMessageTooLong": "Su presentación no puede superar los {max} caracteres.",
+    "charCount": "{count, number} / {max, number} caracteres",
     "errorGeneric": "El envío ha fallado. Vuelva a intentarlo en un instante.",
     "rateLimited": "Demasiados intentos. Vuelva a intentarlo dentro de un momento.",
     "captchaFailed": "Ha fallado la verificación antirrobot. Recargue la página y vuelva a intentarlo.",

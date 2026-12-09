@@ -1197,6 +1197,8 @@
     "errName": "Indique um nome (mínimo 2 caracteres).",
     "errEmail": "Escreva um endereço de correio eletrónico de contacto válido.",
     "errCountry": "Indique um país.",
+    "errMessageTooLong": "A sua apresentação não pode ultrapassar {max} caracteres.",
+    "charCount": "{count, number} / {max, number} caracteres",
     "errorGeneric": "O envio falhou. Tente de novo dentro de instantes.",
     "rateLimited": "Demasiadas tentativas. Tente de novo dentro de momentos.",
     "captchaFailed": "A verificação antirrobô falhou. Recarregue a página e tente de novo.",
