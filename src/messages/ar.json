@@ -3399,7 +3399,7 @@
     "policyDisableConfirmTitle": "التوقف عن فرض المصادقة الثنائية؟",
     "policyDisableConfirmBody": "ستتمكن حسابات الإشراف من تسجيل الدخول مجدداً بكلمة المرور أو برمز البريد الإلكتروني وحده.",
     "policyConfirm": "تأكيد",
-    "policyWarning": "المصادقة الثنائية ليست إلزامية لفريق الإشراف. يجب تفعيلها عند الإطلاق (docs/backlog/comptes.md).",
+    "policyWarning": "المصادقة الثنائية ليست إلزامية لفريق الإشراف. يجب تفعيلها عند الإطلاق.",
     "policyWarningLink": "ضبط أمان الحسابات",
     "policyKeyMissing": "مفتاح التشفير TWO_FACTOR_ENCRYPTION_KEY غير موجود: لا يمكن تفعيل الإلزام.",
     "feedbackPolicyOn": "أصبحت المصادقة الثنائية إلزامية لفريق الإشراف.",

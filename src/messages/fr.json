@@ -3399,7 +3399,7 @@
     "policyDisableConfirmTitle": "Ne plus exiger la double authentification ?",
     "policyDisableConfirmBody": "Les comptes d'encadrement pourront de nouveau se connecter avec leur seul mot de passe ou code par e-mail.",
     "policyConfirm": "Confirmer",
-    "policyWarning": "La double authentification n'est pas obligatoire pour l'encadrement. Elle DOIT être activée à la mise en service (docs/backlog/comptes.md).",
+    "policyWarning": "La double authentification n'est pas obligatoire pour l'encadrement. Elle DOIT être activée à la mise en service.",
     "policyWarningLink": "Régler la sécurité des comptes",
     "policyKeyMissing": "Clé de chiffrement TWO_FACTOR_ENCRYPTION_KEY absente : l'obligation ne peut pas être activée.",
     "feedbackPolicyOn": "Double authentification désormais obligatoire pour l'encadrement.",

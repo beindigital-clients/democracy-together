@@ -3399,7 +3399,7 @@
     "policyDisableConfirmTitle": "¿Dejar de exigir la autenticación en dos pasos?",
     "policyDisableConfirmBody": "Las cuentas del equipo podrán volver a conectarse solo con su contraseña o su código por correo.",
     "policyConfirm": "Confirmar",
-    "policyWarning": "La autenticación en dos pasos no es obligatoria para el equipo. DEBE activarse en la puesta en servicio (docs/backlog/comptes.md).",
+    "policyWarning": "La autenticación en dos pasos no es obligatoria para el equipo. DEBE activarse en la puesta en servicio.",
     "policyWarningLink": "Configurar la seguridad de las cuentas",
     "policyKeyMissing": "Falta la clave de cifrado TWO_FACTOR_ENCRYPTION_KEY: no se puede activar la obligación.",
     "feedbackPolicyOn": "Autenticación en dos pasos ahora obligatoria para el equipo.",

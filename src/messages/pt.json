@@ -3399,7 +3399,7 @@
     "policyDisableConfirmTitle": "Deixar de exigir a autenticação de dois fatores?",
     "policyDisableConfirmBody": "As contas da equipa poderão voltar a iniciar sessão apenas com a palavra-passe ou o código por e-mail.",
     "policyConfirm": "Confirmar",
-    "policyWarning": "A autenticação de dois fatores não é obrigatória para a equipa. TEM de ser ativada na entrada em produção (docs/backlog/comptes.md).",
+    "policyWarning": "A autenticação de dois fatores não é obrigatória para a equipa. TEM de ser ativada na entrada em produção.",
     "policyWarningLink": "Configurar a segurança das contas",
     "policyKeyMissing": "Chave de cifragem TWO_FACTOR_ENCRYPTION_KEY em falta: a obrigação não pode ser ativada.",
     "feedbackPolicyOn": "Autenticação de dois fatores agora obrigatória para a equipa.",

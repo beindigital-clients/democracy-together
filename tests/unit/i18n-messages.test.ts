@@ -329,3 +329,20 @@ describe('Catalogues de messages — la garde voit vraiment les messages', () =>
     expect(pluralCategories('pas de pluriel')).toEqual([]);
   });
 });
+
+// NO REPOSITORY PATH IN UI COPY (QA VIS-104).
+//
+// The admin dashboard showed "(docs/backlog/comptes.md)" in all five
+// languages: a pointer for developers, meaningless to the administrator who
+// cannot open the repository. Copy points to a screen, never to a file.
+describe('Catalogs — no repository path in UI copy', () => {
+  const REPO_PATH = /\b(?:docs|src|convex|scripts)\/[\w./-]+|\b[\w-]+\.md\b/;
+  for (const locale of routing.locales) {
+    it(`${locale}: no message mentions a repository file`, () => {
+      const offenders = [...catalogue(locale)]
+        .filter(([, v]) => REPO_PATH.test(v))
+        .map(([k, v]) => `${k}: ${v}`);
+      expect(offenders).toEqual([]);
+    });
+  }
+});
