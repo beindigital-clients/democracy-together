@@ -8,13 +8,14 @@ import { Search } from 'lucide-react';
 import { api } from '@convex/_generated/api';
 import { Link, useRouter } from '@/i18n/navigation';
 import { vocabulary } from '@/i18n/vocabulary';
+import { resolveLocale } from '@/i18n/locale';
 import { hitFlag, hitLangAttrs, hitMeta } from '@/lib/search';
 import { Button } from '@/components/ui/button';
 
 // Search in a modal (command palette) — avoids a page jump: open with
 // ⌘K / Ctrl+K or a click, search live (reactive Convex query) and
 // display the results in the panel. The content covered live is that of
-// the Convex search REGISTRY (publications, members, Tribune,
+// the Convex search REGISTRY (publications, members, events, Tribune,
 // experts… — convex/lib/searchSources.ts), rendered section by section
 // without knowing anything about the tables; "Voir tous les résultats" leads
 // to /recherche, which adds news, filters and the rest.
@@ -118,7 +119,7 @@ export function SearchDialog() {
   const enabled = dq.length >= 2;
   const results = useQuery(
     api.search.globalSearch,
-    enabled ? { q: dq } : 'skip',
+    enabled ? { q: dq, locale: resolveLocale(locale) } : 'skip',
   );
   // `dq` is in the key: the timer restarts on each new search,
   // even if the previous one was already pending.

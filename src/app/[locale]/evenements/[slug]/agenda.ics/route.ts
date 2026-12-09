@@ -7,7 +7,7 @@
 import { getTranslations } from 'next-intl/server';
 import { resolveLocale } from '@/i18n/locale';
 import { loadEvent } from '@/lib/contenus/load';
-import { eventToIcs } from '@/lib/ics';
+import { eventToIcs, icsTiming } from '@/lib/ics';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -37,7 +37,7 @@ export async function GET(
   const ics = eventToIcs({
     // Stable, globally unique UID: the event slug + the site host.
     uid: `${slug}@democracy-together.org`,
-    start: { y: event.y, mo: event.mo, d: event.d },
+    ...icsTiming(event),
     title,
     location,
     description: t('description', { title, url }),

@@ -4,13 +4,12 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/reveal';
 import { resolveLocale, intlLocale } from '@/i18n/locale';
-import {
-  getEventsLabels,
-  monthAbbr,
-  type EventData,
-} from '@/lib/events-content';
+import { getEventsLabels } from '@/lib/events-content';
 import { loadAgenda } from '@/lib/contenus/load';
-import type { AgendaEvent } from '@/lib/contenus/agenda';
+import {
+  CalendarEventPill,
+  CalendarMonthList,
+} from '@/components/events/calendar-month';
 import { buildMonthGrid, monthShift, parseYm, formatYm } from '@/lib/calendar';
 import { vocabulary } from '@/i18n/vocabulary';
 import { ArrowBack, ArrowForward } from '@/components/ui/arrow';
@@ -89,9 +88,9 @@ export default async function CalendrierPage({
       ? now.getDate()
       : null;
 
-  const monthEventCount = grid.weeks
-    .flat()
-    .reduce((sum, cell) => sum + cell.events.length, 0);
+  const monthEvents = grid.weeks.flat().flatMap((cell) => cell.events);
+  const monthEventCount = monthEvents.length;
+  const monthLabel = monthTitle(ym.year, ym.month, loc);
 
   return (
     <div>
@@ -146,7 +145,7 @@ export default async function CalendrierPage({
         <Reveal className="mb-5 flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-baseline gap-3">
             <h2 className="font-display text-2xl md:text-[28px]">
-              {monthTitle(ym.year, ym.month, loc)}
+              {monthLabel}
             </h2>
             <span className="font-mono text-[12px] text-muted">
               {t('eventsCount', { count: monthEventCount })}
@@ -186,11 +185,21 @@ export default async function CalendrierPage({
           </nav>
         </Reveal>
 
-        {/* Calendar grid (7 columns) */}
+        {/* Small screens: the month's events as a list. A 7-column grid
+            leaves ~50 px per day at 390 px, too narrow for any title. */}
+        <CalendarMonthList
+          events={monthEvents}
+          L={L}
+          loc={loc}
+          label={monthLabel}
+          className="sm:hidden"
+        />
+
+        {/* Calendar grid (7 columns), from `sm` up */}
         <Reveal
           as="section"
-          aria-label={monthTitle(ym.year, ym.month, loc)}
-          className="overflow-hidden rounded-md border border-line bg-surface"
+          aria-label={monthLabel}
+          className="hidden overflow-hidden rounded-md border border-line bg-surface sm:block"
         >
           {/* Day headers */}
           <div className="grid grid-cols-7 border-b border-line bg-paper">
@@ -231,7 +240,7 @@ export default async function CalendrierPage({
                       <ul className="mt-1 flex flex-col gap-1">
                         {cell.events.map((e) => (
                           <li key={e.slug}>
-                            <CalendarEvent event={e} L={L} loc={loc} />
+                            <CalendarEventPill event={e} L={L} />
                           </li>
                         ))}
                       </ul>
@@ -250,36 +259,5 @@ export default async function CalendrierPage({
         ) : null}
       </div>
     </div>
-  );
-}
-
-// Link pill for an event in a calendar cell. The side bar's colour
-// depends on the type (reuses the accent/muted palette).
-const TYPE_BAR: Record<EventData['type'], string> = {
-  sommet: 'border-s-accent',
-  webinaire: 'border-s-accent-edge',
-  atelier: 'border-s-line-strong',
-};
-
-function CalendarEvent({
-  event,
-  L,
-  loc,
-}: {
-  event: AgendaEvent;
-  L: ReturnType<typeof getEventsLabels>;
-  loc: Locale;
-}) {
-  return (
-    <Link
-      href={`/evenements/${event.slug}`}
-      title={`${event.title} — ${L.types[event.type]} · ${event.place}`}
-      className={`block rounded-[3px] border-s-2 bg-accent-tint px-1.5 py-1 text-[11.5px] leading-tight text-ink transition-colors hover:bg-accent-edge/40 ${TYPE_BAR[event.type]}`}
-    >
-      <span className="block truncate font-medium">{event.title}</span>
-      <span className="block truncate font-mono text-[11px] uppercase tracking-[0.04em] text-muted">
-        {L.types[event.type]} · {monthAbbr(event, loc).toLowerCase()}
-      </span>
-    </Link>
   );
 }

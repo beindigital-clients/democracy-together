@@ -17,10 +17,9 @@ export type CalendarCell<E extends EventData = EventData> = {
 export type MonthGrid<E extends EventData = EventData> = {
   year: number;
   month: number; // 1-12
-  weeks: CalendarCell<E>[][]; // 6 rows × 7 columns (Monday → Sunday)
+  weeks: CalendarCell<E>[][]; // 4 to 6 rows × 7 columns (Monday → Sunday)
 };
 
-const WEEKS = 6;
 const DAYS_PER_WEEK = 7;
 
 // Weekday of the 1st of the month, mapped to an index Monday=0 … Sunday=6
@@ -35,9 +34,10 @@ export function daysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate();
 }
 
-// Builds a monthly grid of 6 weeks × 7 cells.
+// Builds a monthly grid of 7-cell weeks, as many as the month spans (4 to 6):
+// a trailing week with no day of the month is not drawn (QA VIS-002).
 // - `null` cells before the 1st (weekday offset) and after the last
-//   day (until the 42 cells are filled).
+//   day (until the last week is complete).
 // - Each cell holds the events whose (y, mo, d) match exactly.
 // Generic over the event shape: the page passes the loaded agenda (table
 // or hard-coded fallback, `src/lib/contenus/`), each event of which already carries its
@@ -60,8 +60,9 @@ export function buildMonthGrid<E extends EventData = EventData>(
     }
   }
 
+  const weekCount = Math.ceil((offset + total) / DAYS_PER_WEEK);
   const cells: CalendarCell<E>[] = [];
-  for (let i = 0; i < WEEKS * DAYS_PER_WEEK; i++) {
+  for (let i = 0; i < weekCount * DAYS_PER_WEEK; i++) {
     const dayNumber = i - offset + 1;
     if (dayNumber < 1 || dayNumber > total) {
       cells.push({ day: null, events: [] });
@@ -71,7 +72,7 @@ export function buildMonthGrid<E extends EventData = EventData>(
   }
 
   const weeks: CalendarCell<E>[][] = [];
-  for (let w = 0; w < WEEKS; w++) {
+  for (let w = 0; w < weekCount; w++) {
     weeks.push(cells.slice(w * DAYS_PER_WEEK, (w + 1) * DAYS_PER_WEEK));
   }
 

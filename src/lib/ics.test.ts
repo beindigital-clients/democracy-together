@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { eventToIcs } from './ics';
+import { eventToIcs, icsTiming } from './ics';
 
 const FIXED_NOW = new Date(Date.UTC(2026, 0, 2, 9, 30, 0)); // 2026-01-02T09:30:00Z
 
@@ -130,5 +130,104 @@ describe('eventToIcs', () => {
     expect(ics).not.toContain('démocratie libérale');
     expect(ics).not.toContain('democratie liberale');
     expect(ics).not.toContain('liberal democracy');
+  });
+});
+
+describe('eventToIcs — événement avec heure (FON-003)', () => {
+  // 2026-12-20 18:00 Europe/Paris = 17:00Z; ends 19:30 Paris = 18:30Z.
+  const startsAt = Date.UTC(2026, 11, 20, 17, 0, 0);
+  const endsAt = Date.UTC(2026, 11, 20, 18, 30, 0);
+
+  it('écrit DTSTART/DTEND horodatés en UTC (suffixe Z) quand les instants sont fournis', () => {
+    const ics = eventToIcs(
+      {
+        uid: 'u',
+        start: { y: 2026, mo: 12, d: 20 },
+        title: 'Webinaire',
+        startsAt,
+        endsAt,
+      },
+      FIXED_NOW,
+    );
+    expect(ics).toContain('DTSTART:20261220T170000Z');
+    expect(ics).toContain('DTEND:20261220T183000Z');
+    expect(ics).not.toContain('VALUE=DATE');
+  });
+
+  it("omet DTEND quand seule l'heure de début est connue", () => {
+    const ics = eventToIcs(
+      {
+        uid: 'u',
+        start: { y: 2026, mo: 12, d: 20 },
+        title: 'Webinaire',
+        startsAt,
+      },
+      FIXED_NOW,
+    );
+    expect(ics).toContain('DTSTART:20261220T170000Z');
+    expect(ics).not.toContain('DTEND');
+  });
+
+  it('couvre plusieurs jours pour un événement journée entière avec date de fin', () => {
+    const ics = eventToIcs(
+      {
+        uid: 'u',
+        start: { y: 2026, mo: 12, d: 30 },
+        end: { y: 2027, mo: 1, d: 2 },
+        title: 'Forum',
+      },
+      FIXED_NOW,
+    );
+    expect(ics).toContain('DTSTART;VALUE=DATE:20261230');
+    expect(ics).toContain('DTEND;VALUE=DATE:20270103');
+  });
+});
+
+describe('icsTiming', () => {
+  const base = {
+    y: 2026,
+    mo: 12,
+    d: 20,
+    startDate: '2026-12-20',
+    endDate: null,
+    startsAt: Date.UTC(2026, 11, 20, 17, 0, 0),
+    endsAt: Date.UTC(2026, 11, 20, 18, 30, 0),
+  };
+
+  it('garde la journée entière pour un événement sans heure', () => {
+    expect(icsTiming({ ...base, startTime: null, endTime: null })).toEqual({
+      start: { y: 2026, mo: 12, d: 20 },
+    });
+  });
+
+  it("donne la date de fin d'un événement journée entière sur plusieurs jours", () => {
+    expect(
+      icsTiming({
+        ...base,
+        endDate: '2026-12-22',
+        startTime: null,
+        endTime: null,
+      }),
+    ).toEqual({
+      start: { y: 2026, mo: 12, d: 20 },
+      end: { y: 2026, mo: 12, d: 22 },
+    });
+  });
+
+  it('passe les instants UTC pour un événement avec heure de début et de fin', () => {
+    expect(
+      icsTiming({ ...base, startTime: '18:00', endTime: '19:30' }),
+    ).toEqual({
+      start: { y: 2026, mo: 12, d: 20 },
+      startsAt: base.startsAt,
+      endsAt: base.endsAt,
+    });
+  });
+
+  it("n'invente pas de fin quand l'heure de fin manque", () => {
+    expect(icsTiming({ ...base, startTime: '18:00', endTime: null })).toEqual({
+      start: { y: 2026, mo: 12, d: 20 },
+      startsAt: base.startsAt,
+    });
   });
 });

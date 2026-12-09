@@ -1775,7 +1775,7 @@
   "search": {
     "eyebrow": "Pesquisa",
     "title": "Pesquisar no sítio",
-    "subtitle": "Pesquise nas publicações, nos membros da rede, na Tribuna, nos peritos e na atualidade.",
+    "subtitle": "Pesquise nas publicações, nos membros da rede, nos eventos, na Tribuna, nos peritos e na atualidade.",
     "placeholder": "Publicação, membro, notícia…",
     "cta": "Pesquisar",
     "prompt": "Escreva pelo menos 2 caracteres para iniciar a pesquisa.",
@@ -1791,6 +1791,7 @@
     "unavailable": "O serviço de pesquisa não responde. Tente novamente dentro de instantes.",
     "section_publications": "Publicações",
     "section_organizations": "Membros da rede",
+    "section_events": "Eventos",
     "section_tribune": "Tribuna",
     "section_experts": "Peritos",
     "filters": "Refinar a pesquisa",

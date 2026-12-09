@@ -127,9 +127,11 @@ describe('Recherche — insensible aux accents, via l’index', () => {
     const [p] = await t.run((ctx) => ctx.db.query('publications').collect());
     expect(p.status).toBe('pending');
     expect(p.searchText).toContain('ecologie electorale');
-    // Draft / pending: invisible, whatever the term.
+    // Draft / pending: invisible, whatever the term. (Events are left out:
+    // with an empty table, the hard-coded agenda is searched.)
     for (const q of ['ecologie', 'démocratie', 'ndiaye']) {
-      expect((await search(t, q)).sections).toEqual([]);
+      const { sections } = await search(t, q);
+      expect(sections.filter((s) => s.source !== 'events')).toEqual([]);
     }
     await t.run((ctx) => ctx.db.patch(p._id, { status: 'draft' }));
     expect((await search(t, 'ecologie')).sections).toEqual([]);
