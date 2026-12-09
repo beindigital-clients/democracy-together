@@ -17,6 +17,7 @@ describe('Événement — image de repli (VIS-012)', () => {
       const v = eventFallbackVisual('en-ligne', L);
       // No photo: any photo names a place. A neutral panel instead.
       expect(v.src).toBeNull();
+      if (v.src !== null) return;
       expect(v.pin).toBe(L.formats['en-ligne']);
       expect(v.caption).not.toBe(L.detail.visualCap);
       expect(`${v.pin} ${v.caption}`).not.toMatch(/Paris|París|باريس/);
