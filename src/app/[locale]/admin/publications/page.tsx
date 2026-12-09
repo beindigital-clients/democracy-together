@@ -22,6 +22,7 @@ import { AiVerdictPanel } from '@/components/admin/ai-verdict';
 import { vocabulary } from '@/i18n/vocabulary';
 import { isEditor, isReviewChief } from '@/lib/roles';
 import { isInOpenPeerReview } from '@convex/lib/manuscripts';
+import { LEGACY_PEER_REVIEW_UI } from '@/lib/legacy-review';
 
 type ReviewItem = FunctionReturnType<
   typeof api.publications.listForReview
@@ -240,8 +241,11 @@ function PublicationRow({
       <AiVerdictPanel publicationId={pub._id} review={pub.aiReview} />
 
       {/* Peer review (F-43) — the stage if a review is under way, and for
-          the editor the door to open one on a pending submission. */}
-      {reviewStage || (editor && pub.status === 'pending') ? (
+          the editor the door to open one on a pending submission. That door
+          and the links to the old queue are closed while the legacy review
+          is hidden (D-13, QA INT-014); a stage already recorded still shows. */}
+      {reviewStage ||
+      (LEGACY_PEER_REVIEW_UI && editor && pub.status === 'pending') ? (
         <div className="mt-4 flex flex-wrap items-end gap-3 border-t border-line pt-3">
           {reviewStage ? (
             <p className="flex flex-wrap items-center gap-2 text-sm text-ink-soft">
@@ -249,7 +253,7 @@ function PublicationRow({
               <Badge variant="accent">
                 {vocabulary(t, 'revStage_', reviewStage)}
               </Badge>
-              {editor && !inPeerReview ? (
+              {LEGACY_PEER_REVIEW_UI && editor && !inPeerReview ? (
                 <Link
                   href="/admin/revue"
                   className="inline-block py-1 text-accent-text hover:underline"
@@ -259,7 +263,11 @@ function PublicationRow({
               ) : null}
             </p>
           ) : null}
-          {editor && pub.status === 'pending' && staff && staff.length > 0 ? (
+          {LEGACY_PEER_REVIEW_UI &&
+          editor &&
+          pub.status === 'pending' &&
+          staff &&
+          staff.length > 0 ? (
             <div className="flex flex-wrap items-end gap-2">
               <ComboboxField
                 label={t('revAssignLabel')}
@@ -291,7 +299,7 @@ function PublicationRow({
       {pub.status === 'pending' && inPeerReview ? (
         <p className="mt-4 flex flex-wrap items-center gap-x-3 text-sm text-ink-soft">
           {t('pubInPeerReview')}
-          {editor ? (
+          {LEGACY_PEER_REVIEW_UI && editor ? (
             <Link
               href="/admin/revue"
               className="inline-block py-1 font-medium text-accent-text hover:underline"
@@ -424,7 +432,10 @@ export default function AdminPublications() {
   const me = useQuery(api.users.current);
   const editor = isEditor(me?.role);
   const canDecide = isReviewChief(me ?? {});
-  const staff = useQuery(api.peerReview.listStaffUsers, editor ? {} : 'skip');
+  const staff = useQuery(
+    api.peerReview.listStaffUsers,
+    LEGACY_PEER_REVIEW_UI && editor ? {} : 'skip',
+  );
   const stages = useQuery(
     api.peerReview.reviewStagesFor,
     pubs.length > 0 ? { publicationIds: pubs.map((p) => p._id) } : 'skip',
