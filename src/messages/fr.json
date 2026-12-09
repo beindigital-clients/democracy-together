@@ -1888,7 +1888,9 @@
     "adminRetry": "Relancer les échecs",
     "adminRetryStarted": "Relance des échecs de « {subject} » lancée.",
     "adminFailures": "Motifs d'échec",
-    "adminLoadMore": "Afficher plus d'abonnés"
+    "adminLoadMore": "Afficher plus d'abonnés",
+    "adminVariantSubject": "Objet ({lang})",
+    "adminVariantBody": "Message ({lang})"
   },
   "comingSoon": {
     "eyebrow": "Bientôt",

@@ -1888,7 +1888,9 @@
     "adminRetry": "إعادة إرسال الفاشلة",
     "adminRetryStarted": "بدأت إعادة إرسال الرسائل الفاشلة لـ«{subject}».",
     "adminFailures": "أسباب الفشل",
-    "adminLoadMore": "عرض مزيد من المشتركين"
+    "adminLoadMore": "عرض مزيد من المشتركين",
+    "adminVariantSubject": "الموضوع ({lang})",
+    "adminVariantBody": "الرسالة ({lang})"
   },
   "comingSoon": {
     "eyebrow": "قريباً",

@@ -1888,7 +1888,9 @@
     "adminRetry": "Relançar os falhados",
     "adminRetryStarted": "Relançamento dos falhados de «{subject}» iniciado.",
     "adminFailures": "Motivos de falha",
-    "adminLoadMore": "Mostrar mais subscritores"
+    "adminLoadMore": "Mostrar mais subscritores",
+    "adminVariantSubject": "Assunto ({lang})",
+    "adminVariantBody": "Mensagem ({lang})"
   },
   "comingSoon": {
     "eyebrow": "Em breve",

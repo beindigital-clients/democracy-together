@@ -1888,7 +1888,9 @@
     "adminRetry": "Retry failures",
     "adminRetryStarted": "Retry of the failures of “{subject}” started.",
     "adminFailures": "Failure reasons",
-    "adminLoadMore": "Show more subscribers"
+    "adminLoadMore": "Show more subscribers",
+    "adminVariantSubject": "Subject ({lang})",
+    "adminVariantBody": "Message ({lang})"
   },
   "comingSoon": {
     "eyebrow": "Coming soon",

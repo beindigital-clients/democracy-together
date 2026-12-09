@@ -334,17 +334,17 @@ function VariantsEditor({ campaign }: { campaign: Campaign }) {
             onValueChange={(v) => open(v as SiteLocale)}
             options={available.map((l) => ({ value: l, label: lang(l) }))}
           />
+          {/* FON-103: each field carries its own name and the version's
+              language ("Objet (anglais)"), not the language picker's. */}
           <TextField
-            label={tn('adminVariantLocale') + ' — ' + lang(editing)}
-            labelHidden
+            label={tn('adminVariantSubject', { lang: lang(editing) })}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             maxLength={200}
             dir="auto"
           />
           <TextareaField
-            label={lang(editing)}
-            labelHidden
+            label={tn('adminVariantBody', { lang: lang(editing) })}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={6}
