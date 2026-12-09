@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import type { Locale } from '@/i18n/routing';
 import { direction } from '@/i18n/direction';
 

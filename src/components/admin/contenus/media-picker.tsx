@@ -1,7 +1,7 @@
 'use client';
 
 import { useId, useState } from 'react';
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { useQuery } from 'convex/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
