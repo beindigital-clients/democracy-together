@@ -250,7 +250,11 @@ function ProfileWorkspace({
         <DataExport />
       </div>
 
-      <aside className="min-w-0 space-y-5 xl:sticky xl:top-24">
+      {/* Named apart from the member area column (QA A11Y-004). */}
+      <aside
+        aria-label={t('asideLabel')}
+        className="min-w-0 space-y-5 xl:sticky xl:top-24"
+      >
         <ProfilePreview
           draft={draft}
           photoUrl={me.photoUrl}

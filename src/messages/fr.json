@@ -2376,7 +2376,8 @@
     "countrySearchPlaceholder": "Rechercher un pays…",
     "countryNoResults": "Aucun pays ne correspond à cette recherche.",
     "notReviewer": "Ne pas me proposer comme relecteur",
-    "notReviewerHint": "KOHOP : les auteurs choisissent leurs relecteurs dans l'annuaire. Activez cette option pour ne pas y apparaître comme relecteur possible."
+    "notReviewerHint": "KOHOP : les auteurs choisissent leurs relecteurs dans l'annuaire. Activez cette option pour ne pas y apparaître comme relecteur possible.",
+    "asideLabel": "Aperçu de votre profil"
   },
   "member": {
     "navLabel": "Mon espace",
@@ -2533,7 +2534,8 @@
     "myTextsStartedOn": "Commencé le {date}",
     "myTextsUntitled": "Sans titre",
     "myTextsListLabel": "Mes textes",
-    "publishKohopPilot": "Pour l'instant, la Revue KOHOP reçoit les manuscrits des organisations du pilote seulement. Si un auteur vous invite à relire, l'invitation apparaîtra dans « Manuscrits à relire »."
+    "publishKohopPilot": "Pour l'instant, la Revue KOHOP reçoit les manuscrits des organisations du pilote seulement. Si un auteur vous invite à relire, l'invitation apparaîtra dans « Manuscrits à relire ».",
+    "sidebarLabel": "Menu de l'espace membre"
   },
   "people": {
     "title": "Annuaire des personnes",

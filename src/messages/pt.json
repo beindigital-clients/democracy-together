@@ -2376,7 +2376,8 @@
     "countrySearchPlaceholder": "Pesquisar um país…",
     "countryNoResults": "Nenhum país corresponde a esta pesquisa.",
     "notReviewer": "Não me propor como revisor",
-    "notReviewerHint": "KOHOP: os autores escolhem os seus revisores no diretório. Ative esta opção para não aparecer como possível revisor."
+    "notReviewerHint": "KOHOP: os autores escolhem os seus revisores no diretório. Ative esta opção para não aparecer como possível revisor.",
+    "asideLabel": "Pré-visualização do seu perfil"
   },
   "member": {
     "navLabel": "O meu espaço",
@@ -2533,7 +2534,8 @@
     "myTextsStartedOn": "Começado a {date}",
     "myTextsUntitled": "Sem título",
     "myTextsListLabel": "Os meus textos",
-    "publishKohopPilot": "Por agora, a Revista KOHOP só recebe manuscritos das organizações do piloto. Se um autor o convidar para rever, o convite aparecerá em «Manuscritos a rever»."
+    "publishKohopPilot": "Por agora, a Revista KOHOP só recebe manuscritos das organizações do piloto. Se um autor o convidar para rever, o convite aparecerá em «Manuscritos a rever».",
+    "sidebarLabel": "Menu da área de membros"
   },
   "people": {
     "title": "Diretório de pessoas",

@@ -2376,7 +2376,8 @@
     "countrySearchPlaceholder": "Search for a country…",
     "countryNoResults": "No country matches this search.",
     "notReviewer": "Do not propose me as a reviewer",
-    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer."
+    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer.",
+    "asideLabel": "Your profile preview"
   },
   "member": {
     "navLabel": "My space",
@@ -2533,7 +2534,8 @@
     "myTextsStartedOn": "Started on {date}",
     "myTextsUntitled": "Untitled",
     "myTextsListLabel": "My texts",
-    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”."
+    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”.",
+    "sidebarLabel": "Member area menu"
   },
   "people": {
     "title": "People directory",
