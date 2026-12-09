@@ -286,6 +286,10 @@ const ALLOWED_FILE_TYPES = ['application/pdf'];
 // 'pending' status — never exposed publicly until a moderator has
 // published it. Validated server-side (defense in depth, the UI validates too).
 // Audited.
+// How long an identical resubmission counts as a double click (FON-002).
+// Wide enough to cover two parallel uploads of a 20 MB file finishing apart.
+const DUPLICATE_SUBMISSION_WINDOW_MS = 5 * 60 * 1000;
+
 export const submitPublication = mutation({
   args: {
     title: v.string(),
@@ -330,6 +334,30 @@ export const submitPublication = mutation({
       args.year > nowYear + 1
     )
       throw new Error('INVALID_YEAR');
+
+    // Double submission (QA FON-002): a double click on "Envoyer pour
+    // validation" ran this mutation twice — two pending publications, two
+    // AI reviews billed, two entries in the review queue. The same text
+    // (title and abstract) from the same author within a few minutes is
+    // the same submission: the first one is returned, nothing is created.
+    // Checked before the rate limit, so a duplicate does not consume it.
+    // The file is not compared: each click uploads its own blob, the second
+    // one simply stays orphaned.
+    const duplicateSince = Date.now() - DUPLICATE_SUBMISSION_WINDOW_MS;
+    for await (const earlier of ctx.db
+      .query('publications')
+      .withIndex('by_author', (q) => q.eq('authorUserId', user._id))
+      .order('desc')) {
+      if (earlier._creationTime < duplicateSince) break;
+      if (
+        earlier.status === 'pending' &&
+        (earlier.submittedAt ?? 0) >= duplicateSince &&
+        earlier.title === title &&
+        earlier.abstract === abstract
+      ) {
+        return { id: earlier._id, slug: earlier.slug };
+      }
+    }
 
     await enforceRateLimit(ctx, {
       key: `pub:${user._id}`,

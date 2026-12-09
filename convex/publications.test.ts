@@ -12,6 +12,7 @@ import {
   slugify,
   type PublicationLike,
 } from './lib/publications';
+import { DEFAULT_SETTINGS } from './lib/aiModeration';
 
 const modules = import.meta.glob([
   './**/*.ts',
@@ -473,11 +474,92 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       api.publications.submitPublication,
       SUBMIT,
     );
-    const b = await asMember.mutation(
-      api.publications.submitPublication,
-      SUBMIT,
-    );
+    // A DIFFERENT text under the same title: an identical resubmission is a
+    // double click, deduplicated (FON-002, below).
+    const b = await asMember.mutation(api.publications.submitPublication, {
+      ...SUBMIT,
+      abstract: `${SUBMIT.abstract} Deuxième édition.`,
+    });
     expect(a.slug).not.toBe(b.slug);
+  });
+
+  // QA FON-002: a double click on "Envoyer pour validation" created two
+  // pending publications, hence two AI reviews billed and two entries in
+  // the review queue. The same submission from the same author, again within
+  // a few minutes, now returns the first one instead of creating a copy.
+  describe('double submission (FON-002)', () => {
+    async function withAi() {
+      const t = convexTest(schema, modules);
+      const memberId = await t.run(async (ctx) => {
+        await ctx.db.insert('aiModerationConfig', {
+          key: 'default',
+          ...DEFAULT_SETTINGS,
+          mode: 'shadow',
+          fallbackModel: undefined,
+          version: 1,
+          updatedAt: Date.now(),
+        });
+        return ctx.db.insert('users', { role: 'membre', email: 'm@test.org' });
+      });
+      return { t, memberId, as: t.withIdentity({ subject: `${memberId}|s` }) };
+    }
+
+    async function pendingOf(t: TestConvex<typeof schema>) {
+      return t.run((ctx) =>
+        ctx.db
+          .query('publications')
+          .withIndex('by_status', (q) => q.eq('status', 'pending'))
+          .collect(),
+      );
+    }
+
+    it('returns the first submission and schedules one AI review only', async () => {
+      const { t, as } = await withAi();
+      const [a, b] = await Promise.all([
+        as.mutation(api.publications.submitPublication, SUBMIT),
+        as.mutation(api.publications.submitPublication, SUBMIT),
+      ]);
+      expect(b).toEqual(a);
+      expect(await pendingOf(t)).toHaveLength(1);
+      const scheduled = await t.run((ctx) =>
+        ctx.db.system.query('_scheduled_functions').collect(),
+      );
+      expect(scheduled).toHaveLength(1);
+    });
+
+    it('still accepts the same text from another member', async () => {
+      const { t, as } = await withAi();
+      const otherId = await t.run((ctx) =>
+        ctx.db.insert('users', { role: 'membre', email: 'o@test.org' }),
+      );
+      await as.mutation(api.publications.submitPublication, SUBMIT);
+      await t
+        .withIdentity({ subject: `${otherId}|s` })
+        .mutation(api.publications.submitPublication, SUBMIT);
+      expect(await pendingOf(t)).toHaveLength(2);
+    });
+
+    it('still accepts a resubmission once the window has passed', async () => {
+      const { t, memberId, as } = await withAi();
+      // The same text, submitted an hour ago.
+      await t.run((ctx) =>
+        ctx.db.insert('publications', {
+          ...docBase,
+          ...pubDoc({ title: SUBMIT.title }),
+          abstract: SUBMIT.abstract,
+          slug: 'earlier',
+          status: 'pending',
+          authorUserId: memberId,
+          submittedAt: Date.now() - 60 * 60 * 1000,
+        }),
+      );
+      const { slug } = await as.mutation(
+        api.publications.submitPublication,
+        SUBMIT,
+      );
+      expect(slug).not.toBe('earlier');
+      expect(await pendingOf(t)).toHaveLength(2);
+    });
   });
 
   it('listMine ne renvoie que mes dépôts (tous statuts)', async () => {
