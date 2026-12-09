@@ -2,6 +2,7 @@
 /// <reference types="vite/client" />
 import { describe, it, expect, vi } from 'vitest';
 import { convexTest, type TestConvex } from 'convex-test';
+import { ConvexError } from 'convex/values';
 import schema from './schema';
 import { api, internal } from './_generated/api';
 import type { Id } from './_generated/dataModel';
@@ -475,6 +476,43 @@ describe('Contenus — médiathèque (F-64)', () => {
     // The missing language is flagged, the fallback served.
     expect(listed[0].altText).toBe('Logo du partenaire');
     expect(listed[0].missing).toEqual(['es', 'pt', 'ar']);
+  });
+
+  // QA FON-104: Convex hides the message of a plain `Error` in production, so
+  // the form only showed its generic failure. A `ConvexError` carries its
+  // code (`data`) through to the client in every environment.
+  it('refuse par une ConvexError qui porte le code, lisible en production (FON-104)', async () => {
+    const t = convexTest(schema, modules);
+    const editor = await withRole(t, 'editeur');
+    const codeOf = async (run: () => Promise<unknown>) => {
+      const err = await run().then(
+        () => null,
+        (e: unknown) => e,
+      );
+      expect(err).toBeInstanceOf(ConvexError);
+      return (err as ConvexError<string>).data;
+    };
+
+    const fake = await upload(
+      t,
+      editor.as,
+      new TextEncoder().encode('pas une image'),
+      { fr: 'Logo' },
+    );
+    expect(await codeOf(fake.run)).toBe('INVALID_FILE');
+
+    const noAlt = await upload(t, editor.as, PNG_1x1, { fr: '   ' });
+    expect(await codeOf(noAlt.run)).toBe('ALT_REQUIRED');
+
+    const tooLong = await upload(t, editor.as, PNG_1x1, {
+      fr: 'x'.repeat(301),
+    });
+    expect(await codeOf(tooLong.run)).toBe('TEXT_TOO_LONG');
+
+    // A file that vanished from storage: refused with a readable code too.
+    const gone = await upload(t, editor.as, PNG_1x1, { fr: 'Logo' });
+    await t.run((ctx) => ctx.storage.delete(gone.storageId));
+    expect(await codeOf(gone.run)).toBe('NOT_FOUND');
   });
 
   it('un membre ne peut pas finaliser un téléversement', async () => {

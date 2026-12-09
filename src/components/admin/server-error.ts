@@ -2,6 +2,7 @@
 
 import { useCallback } from 'react';
 import { useTranslations } from 'next-intl';
+import { ConvexError } from 'convex/values';
 import { vocabulary } from '@/i18n/vocabulary';
 
 // TRANSLATED SERVER REFUSALS (27/09 campaign, R-08).
@@ -133,6 +134,13 @@ function messageOf(err: unknown): string {
 
 /** The refusal code carried by a server error, or `null` if unknown. */
 export function serverErrorCode(err: unknown): ServerErrorCode | null {
+  // A ConvexError carries its code in `data`, which survives production,
+  // where Convex masks the message of a server error (QA FON-104).
+  if (err instanceof ConvexError && typeof err.data === 'string') {
+    const data: string = err.data;
+    const known = SERVER_ERROR_CODES.find((code) => code === data);
+    if (known) return known;
+  }
   const message = messageOf(err);
   if (!message) return null;
   // Codes first: they are uppercase and delimited, free text does not

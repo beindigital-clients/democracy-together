@@ -1,4 +1,4 @@
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 import {
   action,
   internalMutation,
@@ -139,7 +139,10 @@ export const finalizeUpload = action({
       await ctx.runMutation(internal.contenus.media._discard, {
         storageId: args.storageId,
       });
-      throw new Error(code);
+      // A ConvexError, not an Error: Convex hides the message of a plain
+      // Error in production, and the form could only show its generic
+      // failure (QA FON-104). `data` reaches the client in every environment.
+      throw new ConvexError(code);
     };
 
     let alt: LocalizedText;
@@ -151,7 +154,7 @@ export const finalizeUpload = action({
     if (!hasAnyLocale(alt)) return await reject('ALT_REQUIRED');
 
     const blob = await ctx.storage.get(args.storageId);
-    if (!blob) throw new Error('NOT_FOUND');
+    if (!blob) throw new ConvexError('NOT_FOUND');
     // The widest cap first: no point reading 200 MB only to
     // refuse them afterwards.
     if (blob.size > MEDIA_MAX_BYTES.pdf) return await reject('FILE_TOO_LARGE');

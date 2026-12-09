@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { ConvexError } from 'convex/values';
 import {
   SERVER_ERROR_CODES,
   serverErrorCode,
@@ -39,6 +40,16 @@ describe('serverErrorCode', () => {
       'REVIEWER_NOT_FOUND',
     );
     expect(serverErrorCode(convexError('NOT_FOUND'))).toBe('NOT_FOUND');
+  });
+
+  // QA FON-104: in production Convex replaces the message of a server error
+  // with "Server Error"; a ConvexError still carries its code in `data`.
+  it('lit le code dans `data` d’une ConvexError au message masqué (FON-104)', () => {
+    const err = new ConvexError('FILE_TOO_LARGE');
+    err.message = '[CONVEX A(contenus/media:finalizeUpload)] Server Error';
+    expect(serverErrorCode(err)).toBe('FILE_TOO_LARGE');
+    // An unknown code in `data` stays unknown.
+    expect(serverErrorCode(new ConvexError('SOMETHING_ELSE'))).toBeNull();
   });
 
   it('ramène les refus de rôle et de session à un code', () => {
