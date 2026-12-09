@@ -10,14 +10,20 @@ import { readConsent, writeConsent, type ConsentValue } from '@/lib/consent';
 // remembered. Honest given the site's actual state: only essential cookies are
 // set, and first-party audience measurement (F-66) stores nothing — it is
 // exempt from consent, but "Essentiels uniquement" counts as an objection and
-// turns it off on this browser (src/lib/audience.ts). Rendered client-side
-// only (no SSR -> no hydration mismatch).
+// turns it off on this browser (src/lib/audience.ts).
+//
+// Rendered in the SERVED HTML (QA PERF-003). Rendered client-side only, it
+// was painted after hydration and became the mobile LCP element (4.4 to
+// 6.2 s). Server and first client render are identical (banner shown), so
+// there is no hydration mismatch. A visitor who already chose never sees it:
+// `CONSENT_INIT_SCRIPT` flags <html data-consent> before paint and
+// globals.css hides `[data-cookie-banner]`; the effect below then unmounts it.
 export function CookieConsent() {
   const t = useTranslations('cookies');
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(true);
 
   useEffect(() => {
-    if (readConsent() === null) setShow(true);
+    if (readConsent() !== null) setShow(false);
   }, []);
 
   if (!show) return null;
@@ -31,6 +37,7 @@ export function CookieConsent() {
     <div
       role="region"
       aria-label={t('ariaLabel')}
+      data-cookie-banner
       className="fixed inset-x-0 bottom-0 z-[80] border-t border-line bg-surface/95 shadow-pop backdrop-blur-sm print:hidden"
     >
       <div className="mx-auto flex max-w-[1100px] flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:px-6">
