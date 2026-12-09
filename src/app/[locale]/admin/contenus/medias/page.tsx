@@ -23,10 +23,11 @@ import {
   ConfirmButton,
   useRunAction,
 } from '@/components/admin/contenus/editor-shell';
+import { useActionFeedback } from '@/components/admin/action-feedback';
 import {
-  useActionFeedback,
-  useFailureFeedback,
-} from '@/components/admin/action-feedback';
+  serverErrorCode,
+  useServerErrorMessage,
+} from '@/components/admin/server-error';
 
 // MEDIA LIBRARY (F-64) — upload, describe, search, reuse.
 //
@@ -37,7 +38,18 @@ import {
 // the server refuses anyway. A media item used by a piece of content cannot be
 // deleted: the list says what uses it.
 
-const ACCEPT = 'image/png,image/jpeg,image/webp,image/gif,application/pdf';
+const ACCEPTED_TYPES = [
+  'image/png',
+  'image/jpeg',
+  'image/webp',
+  'image/gif',
+  'application/pdf',
+];
+const ACCEPT = ACCEPTED_TYPES.join(',');
+
+// Server refusals that concern the FILE itself (FON-104): shown under the
+// file field, never as "retry" — the same file will be refused again.
+const FILE_REFUSALS = new Set(['INVALID_FILE', 'FILE_TOO_LARGE']);
 
 export default function AdminContentMedia() {
   const t = useTranslations('contentAdmin');
@@ -154,7 +166,7 @@ export default function AdminContentMedia() {
 function UploadForm() {
   const t = useTranslations('contentAdmin');
   const notify = useActionFeedback();
-  const fail = useFailureFeedback();
+  const serverMessage = useServerErrorMessage();
   const generateUploadUrl = useMutation(api.contenus.media.generateUploadUrl);
   const finalize = useAction(api.contenus.media.finalizeUpload);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -163,6 +175,7 @@ function UploadForm() {
   const [lang, setLang] = useState<SiteLocale>('fr');
   const [percent, setPercent] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [fileError, setFileError] = useState<string | null>(null);
   const busy = percent !== null;
   const missing = missingIn([alt]);
   const hasAlt = missing.length < 5;
@@ -170,8 +183,18 @@ function UploadForm() {
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    setFileError(null);
     if (!file) {
-      setError(t('md_fileRequired'));
+      setFileError(t('md_fileRequired'));
+      fileRef.current?.focus();
+      return;
+    }
+    // FON-104: a type the browser already knows to be refused never leaves
+    // the page. An empty type (unknown extension) goes to the server, which
+    // reads the actual bytes anyway.
+    if (file.type && !ACCEPTED_TYPES.includes(file.type)) {
+      setFileError(t('md_typeRefused'));
+      fileRef.current?.focus();
       return;
     }
     setPercent(0);
@@ -191,10 +214,16 @@ function UploadForm() {
       setAlt({});
       if (fileRef.current) fileRef.current.value = '';
     } catch (err) {
-      // Server refusal (actual type, size, alt text): message translated
-      // from its code; network failure: invitation to retry.
-      fail(err);
-      setError(t('md_uploadFailed'));
+      // A refusal of the file itself (actual type, size) goes under the file
+      // field; another server refusal (alt text, rights) is translated from
+      // its code; a network failure invites a retry. One message, in the form.
+      const code = serverErrorCode(err);
+      if (code && FILE_REFUSALS.has(code)) {
+        setFileError(serverMessage(err));
+        fileRef.current?.focus();
+      } else {
+        setError(code ? serverMessage(err) : t('md_uploadFailed'));
+      }
     } finally {
       setPercent(null);
     }
@@ -209,7 +238,7 @@ function UploadForm() {
         {t('md_upload')}
       </h2>
       <form onSubmit={onSubmit} className="mt-4 grid gap-4">
-        <Field label={t('md_file')} hint={t('md_fileHint')}>
+        <Field label={t('md_file')} hint={t('md_fileHint')} error={fileError}>
           {(control) => (
             <Input
               {...control}
@@ -217,7 +246,10 @@ function UploadForm() {
               type="file"
               accept={ACCEPT}
               required
-              onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              onChange={(e) => {
+                setFile(e.target.files?.[0] ?? null);
+                setFileError(null);
+              }}
             />
           )}
         </Field>

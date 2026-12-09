@@ -3255,7 +3255,8 @@
     "reg_exported": "Liste exportée ({count} inscrits).",
     "reg_manage": "Gérer les événements",
     "reg_lang": "Langue",
-    "reg_unknown": "Événement retiré de l’agenda ({slug})"
+    "reg_unknown": "Événement retiré de l’agenda ({slug})",
+    "md_typeRefused": "Format refusé : choisissez une image PNG, JPEG, WebP ou GIF, ou un PDF."
   },
   "accounts": {
     "suspendedSignIn": "Ce compte est suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de Democracy Together.",

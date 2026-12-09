@@ -3255,7 +3255,8 @@
     "reg_exported": "صُدّرت القائمة ({count} مسجَّلاً).",
     "reg_manage": "إدارة الفعاليات",
     "reg_lang": "اللغة",
-    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})"
+    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})",
+    "md_typeRefused": "صيغة مرفوضة: اختر صورة PNG أو JPEG أو WebP أو GIF، أو ملف PDF."
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",
