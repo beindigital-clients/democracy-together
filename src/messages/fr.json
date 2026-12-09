@@ -929,7 +929,8 @@
       "lockedCta": "Demander l'adhésion",
       "lockedSignIn": "Se connecter",
       "lockedBadge": "Réservé aux membres",
-      "noFileNote": "Aucun fichier n’est joint à cette publication."
+      "noFileNote": "Le document n’est pas encore en ligne. Vous pouvez déjà citer cette publication.",
+      "fileComing": "Document bientôt disponible"
     },
     "pageNumber": "Page {n}"
   },
@@ -1203,6 +1204,7 @@
   },
   "admin": {
     "title": "Administration",
+    "menuButton": "Menu d’administration",
     "dashboard": "Tableau de bord",
     "applications": "Candidatures",
     "publications": "Bibliothèque",
@@ -1464,7 +1466,7 @@
     "jrFilterActor": "Acteur : {actor}",
     "jrClearActor": "Retirer le filtre d'acteur",
     "applicationsListLabel": "Liste des candidatures",
-    "navWaiting": "En attente : {count}",
+    "navWaitingSuffix": "en attente",
     "publicationsListLabel": "Liste des publications à modérer",
     "navGroup_automatisation": "Automatisation",
     "aiModeration": "Modération IA",
@@ -1536,7 +1538,13 @@
     "aiTestRunning": "Analyse en cours…",
     "aiTestWouldPublish": "Ce dépôt serait publié automatiquement.",
     "aiTestWouldEscalate": "Ce dépôt partirait en file humaine : {reason}",
-    "aiTestError": "Analyse impossible : {code}",
+    "aiError_notConfigured": "L’analyse automatique n’est pas configurée.",
+    "aiError_unreachable": "Le service d’IA n’a pas répondu.",
+    "aiError_rejected": "Le service d’IA a refusé la demande.",
+    "aiError_unreadable": "Le service d’IA a renvoyé une réponse illisible.",
+    "aiError_dailyCap": "Le plafond quotidien d’analyses est atteint.",
+    "aiError_generic": "L’analyse automatique a échoué.",
+    "aiErrorDetail": "Détail technique",
     "aiStatsAnalyzed": "Analyses",
     "aiStatsPublished": "Publiées automatiquement",
     "aiStatsEscalated": "Renvoyées en file",
@@ -1768,7 +1776,7 @@
   "search": {
     "eyebrow": "Recherche",
     "title": "Rechercher sur le site",
-    "subtitle": "Cherchez dans les publications, les membres du réseau, la Tribune, les experts et les actualités.",
+    "subtitle": "Cherchez dans les publications, les membres du réseau, les événements, la Tribune, les experts et les actualités.",
     "placeholder": "Publication, membre, actualité…",
     "cta": "Rechercher",
     "prompt": "Saisissez au moins 2 caractères pour lancer la recherche.",
@@ -1784,6 +1792,7 @@
     "unavailable": "Le service de recherche ne répond pas. Réessayez dans quelques instants.",
     "section_publications": "Publications",
     "section_organizations": "Membres du réseau",
+    "section_events": "Événements",
     "section_tribune": "Tribune",
     "section_experts": "Experts",
     "filters": "Affiner la recherche",

@@ -5,6 +5,7 @@ import { recordAudit } from '../lib/audit';
 import { SITE_LOCALES } from '../lib/locales';
 import type { LocalizedList, LocalizedText } from '../lib/contenus/i18n';
 import { isoDate, scheduleInstants } from '../lib/contenus/time';
+import { eventSearchText } from '../lib/searchText';
 import {
   CODED_CITY_TIMEZONES,
   CODED_EVENTS,
@@ -82,6 +83,8 @@ async function importEvents(ctx: MutationCtx, now: number) {
     )?._id;
     if (!eventId) {
       const { startsAt, endsAt } = scheduleInstants({ startDate, timezone });
+      const title = fromLocales((l) => CODED_EVENT_TITLES[l][e.slug]);
+      const place = fromLocales((l) => CODED_EVENT_CITIES[l][e.cityKey]);
       eventId = await ctx.db.insert('contentEvents', {
         slug: e.slug,
         type: e.type,
@@ -89,8 +92,9 @@ async function importEvents(ctx: MutationCtx, now: number) {
         format: e.format,
         theme: e.theme,
         langs: [...e.langs],
-        title: fromLocales((l) => CODED_EVENT_TITLES[l][e.slug]),
-        place: fromLocales((l) => CODED_EVENT_CITIES[l][e.cityKey]),
+        title,
+        place,
+        searchText: eventSearchText({ title, place }),
         cityKey: e.cityKey,
         startDate,
         timezone,

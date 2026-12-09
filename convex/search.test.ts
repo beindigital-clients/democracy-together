@@ -110,7 +110,11 @@ describe('Recherche globale — langue des résultats (audit RGAA, 8.7)', () => 
     const res = await t.query(api.search.globalSearch, { q: 'Plateformes' });
     // The registry's GENERIC result, returned by the palette and the
     // /recherche page: it is what carries the title's language.
-    const hits = res.sections.flatMap((s) => s.hits);
+    // Events are left out: with an empty table, the hard-coded agenda
+    // (which has its own "plateformes" webinar) is searched.
+    const hits = res.sections
+      .filter((s) => s.source !== 'events')
+      .flatMap((s) => s.hits);
     expect(hits.map((h) => [h.source, h.title, h.lang])).toEqual([
       ['publications', 'Plateformes et démocratie', 'en'],
     ]);

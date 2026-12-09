@@ -19,6 +19,8 @@ import { ConvexClientProvider } from '@/components/providers/convex-client-provi
 import { MotionProvider } from '@/components/motion/motion-provider';
 import { CookieConsent } from '@/components/legal/cookie-consent';
 import { CONSENT_INIT_SCRIPT } from '@/lib/consent';
+import { THEME_INIT_SCRIPT } from '@/lib/theme';
+import { ThemeRestore } from '@/components/layout/theme-restore';
 import { AudienceBeacon } from '@/components/analytics/audience-beacon';
 import {
   SITE_NAME,
@@ -89,13 +91,6 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
-// Applies the theme before paint (anti-flash). The theme is a visual
-// preference with no SEO stakes -> localStorage is legitimate here.
-// Without a SAVED preference, the system's decides
-// (`prefers-color-scheme`): measured on 27/09, a browser set to dark
-// arrived in light mode until it had touched the toggle.
-const themeInit = `(function(){try{var t=localStorage.getItem('dt-theme');var d=t?t==='dark':window.matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.setAttribute('data-theme',d?'dark':'light');}catch(e){document.documentElement.setAttribute('data-theme','light');}})();`;
-
 // Safety net for browsers without JavaScript (F-05, low bandwidth): the
 // animation primitives set `opacity:0` as an inline style server-side. With no
 // script to animate them, the content stays invisible — measured before the
@@ -149,7 +144,7 @@ export default async function LocaleLayout({
         className={fontVariables(locale)}
       >
         <head>
-          <script dangerouslySetInnerHTML={{ __html: themeInit }} />
+          <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
           {/* Hides the server-rendered cookie banner before paint when a
               choice is already stored (QA PERF-003). */}
           <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
@@ -164,6 +159,9 @@ export default async function LocaleLayout({
           />
         </head>
         <body className="flex min-h-dvh flex-col">
+          {/* The head script does not survive a client-rendered <html>
+              (404 thrown from a dynamic page): this puts the theme back. */}
+          <ThemeRestore />
           <IntlClientProvider
             locale={locale}
             messages={messages}

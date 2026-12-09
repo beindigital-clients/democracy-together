@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { SESSIONS } from './_sessions';
+import { adminEntryName } from './_admin-nav';
 
 // F-26 — Back office: the 13 screens, reached through the tab bar.
 // Until now only one was visited; the other 12 could break (renamed
@@ -106,10 +107,7 @@ test.describe('parcours des onglets (session admin partagée)', () => {
 
     for (const screen of SCREENS) {
       await tabs
-        .getByRole('link', {
-          name: `${screen.nav} (Administration)`,
-          exact: true,
-        })
+        .getByRole('link', { name: adminEntryName(screen.nav) })
         .click();
       await expect(page).toHaveURL(
         new RegExp(`${screen.path.replace('/fr', '')}$`),
@@ -119,10 +117,7 @@ test.describe('parcours des onglets (session admin partagée)', () => {
       ).toBeVisible();
       // the current tab is indicated (and only it)
       await expect(
-        tabs.getByRole('link', {
-          name: `${screen.nav} (Administration)`,
-          exact: true,
-        }),
+        tabs.getByRole('link', { name: adminEntryName(screen.nav) }),
       ).toHaveAttribute('aria-current', 'page');
     }
   });
@@ -141,10 +136,7 @@ test.describe('cloisonnement par rôle (session modérateur partagée)', () => {
     ).toBeVisible();
 
     for (const screen of SCREENS) {
-      const tab = tabs.getByRole('link', {
-        name: `${screen.nav} (Administration)`,
-        exact: true,
-      });
+      const tab = tabs.getByRole('link', { name: adminEntryName(screen.nav) });
       if (screen.min === 'moderateur') {
         await expect(tab).toBeVisible();
       } else {

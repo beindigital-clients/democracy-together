@@ -1,19 +1,21 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useQuery } from 'convex/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Search } from 'lucide-react';
 import { api } from '@convex/_generated/api';
 import { Link, useRouter } from '@/i18n/navigation';
 import { vocabulary } from '@/i18n/vocabulary';
+import { resolveLocale } from '@/i18n/locale';
 import { hitFlag, hitLangAttrs, hitMeta } from '@/lib/search';
 import { Button } from '@/components/ui/button';
 
 // Search in a modal (command palette) — avoids a page jump: open with
 // ⌘K / Ctrl+K or a click, search live (reactive Convex query) and
 // display the results in the panel. The content covered live is that of
-// the Convex search REGISTRY (publications, members, Tribune,
+// the Convex search REGISTRY (publications, members, events, Tribune,
 // experts… — convex/lib/searchSources.ts), rendered section by section
 // without knowing anything about the tables; "Voir tous les résultats" leads
 // to /recherche, which adds news, filters and the rest.
@@ -106,6 +108,10 @@ export function SearchDialog() {
   const [active, setActive] = useState(0);
 
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Element that had the focus when the palette opened: the trigger after a
+  // click, whatever the person was on after ⌘K / Ctrl+K. Below 1120 px the
+  // trigger is hidden, so returning the focus to it would drop it on <body>.
+  const returnFocusRef = useRef<HTMLElement | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -113,7 +119,7 @@ export function SearchDialog() {
   const enabled = dq.length >= 2;
   const results = useQuery(
     api.search.globalSearch,
-    enabled ? { q: dq } : 'skip',
+    enabled ? { q: dq, locale: resolveLocale(locale) } : 'skip',
   );
   // `dq` is in the key: the timer restarts on each new search,
   // even if the previous one was already pending.
@@ -164,9 +170,22 @@ export function SearchDialog() {
     setActive(0);
   }, []);
 
+  const openPalette = useCallback(() => {
+    // A second ⌘K while open must keep the element captured on the first
+    // one: the focus is in the palette, which unmounts on close.
+    if (panelRef.current?.contains(document.activeElement)) return;
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement &&
+      document.activeElement !== document.body
+        ? document.activeElement
+        : null;
+    setOpen(true);
+  }, []);
+
   const close = useCallback(() => {
     reset();
-    triggerRef.current?.focus();
+    (returnFocusRef.current ?? triggerRef.current)?.focus();
+    returnFocusRef.current = null;
   }, [reset]);
 
   // Global shortcut ⌘K / Ctrl+K.
@@ -174,12 +193,12 @@ export function SearchDialog() {
     function onKey(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
-        setOpen(true);
+        openPalette();
       }
     }
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, []);
+  }, [openPalette]);
 
   // Escape + focus trap + scroll lock when the modal is open.
   useEffect(() => {
@@ -207,11 +226,13 @@ export function SearchDialog() {
       }
     }
     document.addEventListener('keydown', onKey);
+    // Restore whatever lock was there before (e.g. the mobile nav's).
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     inputRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
   }, [open, close]);
 
@@ -241,71 +262,76 @@ export function SearchDialog() {
         type="button"
         variant="subtle"
         size="icon-md"
-        onClick={() => setOpen(true)}
+        onClick={openPalette}
         aria-label={tn('search')}
         aria-haspopup="dialog"
       >
         <Search className="size-[18px]" aria-hidden="true" />
       </Button>
 
-      {open ? (
-        <div className="fixed inset-0 z-[60]">
-          <button
-            type="button"
-            aria-hidden="true"
-            tabIndex={-1}
-            onClick={close}
-            className="absolute inset-0 h-full w-full cursor-default bg-ink/30 backdrop-blur-sm"
-          />
-          <div
-            ref={panelRef}
-            role="dialog"
-            aria-modal="true"
-            aria-label={t('title')}
-            className="absolute inset-x-4 top-[12vh] z-10 mx-auto max-w-xl overflow-hidden rounded-lg border border-line bg-paper shadow-pop sm:inset-x-0"
-          >
-            <div className="flex items-center gap-2.5 border-b border-line px-4">
-              <Search
-                className="h-[18px] w-[18px] shrink-0 text-muted"
+      {/* PORTALED to <body> (QA INT-007). The trigger lives in the header's
+          desktop cluster, `hidden` below 1120 px: rendered in place, the
+          modal opened by ⌘K / Ctrl+K inherited that `display: none` and was
+          an invisible, focus-less dialog that still locked the scroll. */}
+      {open
+        ? createPortal(
+            <div className="fixed inset-0 z-[60]">
+              <button
+                type="button"
                 aria-hidden="true"
+                tabIndex={-1}
+                onClick={close}
+                className="absolute inset-0 h-full w-full cursor-default bg-ink/30 backdrop-blur-sm"
               />
-              <input
-                ref={inputRef}
-                type="search"
-                value={q}
-                onChange={(e) => setQ(e.target.value)}
-                onKeyDown={onInputKey}
-                placeholder={t('placeholder')}
-                aria-label={t('placeholder')}
-                // NON-visible label: `title` makes it readable on hover and meets one
-                // condition of RGAA 11.1.3 (the placeholder disappears while typing).
-                title={t('placeholder')}
-                role="combobox"
-                aria-expanded={hasResults}
-                aria-controls={hasResults ? LISTBOX_ID : undefined}
-                aria-activedescendant={
-                  hasResults ? optionId(active) : undefined
-                }
-                autoComplete="off"
-                // VISIBLE FOCUS (RGAA 10.7). `outline-none` removed the indicator
-                // without putting anything in its place — measured in the 27/09 audit: no
-                // outline, border or shadow on the field that receives focus
-                // on opening. The global outline is back, inset by 3 px: the
-                // panel (`overflow-hidden`) would clip an outer outline.
-                className="h-12 w-full bg-transparent text-[15px] text-ink placeholder:text-muted focus-visible:outline-offset-[-3px]"
-              />
-            </div>
+              <div
+                ref={panelRef}
+                role="dialog"
+                aria-modal="true"
+                aria-label={t('title')}
+                className="absolute inset-x-4 top-[12vh] z-10 mx-auto max-w-xl overflow-hidden rounded-lg border border-line bg-paper shadow-pop sm:inset-x-0"
+              >
+                <div className="flex items-center gap-2.5 border-b border-line px-4">
+                  <Search
+                    className="h-[18px] w-[18px] shrink-0 text-muted"
+                    aria-hidden="true"
+                  />
+                  <input
+                    ref={inputRef}
+                    type="search"
+                    value={q}
+                    onChange={(e) => setQ(e.target.value)}
+                    onKeyDown={onInputKey}
+                    placeholder={t('placeholder')}
+                    aria-label={t('placeholder')}
+                    // NON-visible label: `title` makes it readable on hover and meets one
+                    // condition of RGAA 11.1.3 (the placeholder disappears while typing).
+                    title={t('placeholder')}
+                    role="combobox"
+                    aria-expanded={hasResults}
+                    aria-controls={hasResults ? LISTBOX_ID : undefined}
+                    aria-activedescendant={
+                      hasResults ? optionId(active) : undefined
+                    }
+                    autoComplete="off"
+                    // VISIBLE FOCUS (RGAA 10.7). `outline-none` removed the indicator
+                    // without putting anything in its place — measured in the 27/09 audit: no
+                    // outline, border or shadow on the field that receives focus
+                    // on opening. The global outline is back, inset by 3 px: the
+                    // panel (`overflow-hidden`) would clip an outer outline.
+                    className="h-12 w-full bg-transparent text-[15px] text-ink placeholder:text-muted focus-visible:outline-offset-[-3px]"
+                  />
+                </div>
 
-            {/* RESULTS ANNOUNCEMENT (RGAA 7.5). A live region mounted
+                {/* RESULTS ANNOUNCEMENT (RGAA 7.5). A live region mounted
                 permanently, empty or not: a region created together with its
                 text is not announced reliably. It says what the
                 person does not see — how many results, or why none —
                 without moving focus, which stays in the input. */}
-            <p role="status" className="sr-only">
-              {announcement}
-            </p>
+                <p role="status" className="sr-only">
+                  {announcement}
+                </p>
 
-            {/* ARIA STRUCTURE OF THE LIST (RGAA 7.1). Measured in the 27/09 audit
+                {/* ARIA STRUCTURE OF THE LIST (RGAA 7.1). Measured in the 27/09 audit
                 on the open palette: a `listbox` that contained headings,
                 lists and a paragraph, and options that contained a
                 link — axe "critical" or "serious" violations, invisible
@@ -315,115 +341,121 @@ export function SearchDialog() {
                 an option is no longer a link (Enter or click navigate, as
                 before). The messages (prompt, waiting, no results) live
                 outside it. */}
-            <div className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
-              {!enabled ? (
-                <p className="px-2 py-7 text-center text-sm text-muted">
-                  {t('prompt')}
-                </p>
-              ) : results === undefined ? (
-                <p
-                  className={`px-2 py-7 text-center text-sm ${unavailable ? 'text-ink-soft' : 'text-muted'}`}
-                >
-                  {unavailable ? t('unavailable') : t('loading')}
-                </p>
-              ) : total === 0 ? (
-                <p className="px-2 py-7 text-center text-sm text-ink-soft">
-                  {t('empty', { q: dq })}
-                </p>
-              ) : (
-                <div
-                  id={LISTBOX_ID}
-                  role="listbox"
-                  aria-label={t('title')}
-                  className="flex flex-col gap-4 py-1"
-                >
-                  {sections.map((section, k) => {
-                    const label = vocabulary(t, 'section_', section.source);
-                    return (
-                      <div key={section.source} role="group" aria-label={label}>
-                        {/* Visual heading; the group already carries this name. */}
-                        <div
-                          aria-hidden="true"
-                          className="px-2 pb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted"
-                        >
-                          {label}
-                        </div>
-                        <div className="flex flex-col gap-0.5">
-                          {section.hits.map((hit, j) => {
-                            const i = offsets[k] + j;
-                            const flag = hitFlag(hit);
-                            return (
-                              <SearchOption
-                                key={hit.id}
-                                index={i}
-                                active={i === active}
-                                onHover={setActive}
-                                onPick={() => navigate(hit.path)}
-                              >
-                                {/* Title in its writing language (RGAA 8.7). */}
-                                <span
-                                  {...hitLangAttrs(hit, locale)}
-                                  className="truncate font-medium text-ink"
-                                >
-                                  {hit.title}
-                                </span>
-                                <span className="ms-auto shrink-0 text-[12px] text-muted">
-                                  {/* The flag duplicates the country name. */}
-                                  {flag ? (
-                                    <>
-                                      <span aria-hidden="true">
-                                        {flag}
-                                      </span>{' '}
-                                    </>
-                                  ) : null}
-                                  {hitMeta(hit, {
-                                    library: tl,
-                                    search: t,
-                                    locale,
-                                  })}
-                                </span>
-                              </SearchOption>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    );
-                  })}
+                <div className="max-h-[min(60vh,28rem)] overflow-y-auto p-2">
+                  {!enabled ? (
+                    <p className="px-2 py-7 text-center text-sm text-muted">
+                      {t('prompt')}
+                    </p>
+                  ) : results === undefined ? (
+                    <p
+                      className={`px-2 py-7 text-center text-sm ${unavailable ? 'text-ink-soft' : 'text-muted'}`}
+                    >
+                      {unavailable ? t('unavailable') : t('loading')}
+                    </p>
+                  ) : total === 0 ? (
+                    <p className="px-2 py-7 text-center text-sm text-ink-soft">
+                      {t('empty', { q: dq })}
+                    </p>
+                  ) : (
+                    <div
+                      id={LISTBOX_ID}
+                      role="listbox"
+                      aria-label={t('title')}
+                      className="flex flex-col gap-4 py-1"
+                    >
+                      {sections.map((section, k) => {
+                        const label = vocabulary(t, 'section_', section.source);
+                        return (
+                          <div
+                            key={section.source}
+                            role="group"
+                            aria-label={label}
+                          >
+                            {/* Visual heading; the group already carries this name. */}
+                            <div
+                              aria-hidden="true"
+                              className="px-2 pb-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted"
+                            >
+                              {label}
+                            </div>
+                            <div className="flex flex-col gap-0.5">
+                              {section.hits.map((hit, j) => {
+                                const i = offsets[k] + j;
+                                const flag = hitFlag(hit);
+                                return (
+                                  <SearchOption
+                                    key={hit.id}
+                                    index={i}
+                                    active={i === active}
+                                    onHover={setActive}
+                                    onPick={() => navigate(hit.path)}
+                                  >
+                                    {/* Title in its writing language (RGAA 8.7). */}
+                                    <span
+                                      {...hitLangAttrs(hit, locale)}
+                                      className="truncate font-medium text-ink"
+                                    >
+                                      {hit.title}
+                                    </span>
+                                    <span className="ms-auto shrink-0 text-[12px] text-muted">
+                                      {/* The flag duplicates the country name. */}
+                                      {flag ? (
+                                        <>
+                                          <span aria-hidden="true">
+                                            {flag}
+                                          </span>{' '}
+                                        </>
+                                      ) : null}
+                                      {hitMeta(hit, {
+                                        library: tl,
+                                        search: t,
+                                        locale,
+                                      })}
+                                    </span>
+                                  </SearchOption>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[12px] text-muted">
-              {enabled ? (
-                <Link
-                  href={`/recherche?q=${encodeURIComponent(dq)}`}
-                  onClick={reset}
-                  className="font-medium text-accent-text hover:underline"
-                >
-                  {t('viewAll')}
-                </Link>
-              ) : (
-                <span />
-              )}
-              <span className="hidden items-center gap-3 sm:flex">
-                <span className="flex items-center gap-1">
-                  <kbd className={KBD}>↑</kbd>
-                  <kbd className={KBD}>↓</kbd>
-                  {t('kbdNavigate')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className={KBD}>↵</kbd>
-                  {t('kbdOpen')}
-                </span>
-                <span className="flex items-center gap-1">
-                  <kbd className={KBD}>esc</kbd>
-                  {t('kbdClose')}
-                </span>
-              </span>
-            </div>
-          </div>
-        </div>
-      ) : null}
+                <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-2.5 text-[12px] text-muted">
+                  {enabled ? (
+                    <Link
+                      href={`/recherche?q=${encodeURIComponent(dq)}`}
+                      onClick={reset}
+                      className="font-medium text-accent-text hover:underline"
+                    >
+                      {t('viewAll')}
+                    </Link>
+                  ) : (
+                    <span />
+                  )}
+                  <span className="hidden items-center gap-3 sm:flex">
+                    <span className="flex items-center gap-1">
+                      <kbd className={KBD}>↑</kbd>
+                      <kbd className={KBD}>↓</kbd>
+                      {t('kbdNavigate')}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className={KBD}>↵</kbd>
+                      {t('kbdOpen')}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <kbd className={KBD}>esc</kbd>
+                      {t('kbdClose')}
+                    </span>
+                  </span>
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

@@ -3,7 +3,14 @@ import type { PaginationOptions, PaginationResult } from 'convex/server';
 import type { QueryCtx } from '../_generated/server';
 import type { Doc } from '../_generated/dataModel';
 import { SITE_LOCALES, type SiteLocale } from './locales';
-import { foldForSearch, yearOf } from './searchText';
+import { eventSearchText, foldForSearch, yearOf } from './searchText';
+import { pickText, pickedLocale } from './contenus/i18n';
+import {
+  CODED_EVENTS,
+  CODED_EVENT_CITIES,
+  CODED_EVENT_TITLES,
+} from './contenus/coded/events';
+import { isoDate } from './contenus/time';
 
 // REGISTRY OF GLOBAL SEARCH SOURCES (F-06 / F-34).
 //
@@ -18,7 +25,7 @@ import { foldForSearch, yearOf } from './searchText';
 // withdrawn post therefore cannot come out, whatever the term or filter
 // requested.
 //
-// ADDING A SOURCE (events, replays… — detailed procedure in
+// ADDING A SOURCE (replays… — detailed procedure in
 // docs/backlog/diffusion.md § Registre):
 //   1. in the table: `searchText: v.optional(v.string())` + a
 //      `.searchIndex('search_text', { searchField: 'searchText',
@@ -34,6 +41,7 @@ import { foldForSearch, yearOf } from './searchText';
 export const SEARCH_SOURCES = [
   'publications',
   'organizations',
+  'events',
   'tribune',
   'kohop',
   'experts',
@@ -58,6 +66,8 @@ export const searchHitValidator = v.object({
   country: v.optional(v.string()),
   year: v.optional(v.number()),
   count: v.optional(v.number()),
+  // Day of an event (`YYYY-MM-DD`), formatted on the Next side.
+  date: v.optional(v.string()),
 });
 export type SearchHit = Infer<typeof searchHitValidator>;
 
@@ -143,6 +153,8 @@ type SourceDef = {
     needle: string,
     f: SearchFilters,
     page: SourcePage,
+    // Language of the visitor: picks the title of multilingual content.
+    locale: SiteLocale,
   ) => Promise<PaginationResult<SearchHit>>;
 };
 
@@ -191,6 +203,47 @@ function nameMatches(name: string, needle: string): boolean {
     .every((t) => words.some((w) => w.startsWith(t)));
 }
 
+// EVENTS: the agenda reads the `contentEvents` table, or the hard-coded
+// catalogue as long as the table holds no public event (`loadAgenda`, Next
+// side). The search follows the same rule, so that it finds what the agenda
+// shows. Only PUBLISHED events come out: drafts never, and a cancelled date is
+// left out of the search (it stays on the agenda, marked as such).
+async function hasPublicEvents(ctx: QueryCtx): Promise<boolean> {
+  for (const status of ['published', 'cancelled'] as const) {
+    const row = await ctx.db
+      .query('contentEvents')
+      .withIndex('by_status_and_startsAt', (q) => q.eq('status', status))
+      .first();
+    if (row) return true;
+  }
+  return false;
+}
+
+function codedEventHits(needle: string, loc: SiteLocale): SearchHit[] {
+  return CODED_EVENTS.flatMap((e) => {
+    const title: Partial<Record<SiteLocale, string>> = {};
+    const place: Partial<Record<SiteLocale, string>> = {};
+    for (const l of SITE_LOCALES) {
+      title[l] = CODED_EVENT_TITLES[l][e.slug];
+      place[l] = CODED_EVENT_CITIES[l][e.cityKey];
+    }
+    if (!textMatchesAll(eventSearchText({ title, place }), needle)) return [];
+    const date = isoDate(e.y, e.mo, e.d);
+    return [
+      {
+        source: 'events' as const,
+        id: e.slug,
+        title: pickText(title, loc),
+        path: `/evenements/${e.slug}`,
+        kind: e.type,
+        lang: pickedLocale(title, loc),
+        year: e.y,
+        date,
+      },
+    ];
+  });
+}
+
 const EXPERT_SCAN = 64;
 const EXPERT_MAX = 20;
 
@@ -225,6 +278,46 @@ const SOURCES: Record<SearchSourceKey, SourceDef> = {
           country: o.country,
         }),
       ),
+  },
+
+  events: {
+    filters: [],
+    search: async (ctx, needle, _f, page, loc) => {
+      if (!(await hasPublicEvents(ctx))) {
+        // A few dozen hard-coded events, matched in memory; the cursor is
+        // the offset of the next page, so callers still see `isDone: false`
+        // ("see more") when the matches exceed the page.
+        const all = codedEventHits(needle, loc);
+        const start = Math.max(0, Number(page.cursor ?? 0) || 0);
+        const end = start + page.numItems;
+        return {
+          page: all.slice(start, end),
+          isDone: end >= all.length,
+          continueCursor: String(end),
+        };
+      }
+      return mapPage(
+        await pageOf(
+          ctx.db
+            .query('contentEvents')
+            .withSearchIndex('search_text', (q) =>
+              q.search('searchText', needle).eq('status', 'published'),
+            ),
+          page,
+          needle,
+        ),
+        (e) => ({
+          source: 'events',
+          id: e._id,
+          title: pickText(e.title, loc),
+          path: `/evenements/${e.slug}`,
+          kind: e.type,
+          lang: pickedLocale(e.title, loc),
+          year: Number(e.startDate.slice(0, 4)),
+          date: e.startDate,
+        }),
+      );
+    },
   },
 
   // KOHOP: PUBLISHED contributions only — the stage is part of the index read,
@@ -340,9 +433,10 @@ export async function searchSource(
   needle: string,
   f: SearchFilters,
   page: SourcePage,
+  locale: SiteLocale = 'fr',
 ): Promise<PaginationResult<SearchHit>> {
   if (!sourceAccepts(key, f)) {
     return { page: [], isDone: true, continueCursor: '' };
   }
-  return await SOURCES[key].search(ctx, needle, f, page);
+  return await SOURCES[key].search(ctx, needle, f, page, locale);
 }

@@ -55,7 +55,9 @@ export async function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/70 print:hidden">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6">
+      {/* From xl the account label shows: tighter gaps keep the row inside
+          the 1200px frame in the longest locales (fr, es). */}
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6 xl:gap-4">
         <Link href="/" aria-label={t('homeLabel')} className="shrink-0">
           <Logo />
         </Link>

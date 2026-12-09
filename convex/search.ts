@@ -5,6 +5,7 @@ import {
 } from 'convex/server';
 import { query } from './_generated/server';
 import { searchQuery } from './lib/searchText';
+import { locale as localeValidator } from './lib/locales';
 import {
   SEARCH_SOURCES,
   searchFiltersValidator,
@@ -53,7 +54,12 @@ function lastSegment(path: string): string {
 }
 
 export const globalSearch = query({
-  args: { q: v.string(), filters: v.optional(searchFiltersValidator) },
+  args: {
+    q: v.string(),
+    filters: v.optional(searchFiltersValidator),
+    // Language of the visitor: title of multilingual results (events).
+    locale: v.optional(localeValidator),
+  },
   returns: v.object({
     // GENERIC sections, in registry order: a source added to the
     // registry appears here without touching this function or its contract.
@@ -69,20 +75,27 @@ export const globalSearch = query({
     publications: v.array(legacyPublication),
     organizations: v.array(legacyOrganization),
   }),
-  handler: async (ctx, { q, filters }) => {
+  handler: async (ctx, { q, filters, locale }) => {
     const needle = searchQuery(q);
     if (!needle) return { sections: [], publications: [], organizations: [] };
     const f = filters ?? {};
 
     const sections = await Promise.all(
       SEARCH_SOURCES.map(async (source) => {
-        const r = await searchSource(ctx, source, needle, f, {
-          numItems: LIMIT,
-          cursor: null,
-          // Several sources in the same query: read via `take`, no
-          // pagination (see `pageOf` in convex/lib/searchSources.ts).
-          firstPageOnly: true,
-        });
+        const r = await searchSource(
+          ctx,
+          source,
+          needle,
+          f,
+          {
+            numItems: LIMIT,
+            cursor: null,
+            // Several sources in the same query: read via `take`, no
+            // pagination (see `pageOf` in convex/lib/searchSources.ts).
+            firstPageOnly: true,
+          },
+          locale,
+        );
         return { source, hits: r.page.slice(0, LIMIT), more: !r.isDone };
       }),
     );
@@ -112,10 +125,11 @@ export const searchBySource = query({
     source: searchSourceValidator,
     q: v.string(),
     filters: v.optional(searchFiltersValidator),
+    locale: v.optional(localeValidator),
     paginationOpts: paginationOptsValidator,
   },
   returns: paginationResultValidator(searchHitValidator),
-  handler: async (ctx, { source, q, filters, paginationOpts }) => {
+  handler: async (ctx, { source, q, filters, locale, paginationOpts }) => {
     const needle = searchQuery(q);
     if (!needle) return { page: [], isDone: true, continueCursor: '' };
     // Page size bounded server-side: the client does not set the bound.
@@ -123,6 +137,6 @@ export const searchBySource = query({
       ...paginationOpts,
       numItems: Math.max(1, Math.min(50, paginationOpts.numItems)),
     };
-    return await searchSource(ctx, source, needle, filters ?? {}, opts);
+    return await searchSource(ctx, source, needle, filters ?? {}, opts, locale);
   },
 });

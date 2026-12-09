@@ -49,6 +49,10 @@ import {
 
 // Width of the trigger, reserved while the auth state is unknown.
 const TRIGGER = 'h-9 w-[3.25rem]';
+// The trigger itself only has a MINIMUM width (QA VIS-006): from `xl` it also
+// carries the "Mon compte" label. A fixed 52 px box centred its overflowing
+// content, so the avatar slid over the bell and the label wrapped.
+const TRIGGER_BOX = 'h-9 min-w-[3.25rem] shrink-0';
 
 type Entry = {
   key: string;
@@ -233,7 +237,7 @@ function Trigger() {
     <DropdownMenuTrigger
       className={cn(
         'group inline-flex items-center justify-center gap-1 rounded-pill ps-0.5 pe-1.5 text-ink-soft transition-colors hover:bg-surface-2 hover:text-ink data-[state=open]:bg-surface-2 data-[state=open]:text-ink',
-        TRIGGER,
+        TRIGGER_BOX,
       )}
     >
       {me === undefined ? (
@@ -248,7 +252,9 @@ function Trigger() {
           size={32}
         />
       )}
-      <span className="sr-only xl:not-sr-only xl:ms-1 xl:text-sm xl:font-medium">
+      {/* `xl:not-sr-only` resets `white-space` to normal: nowrap is set again
+          at the same breakpoint, or "A minha conta" wraps on three lines. */}
+      <span className="sr-only xl:not-sr-only xl:ms-1 xl:whitespace-nowrap xl:text-sm xl:font-medium">
         {t('accountMenu')}
       </span>
       <ChevronDown
@@ -277,7 +283,9 @@ export function AccountMenu({
     return (
       <Link
         href="/connexion"
-        className="text-sm text-ink-soft transition-colors hover:text-ink"
+        // One line in every language: "Iniciar sesión" (es) and "Iniciar
+        // sessão" (pt) wrapped in the desktop header (QA VIS-006).
+        className="whitespace-nowrap text-sm text-ink-soft transition-colors hover:text-ink"
       >
         {t('signIn')}
       </Link>

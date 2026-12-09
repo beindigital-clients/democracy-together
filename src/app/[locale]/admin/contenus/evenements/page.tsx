@@ -456,7 +456,7 @@ export default function AdminContentEvents() {
       ) : (
         <div className="mt-6 overflow-hidden rounded-md border border-line">
           <ScrollableRegion label={t('tab_events')}>
-            <table className="w-full border-collapse text-start text-sm">
+            <table className="w-full min-w-[640px] border-collapse text-start text-sm">
               <thead>
                 <tr className="border-b border-line text-[12px] uppercase tracking-[0.04em] text-muted">
                   <th
