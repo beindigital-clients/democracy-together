@@ -184,6 +184,34 @@ describe('roles', () => {
     });
   });
 
+  // QA SEC-004: a contributor replaced the current content of a file another
+  // guest uploaded. Versioning follows the deletion rule: own files only,
+  // a manager any file.
+  it('lets a contributor add a version only to their own uploads', async () => {
+    const { t, writer, boss } = await world();
+    const other = await guestToken(t, 'other@example.test', 'contributor');
+    const theirs = await upload(t, other, 'theirs.pdf');
+    const mine = await upload(t, writer, 'mine.pdf');
+
+    await expect(
+      upload(t, writer, 'theirs.pdf', PDF_V2, { fileId: theirs.fileId }),
+    ).rejects.toThrow(/FORBIDDEN/);
+    const file = await t.run((ctx) => ctx.db.get(theirs.fileId));
+    expect(file?.currentVersion).toBe(1);
+
+    await expect(
+      upload(t, writer, 'mine.pdf', PDF_V2, { fileId: mine.fileId }),
+    ).resolves.toMatchObject({ version: 2 });
+    await expect(
+      upload(t, boss, 'theirs.pdf', PDF_V2, { fileId: theirs.fileId }),
+    ).resolves.toMatchObject({ version: 2 });
+
+    const listing = await t.query(api.cloudFiles.listFolder, { token: writer });
+    expect(
+      Object.fromEntries(listing.files.map((f) => [f.name, f.canVersion])),
+    ).toEqual({ 'mine.pdf': true, 'theirs.pdf': false });
+  });
+
   it('keeps renaming, moving, restoring and the trash for managers', async () => {
     const { t, writer, boss } = await world();
     const { fileId } = await upload(t, writer, 'a.pdf');
