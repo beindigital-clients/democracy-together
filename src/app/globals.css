@@ -268,6 +268,17 @@
   ::selection {
     background: var(--accent-tint);
   }
+  /* The focus colour is ALSO the resting outline colour (QA VIS-005). Set
+     only under `:focus-visible`, it is reached through `transition-colors`,
+     which animates `outline-color` from the resting value: `currentColor`,
+     i.e. the white label of a filled link. Measured on /fr: a white outline
+     on the cream page, ~1.1:1. With no outline style at rest, this colour
+     shows nowhere until focus. */
+  *,
+  ::before,
+  ::after {
+    outline-color: var(--accent-text);
+  }
   :focus-visible {
     outline: 2px solid var(--accent-text);
     outline-offset: 2px;
