@@ -6,6 +6,7 @@ import type { TestConvex } from 'convex-test';
 import schema from './schema';
 import { api, internal } from './_generated/api';
 import { RATE_LIMITS } from './lib/rateLimit';
+import { UNKNOWN_ADDRESS_LIMITS } from './otp';
 
 // ACCOUNT ENUMERATION THROUGH THE SIGN-IN CODE (QA SEC-001).
 //
@@ -125,5 +126,76 @@ describe('Code de connexion — même réponse avec ou sans compte', () => {
         params: { email: STRANGER, code: '000000' },
       }),
     ).rejects.toThrow(/Could not verify code/);
+  });
+});
+
+// GROWTH OF `rateLimits` (security review of SEC-001). Charging each unknown
+// address on its own counter writes one row per DISTINCT address: a script
+// cycling through made-up addresses would grow the table without end. Two
+// bounds: a cap on how many unknown addresses get a counter per hour
+// (global, and per IP block when the deployment knows it), and an hourly
+// purge of the expired `otpSend:` counters.
+const sendCounters = (t: T) =>
+  t.run(async (ctx) =>
+    (await ctx.db.query('rateLimits').collect())
+      .map((r) => r.key)
+      .filter((k) => k.startsWith('otpSend:')),
+  );
+
+describe('Compteurs des adresses inconnues — table bornée', () => {
+  it('au-delà du plafond global, une adresse inconnue ne crée plus de compteur, sans changer la réponse', async () => {
+    const t = await withMember();
+    await t.run((ctx) =>
+      ctx.db.insert('rateLimits', {
+        key: 'form:otpUnknownAddress',
+        count: UNKNOWN_ADDRESS_LIMITS.global.max,
+        windowStart: Date.now(),
+      }),
+    );
+    const known = await askForCode(t, MEMBER);
+    const unknown = await askForCode(t, STRANGER);
+    expect(unknown).toEqual(known);
+    expect(await sendCounters(t)).toEqual([`otpSend:${MEMBER}`]);
+  });
+
+  it('la purge supprime les compteurs otpSend expirés, et eux seuls', async () => {
+    const t = convexTest(schema, modules);
+    const now = Date.now();
+    const old = now - RATE_LIMITS.otpSend.windowMs - 1;
+    await t.run(async (ctx) => {
+      await ctx.db.insert('rateLimits', {
+        key: 'otpSend:ancien@exemple.test',
+        count: 1,
+        windowStart: old,
+      });
+      await ctx.db.insert('rateLimits', {
+        key: 'otpSend:recent@exemple.test',
+        count: 1,
+        windowStart: now,
+      });
+      await ctx.db.insert('rateLimits', {
+        key: 'contact:autre@exemple.test',
+        count: 1,
+        windowStart: old,
+      });
+    });
+    await t.mutation(internal.otp.purgeExpiredSendCounters, {});
+    const keys = await t.run(async (ctx) =>
+      (await ctx.db.query('rateLimits').collect()).map((r) => r.key).sort(),
+    );
+    expect(keys).toEqual([
+      'contact:autre@exemple.test',
+      'otpSend:recent@exemple.test',
+    ]);
+  });
+
+  it('la purge est planifiée', async () => {
+    const { default: crons } = await import('./crons');
+    const jobs = Object.values(
+      (crons as unknown as { crons: Record<string, { name: string }> }).crons,
+    ).map((j) => j.name);
+    expect(jobs.some((n) => /otp.*purgeExpiredSendCounters/.test(n))).toBe(
+      true,
+    );
   });
 });

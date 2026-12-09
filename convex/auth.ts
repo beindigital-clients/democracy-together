@@ -126,8 +126,9 @@ export const signIn = action({
       const email = unknownAddressAtCodeRequest(args, error);
       if (email === null) throw error;
       // Throws RATE_LIMITED past the cap, exactly as a known address does
-      // from `sendVerificationRequest` (convex/otp.ts).
-      await ctx.runMutation(internal.otp.enforceSendRate, { email });
+      // from `sendVerificationRequest`; past the global and per-IP caps on
+      // unknown addresses, it counts nothing (convex/otp.ts).
+      await ctx.runMutation(internal.otp.chargeUnknownAddress, { email });
       return { started: true };
     }
   },

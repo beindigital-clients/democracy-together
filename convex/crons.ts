@@ -59,6 +59,15 @@ crons.cron(
   internal.cloudMaintenance.purgeExpired,
   {},
 );
+// Sign-in code send counters (`otpSend:<address>`) past their one-hour
+// window are deleted: one row per address ever seen would otherwise stay
+// forever (convex/otp.ts). Every hour, minute 47.
+crons.cron(
+  'otp-send-counters-purge',
+  '47 * * * *',
+  internal.otp.purgeExpiredSendCounters,
+  {},
+);
 // Audience measurement: raw events become per-day counters
 // and are deleted — none lives more than a few minutes.
 crons.interval(
