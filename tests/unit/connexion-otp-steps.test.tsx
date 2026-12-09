@@ -60,7 +60,7 @@ describe('Connexion par code — étape du code', () => {
     await reachCodeStep();
     fireEvent.click(screen.getByRole('button', { name: fr.auth.changeEmail }));
     await screen.findByRole('heading', { name: fr.auth.otpTitle });
-    expect(screen.getByLabelText(/^E-mail/).value).toBe(TYPO);
+    expect(screen.getByLabelText<HTMLInputElement>(/^E-mail/).value).toBe(TYPO);
   });
 
   it('relie « code invalide » au champ du code', async () => {
