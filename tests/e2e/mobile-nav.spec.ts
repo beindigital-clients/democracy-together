@@ -13,9 +13,12 @@ const TOGGLE = 'button[aria-controls="mobile-nav"]';
 test('menu mobile : ouvre, navigue, se ferme (F-05)', async ({ page }) => {
   await page.goto('/fr');
   const toggle = page.locator(TOGGLE);
-  // "Le réseau" nav link (-> /le-reseau, QA INT-005). exact:true so as not
-  // to match a longer link containing "réseau".
-  const reseau = page.getByRole('link', { name: 'Le réseau', exact: true });
+  // "Le réseau" nav link (-> /le-reseau, QA INT-005), looked up INSIDE the
+  // mobile panel: the footer links the same page under the same name.
+  // exact:true so as not to match a longer link containing "réseau".
+  const reseau = page
+    .locator('#mobile-nav')
+    .getByRole('link', { name: 'Le réseau', exact: true });
 
   // closed: button present, no accessible "Le réseau" nav link
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
