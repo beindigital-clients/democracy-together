@@ -24,6 +24,7 @@ function clientRenderHtml(children?: React.ReactNode) {
   act(() => {
     root!.render(
       <html>
+        {/* eslint-disable-next-line @next/next/no-head-element -- this test client-renders the whole document, as React does on a 404 */}
         <head />
         <body>{children}</body>
       </html>,
