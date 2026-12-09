@@ -21,7 +21,7 @@ function Page() {
 
 export default function MyProjectsPage() {
   return (
-    <AuthGate className="max-w-3xl">
+    <AuthGate>
       <Page />
     </AuthGate>
   );

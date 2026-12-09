@@ -12,7 +12,7 @@ import { PAGE } from '@/components/programmes/shared';
 function Detail() {
   const params = useParams<{ pairId: string }>();
   const id = params?.pairId;
-  if (!id) return <AuthGateLoading className="max-w-3xl" />;
+  if (!id) return <AuthGateLoading />;
   return (
     <div className={PAGE}>
       <PairDetail pairId={id as Id<'mentorPairs'>} />
@@ -22,7 +22,7 @@ function Detail() {
 
 export default function PairPage() {
   return (
-    <AuthGate className="max-w-3xl">
+    <AuthGate>
       <Detail />
     </AuthGate>
   );

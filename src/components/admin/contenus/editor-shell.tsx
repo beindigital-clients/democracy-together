@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   useActionFeedback,
@@ -120,11 +121,16 @@ export function ConfirmButton({
   const [pending, setPending] = useState(false);
   return (
     <>
+      {/* A destructive action ("Annuler l'événement", "Supprimer") is
+          drawn in the error red, apart from "Modifier" (QA VIS-013). */}
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="min-h-11"
+        className={cn(
+          'min-h-11',
+          destructive && 'text-bar-5 hover:bg-bar-5/10',
+        )}
         onClick={() => setOpen(true)}
       >
         {label}

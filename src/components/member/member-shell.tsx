@@ -190,7 +190,7 @@ function SidebarFallback() {
 export function MemberShell({ children }: { children: ReactNode }) {
   const t = useTranslations('member');
   return (
-    <div className="mx-auto min-h-dvh max-w-[1200px] px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
+    <div className="mx-auto min-h-dvh max-w-(--max) px-4 pb-16 pt-6 sm:px-6 lg:pt-10">
       <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
         {/* NOT sticky, on purpose: with every entry listed, the column is
             taller than a laptop screen, and a sticky column that tall needs

@@ -35,7 +35,7 @@ function Contributions() {
     }).format(ms);
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <MemberPageHeader
         title={t('contributionsTitle')}
         lead={t('contributionsLead')}

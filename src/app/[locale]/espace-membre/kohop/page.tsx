@@ -76,7 +76,7 @@ function KohopAuthorHome() {
   if (me === undefined) return <AuthGateLoading />;
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <MemberPageHeader title={t('authorTitle')} lead={t('authorLead')} />
 
       {!author ? (

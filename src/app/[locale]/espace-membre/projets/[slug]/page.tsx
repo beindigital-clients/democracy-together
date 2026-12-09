@@ -9,7 +9,7 @@ import { PAGE } from '@/components/programmes/shared';
 function Detail() {
   const params = useParams<{ slug: string }>();
   const slug = params?.slug;
-  if (!slug) return <AuthGateLoading className="max-w-3xl" />;
+  if (!slug) return <AuthGateLoading />;
   return (
     <div className={PAGE}>
       <CallApplication slug={slug} />
@@ -19,7 +19,7 @@ function Detail() {
 
 export default function CallApplicationPage() {
   return (
-    <AuthGate className="max-w-3xl">
+    <AuthGate>
       <Detail />
     </AuthGate>
   );

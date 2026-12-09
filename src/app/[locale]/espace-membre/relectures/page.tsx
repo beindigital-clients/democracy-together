@@ -21,7 +21,7 @@ function KohopReviewsHome() {
   if (me === undefined) return <AuthGateLoading />;
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <MemberPageHeader title={t('reviewsTitle')} lead={t('reviewsLead')} />
       {!member ? (
         <p className="mt-8 rounded-md border border-accent-edge bg-accent-tint p-6 text-ink-soft">
