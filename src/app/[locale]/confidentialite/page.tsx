@@ -24,10 +24,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const doc = getLegalContent('confidentialite', locale);
   return {
     title: doc.title,
-    description: doc.intro,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.privacy'),
     alternates: {
       canonical: `${SITE}/${locale}/${PATH}`,
       languages: hreflangFor(PATH),

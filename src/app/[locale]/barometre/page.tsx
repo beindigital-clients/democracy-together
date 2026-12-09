@@ -35,10 +35,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const c = getBarometerContent(resolveLocale(locale));
   return {
     title: c.hero.title,
-    description: c.hero.lead,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.barometer'),
     alternates: {
       canonical: `${SITE}/${locale}/barometre`,
       languages: hreflangFor(`barometre`),

@@ -694,7 +694,7 @@
   },
   "partners": {
     "metaTitle": "Partners & supporters",
-    "metaDescription": "The kinds of partners that bring Democracy Together to life: public institutions, foundations, member think tanks, media and technical partners. What each one gives and gets.",
+    "metaDescription": "Public institutions, foundations, member think tanks, media and technical partners: who keeps Democracy Together going, what each gives and gets.",
     "eyebrow": "Support the network",
     "title": "Partners & supporters",
     "lead": "Democracy Together is a commons: it moves forward thanks to the people and organisations that carry it. Here are the main families of partners, what they bring to the network and what they get from it — with no hierarchy and no exclusivity.",
@@ -4726,5 +4726,17 @@
     "summaryRetry": "Run the summary again",
     "summaryRetried": "Summary restarted.",
     "summaryRetryErr": "The summary could not be restarted."
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Democracy Together is an international network of think tanks from Africa, Europe and beyond: aggregating analysis, sharing one voice, building capacity.",
+      "barometer": "A composite Africa-Europe index built from open-licence sources: published methodology, citable open datasets, an independent scientific committee.",
+      "events": "An annual summit in Paris, open thematic webinars and regional workshops in Dakar and Brussels: the network's gatherings, upcoming and on replay.",
+      "membership": "Think tanks and researchers from Africa, Europe and beyond: apply to join Democracy Together. Our committee reviews every application.",
+      "cercle": "The Circle brings together people who support Democracy Together: they follow our news, run a local base, or help find contributors for KOHOP.",
+      "privacy": "What personal data Democracy Together processes, why, and what your rights are under the General Data Protection Regulation (GDPR).",
+      "accessibility": "Accessibility statement for the Democracy Together website in all its languages, under Article 47 of French Act No. 2005-102 of 11 February 2005.",
+      "legal": "Legal notice of the Democracy Together website: its publisher and host, as required by French Act No. 2004-575 of 21 June 2004."
+    }
   }
 }

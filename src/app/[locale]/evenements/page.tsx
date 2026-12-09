@@ -36,10 +36,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const L = getEventsLabels(resolveLocale(locale));
   return {
     title: L.hero.title,
-    description: L.hero.lead,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.events'),
     alternates: {
       canonical: `${SITE}/${locale}/evenements`,
       languages: hreflangFor(`evenements`),

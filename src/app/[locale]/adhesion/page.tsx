@@ -19,10 +19,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const t = await getTranslations({ locale, namespace: 'membership' });
   return {
     title: t('title'),
-    description: t('subtitle'),
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.membership'),
     alternates: {
       canonical: `${SITE}/${locale}/adhesion`,
       languages: hreflangFor(`adhesion`),

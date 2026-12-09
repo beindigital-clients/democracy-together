@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { hreflangFor } from '@/lib/seo';
-import { setRequestLocale } from 'next-intl/server';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getLegalContent } from '@/lib/legal-content';
 import { LegalDocument } from '@/components/legal/legal-document';
 
@@ -13,10 +13,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const doc = getLegalContent('accessibilite', locale);
   return {
     title: doc.title,
-    description: doc.intro,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.accessibility'),
     alternates: {
       canonical: `${SITE}/${locale}/${PATH}`,
       languages: hreflangFor(PATH),

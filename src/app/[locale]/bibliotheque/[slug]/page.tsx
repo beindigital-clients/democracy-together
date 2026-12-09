@@ -22,6 +22,7 @@ import {
 import {
   alternatesFor,
   articleOpenGraph,
+  clampDescription,
   jsonLdScript,
   publicationJsonLd,
   SITE_URL,
@@ -69,15 +70,17 @@ export async function generateMetadata({
   );
   if (!pub) return {};
   const url = `${SITE_URL}/${locale}/bibliotheque/${slug}`;
+  // The abstract can run to several hundred characters: cut at 160 (QA SEO-003).
+  const description = clampDescription(pub.abstract);
   return {
     title: pub.title,
-    description: pub.abstract,
+    description,
     // og:type `article` (QA SEO-002): a publication is an article, not a
     // website home. See `articleOpenGraph` for why the block is complete.
     openGraph: articleOpenGraph({
       locale,
       title: pub.title,
-      description: pub.abstract,
+      description,
       url,
       publishedTime: new Date(pub.publishedAt).toISOString(),
       authors: pub.authors.map((a) => a.name),
