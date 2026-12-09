@@ -43,8 +43,11 @@ const MOIS_VIDE = '2026-07';
 // "Vue liste" toggle point to `/fr/evenements` (no trailing slash), those
 // of the monthly navigation contain `calendrier`. Selection by ADDRESS
 // rather than by class: the layout may move, the address of an event page
-// is a contract.
-const PASTILLES = 'a[href^="/fr/evenements/"]:not([href*="calendrier"])';
+// is a contract. `:visible`: the month's events are also rendered as a list
+// for small screens (QA VIS-002), hidden from `sm` up — only what the
+// visitor sees is counted.
+const PASTILLES =
+  'a[href^="/fr/evenements/"]:not([href*="calendrier"]):visible';
 
 // Day of the cell containing this event.
 //

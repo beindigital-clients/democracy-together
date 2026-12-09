@@ -17,11 +17,18 @@ function dayCells(grid: ReturnType<typeof buildMonthGrid>) {
 }
 
 describe('buildMonthGrid — forme de la grille', () => {
-  it('produit toujours 6 semaines de 7 cases (42 au total)', () => {
-    const grid = buildMonthGrid(2026, 2);
-    expect(grid.weeks).toHaveLength(6);
-    for (const week of grid.weeks) expect(week).toHaveLength(7);
-    expect(allCells(grid)).toHaveLength(42);
+  it('produit des semaines de 7 cases, sans semaine entièrement vide (VIS-002)', () => {
+    // December 2026 starts on a Tuesday: 1 + 31 cells = 5 weeks, not 6.
+    const dec = buildMonthGrid(2026, 12);
+    expect(dec.weeks).toHaveLength(5);
+    for (const week of dec.weeks) {
+      expect(week).toHaveLength(7);
+      expect(week.some((c) => c.day !== null)).toBe(true);
+    }
+    // February 2027 starts on a Monday: exactly 4 weeks.
+    expect(buildMonthGrid(2027, 2).weeks).toHaveLength(4);
+    // August 2026 starts on a Saturday: 5 + 31 cells need 6 weeks.
+    expect(buildMonthGrid(2026, 8).weeks).toHaveLength(6);
   });
 
   it('renvoie year/month tels que fournis (base 1)', () => {
@@ -71,9 +78,9 @@ describe('buildMonthGrid — offset du 1er jour (lundi=0)', () => {
   it('place les cases vides AVANT le 1er et APRÈS le dernier jour', () => {
     const grid = buildMonthGrid(2026, 2); // 28 jours, offset 6
     const cells = allCells(grid);
-    // 6 leading empty cells + 28 days + empty remainder = 42
+    // 6 leading empty cells + 28 days + 1 trailing empty cell = 5 weeks
     const nullCount = cells.filter((c) => c.day === null).length;
-    expect(nullCount).toBe(42 - 28);
+    expect(nullCount).toBe(35 - 28);
     // The very last cell of the month (28) followed by null cells.
     const idx28 = cells.findIndex((c) => c.day === 28);
     expect(cells.slice(idx28 + 1).every((c) => c.day === null)).toBe(true);
