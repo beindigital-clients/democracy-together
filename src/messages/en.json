@@ -3302,7 +3302,6 @@
     "createDone": "Account created, welcome email sent.",
     "createExisting": "This account already existed: welcome email sent again, role unchanged.",
     "createNoEmail": "Warning: no email provider is configured, the email will not be sent.",
-    "createError": "Creation failed. Check the address.",
     "colStatus": "Status",
     "colActions": "Actions",
     "statusActive": "Active",
@@ -3341,7 +3340,9 @@
     "reset2faConfirmBody": "Their device and backup codes will be removed. Verify their identity through another channel before continuing: this is how an account is taken back.",
     "reset2faConfirm": "Reset",
     "feedbackReset2fa": "Two-factor authentication reset for {name}.",
-    "organizationLead": "Your affiliation with network organisations, their members and their directory entry."
+    "organizationLead": "Your affiliation with network organisations, their members and their directory entry.",
+    "createEmailRequired": "Enter an email address.",
+    "createEmailInvalid": "This email address is not valid."
   },
   "twoFactor": {
     "loading": "Loading…",

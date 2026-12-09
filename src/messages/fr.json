@@ -3302,7 +3302,6 @@
     "createDone": "Compte créé, e-mail d'accueil envoyé.",
     "createExisting": "Ce compte existait déjà : e-mail d'accueil renvoyé, rôle inchangé.",
     "createNoEmail": "Attention : aucun fournisseur d'e-mail n'est configuré, l'e-mail ne partira pas.",
-    "createError": "La création a échoué. Vérifiez l'adresse.",
     "colStatus": "Statut",
     "colActions": "Actions",
     "statusActive": "Actif",
@@ -3341,7 +3340,9 @@
     "reset2faConfirmBody": "Son appareil et ses codes de secours seront retirés, et ses sessions devront présenter un nouveau code. Vérifiez son identité par un autre canal avant de continuer : c'est la voie de reprise d'un compte.",
     "reset2faConfirm": "Réinitialiser",
     "feedbackReset2fa": "Double authentification de {name} réinitialisée.",
-    "organizationLead": "Votre rattachement aux organisations du réseau, leurs membres et leur fiche dans l'annuaire."
+    "organizationLead": "Votre rattachement aux organisations du réseau, leurs membres et leur fiche dans l'annuaire.",
+    "createEmailRequired": "Saisissez une adresse e-mail.",
+    "createEmailInvalid": "Cette adresse e-mail n’est pas valide."
   },
   "twoFactor": {
     "loading": "Chargement…",

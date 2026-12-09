@@ -3302,7 +3302,6 @@
     "createDone": "Conta criada, e-mail de boas-vindas enviado.",
     "createExisting": "Esta conta já existia: e-mail de boas-vindas reenviado, função inalterada.",
     "createNoEmail": "Atenção: nenhum fornecedor de e-mail está configurado, o e-mail não será enviado.",
-    "createError": "A criação falhou. Verifique o endereço.",
     "colStatus": "Estado",
     "colActions": "Ações",
     "statusActive": "Ativa",
@@ -3341,7 +3340,9 @@
     "reset2faConfirmBody": "O seu dispositivo e os seus códigos de recuperação serão removidos. Verifique a identidade por outro canal antes de continuar: é a via de recuperação de uma conta.",
     "reset2faConfirm": "Repor",
     "feedbackReset2fa": "Autenticação de dois fatores de {name} reposta.",
-    "organizationLead": "A sua ligação às organizações da rede, os seus membros e a respetiva ficha no diretório."
+    "organizationLead": "A sua ligação às organizações da rede, os seus membros e a respetiva ficha no diretório.",
+    "createEmailRequired": "Introduza um endereço de e-mail.",
+    "createEmailInvalid": "Este endereço de e-mail não é válido."
   },
   "twoFactor": {
     "loading": "A carregar…",

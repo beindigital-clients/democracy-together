@@ -3302,7 +3302,6 @@
     "createDone": "Cuenta creada, correo de bienvenida enviado.",
     "createExisting": "Esta cuenta ya existía: correo de bienvenida reenviado, rol sin cambios.",
     "createNoEmail": "Atención: no hay ningún proveedor de correo configurado, el correo no se enviará.",
-    "createError": "La creación ha fallado. Compruebe la dirección.",
     "colStatus": "Estado",
     "colActions": "Acciones",
     "statusActive": "Activa",
@@ -3341,7 +3340,9 @@
     "reset2faConfirmBody": "Se retirarán su dispositivo y sus códigos de respaldo. Verifique su identidad por otro canal antes de continuar: es la vía para recuperar una cuenta.",
     "reset2faConfirm": "Restablecer",
     "feedbackReset2fa": "Autenticación en dos pasos de {name} restablecida.",
-    "organizationLead": "Su vinculación con las organizaciones de la red, sus miembros y su ficha en el directorio."
+    "organizationLead": "Su vinculación con las organizaciones de la red, sus miembros y su ficha en el directorio.",
+    "createEmailRequired": "Introduzca una dirección de correo electrónico.",
+    "createEmailInvalid": "Esta dirección de correo electrónico no es válida."
   },
   "twoFactor": {
     "loading": "Cargando…",
