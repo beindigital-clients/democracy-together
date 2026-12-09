@@ -121,7 +121,7 @@ export function MemberDashboard() {
                 <TribuneSummary />
               </Block>
               {/* Dues are a member's business, not the team's: the same
-                  rule as the navigation's "Adhésion et paiements". */}
+                  rule as the navigation's "Cotisations et dons". */}
               {staff ? null : (
                 <Block>
                   <MembershipCard />
