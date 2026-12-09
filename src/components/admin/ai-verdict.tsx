@@ -8,6 +8,7 @@ import type { Id } from '@convex/_generated/dataModel';
 import { Badge } from '@/components/ui/badge';
 import { vocabulary } from '@/i18n/vocabulary';
 import { Button } from '@/components/ui/button';
+import { AiAnalysisError } from '@/components/admin/ai-analysis-error';
 
 // AI OPINION IN THE MODERATION QUEUE.
 //
@@ -92,9 +93,7 @@ function AiVerdictDetails({
         </p>
       ) : null}
       {review.error ? (
-        <p className="mt-2 text-xs text-muted">
-          {t('aiTestError', { code: review.error })}
-        </p>
+        <AiAnalysisError error={review.error} className="mt-2" />
       ) : null}
 
       {signals.length > 0 ? (

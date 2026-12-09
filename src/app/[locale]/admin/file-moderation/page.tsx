@@ -29,6 +29,7 @@ import { STATUS_BADGE } from '@/components/tribune/my-posts';
 import { PUB_THEMES } from '@/lib/publications';
 import { intlLocale } from '@/i18n/locale';
 import { vocabulary } from '@/i18n/vocabulary';
+import { AiAnalysisError } from '@/components/admin/ai-analysis-error';
 
 // UNIFIED TRIBUNE MODERATION QUEUE (F-45, F-49) — moderator and
 // above (Convex guard: `requireNetworkRole(ctx, 'moderateur')`).
@@ -436,9 +437,7 @@ function ItemDetail({ selected }: { selected: Selected }) {
                     </p>
                   ) : null}
                   {h.ai.error ? (
-                    <p className="mt-1 text-xs text-muted">
-                      {ta('aiTestError', { code: h.ai.error })}
-                    </p>
+                    <AiAnalysisError error={h.ai.error} className="mt-1" />
                   ) : null}
                   <ul className="mt-2 space-y-1">
                     {h.ai.findings
