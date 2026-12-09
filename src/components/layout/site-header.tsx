@@ -11,8 +11,9 @@ import { MobileNav } from './mobile-nav';
 import { NavLinks } from './nav-links';
 import { SearchDialog } from './search-dialog';
 
-// Grouped in pairs, in the order of the home page: who we are (about,
-// members), what the network produces (analyses, barometer), what is
+// Grouped in pairs, in the order of the home page: who we are (about, the
+// network of member think tanks — labelled "Le réseau" after its page, not
+// "Membres", which read as the people directory, QA INT-005), what the network produces (analyses, barometer), what is
 // happening (news, events), then the youth programme. "Actualités" used to
 // come third, between the members and the analyses, two entries away from
 // "Événements".

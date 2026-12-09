@@ -6,6 +6,7 @@ import { ThemeToggle } from './theme-toggle';
 
 export function SiteFooter() {
   const t = useTranslations('footer');
+  const tNav = useTranslations('nav');
   // SERVER component (no 'use client' here nor in the layout that mounts it):
   // the year is that of the RENDER, no longer a constant to re-edit every
   // January (issue #36). `CopyrightYear` reuses it as is on the first client
@@ -23,6 +24,9 @@ export function SiteFooter() {
         // the visitor to find the section — on an element present on
         // every page, and a long page on mobile. The anchors (and the
         // focus that follows them) are set in `a-propos/page.tsx`.
+        // The member think tanks, under the header's own label (QA INT-005):
+        // the footer did not link this page at all.
+        ['/le-reseau', tNav('network')],
         ['/a-propos#vision', t('col1a')],
         ['/a-propos#gouvernance', t('col1b')],
         ['/a-propos#fondateurs', t('col1c')],

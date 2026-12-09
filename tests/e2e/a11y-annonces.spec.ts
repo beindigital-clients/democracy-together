@@ -134,7 +134,7 @@ test.describe('arbre d’accessibilité', () => {
         - link "Democracy Together — accueil"
         - navigation:
           - link "À propos"
-          - link "Membres"
+          - link "Le réseau"
           - link "Bibliothèque"
           - link "Baromètre"
           - link "Actualités"
