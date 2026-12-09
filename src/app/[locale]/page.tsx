@@ -43,8 +43,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const c = getHomeContent(resolveLocale(locale));
+  const loc = resolveLocale(locale);
+  const c = getHomeContent(loc);
+  const tSeo = await getTranslations({ locale: loc, namespace: 'seo' });
   return {
+    // A title of its own, per language (QA SEO-005): the layout default is
+    // the bare site name, which the five home pages and the 404 shared.
+    // `absolute` skips the "%s · Democracy Together" template, since the
+    // title already starts with the site name.
+    title: { absolute: tSeo('homeTitle') },
     description: c.hero.lead,
     alternates: {
       canonical: `${SITE}/${locale}`,

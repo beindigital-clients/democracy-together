@@ -1,5 +1,28 @@
+import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
+import { resolveLocale } from '@/i18n/locale';
+
+// Title of EVERY localized 404 (QA SEO-005). When Next renders a not-found
+// boundary — `notFound()` from a route, or the proxy's 404 rewrite to
+// `/<locale>/introuvable` — it resolves the metadata of the deepest
+// `not-found` module, not the page's. Without this export the 404 carried
+// the layout default: the bare site name, the same as the five home pages.
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({
+    locale: resolveLocale(locale),
+    namespace: 'errors',
+  });
+  return {
+    title: t('notFoundTitle'),
+    robots: { index: false, follow: true },
+  };
+}
 
 // Localized 404 (audit § 5.1). Without this file, an unknown slug on
 // /bibliotheque/x or /tribune/x showed Next's default 404: in
