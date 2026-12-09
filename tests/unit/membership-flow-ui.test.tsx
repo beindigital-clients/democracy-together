@@ -156,17 +156,14 @@ describe('Équipe — le menu dit où le travail attend', () => {
     return screen.getByRole('navigation', { name: 'Administration' });
   }
 
-  it('une pastille sur « Candidatures », décrite, sans changer le nom du lien', () => {
+  // QA 09/12, A11Y-002: the visible count is part of the link's name (WCAG
+  // 2.5.3), with a hidden word saying what it counts — no separate description.
+  it('une pastille sur « Candidatures », comprise dans le nom du lien', () => {
     const bar = nav({ applications: 3 });
     const link = within(bar).getByRole('link', {
-      name: 'Candidatures (Administration)',
+      name: 'Candidatures 3 en attente (Administration)',
     });
-    expect(link.textContent).toBe('Candidatures3');
-    const describedBy = link.getAttribute('aria-describedby');
-    expect(describedBy).toBeTruthy();
-    expect(document.getElementById(describedBy!)?.textContent).toBe(
-      'En attente : 3',
-    );
+    expect(link.getAttribute('aria-describedby')).toBeNull();
   });
 
   it('rien quand rien n’attend', () => {
