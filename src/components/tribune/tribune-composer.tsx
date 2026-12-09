@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useQuery, useMutation } from 'convex/react';
 import { ConvexError } from 'convex/values';
 import { useLocale, useTranslations } from 'next-intl';
@@ -67,6 +67,14 @@ export function TribuneComposer({
   const [body, setBody] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Errors a field can own (QA INT-009): shown under that field, which is
+  // marked invalid and described by the message. `error` above keeps the
+  // causes no field explains (rate limit, server refusal).
+  const [fieldErrors, setFieldErrors] = useState<{
+    title?: string;
+    body?: string;
+  }>({});
+  const formRef = useRef<HTMLFormElement>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
   // What happens to the post, TOLD to the author (A-11): under
   // pre-moderation (default, F-45), it awaits a moderator's approval; under
@@ -75,6 +83,16 @@ export function TribuneComposer({
   // Post-moderation mode only if the server says so: while waiting for the
   // response, the screen announces the most cautious rule.
   const aPosteriori = policy?.postMode === 'a_posteriori';
+
+  // Opening the composer left focus on <body>: the button that had it was
+  // gone, and a keyboard or screen reader user started from the top of the
+  // page (QA INT-009). Focus goes to the form's first control.
+  useEffect(() => {
+    if (!open) return;
+    formRef.current
+      ?.querySelector<HTMLElement>('button, input, textarea, select')
+      ?.focus();
+  }, [open]);
 
   if (me === undefined) return null;
 
@@ -104,6 +122,7 @@ export function TribuneComposer({
     setFormat(initialFormat);
     setLang(uiLocale);
     setError(null);
+    setFieldErrors({});
   }
 
   function close() {
@@ -153,24 +172,30 @@ export function TribuneComposer({
   const count = body.length;
   const limitReached = count >= bounds.max;
 
+  // Shows the field errors and moves focus to the first faulty field, which
+  // then reads out its label, its invalid state and its message.
+  function showFieldErrors(next: { title?: string; body?: string }) {
+    setFieldErrors(next);
+    const first = next.title ? 'tr-title' : next.body ? 'tr-body' : null;
+    if (first) document.getElementById(first)?.focus();
+  }
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    if (title.trim().length < 4) {
-      setError(t('errTitle'));
-      return;
-    }
     const text = body.trim();
-    if (text.length < bounds.min) {
-      setError(t('errBody'));
-      return;
-    }
+    // Every cause at once, each under its field: the author used to fix the
+    // title only to learn then that the body was too short.
+    const found: { title?: string; body?: string } = {};
+    if (title.trim().length < 4) found.title = t('errTitle');
+    if (text.length < bounds.min) found.body = t('errBody');
     // `maxLength` is not enough: switching from "Analyse" to "Brève" with
     // 12,000 characters already typed truncates nothing (F-46, A-05).
-    if (text.length > bounds.max) {
-      setError(t('errBodyTooLong', { max: bounds.max }));
-      return;
+    else if (text.length > bounds.max) {
+      found.body = t('errBodyTooLong', { max: bounds.max });
     }
+    showFieldErrors(found);
+    if (found.title || found.body) return;
     setPending(true);
     try {
       await create({
@@ -187,17 +212,19 @@ export function TribuneComposer({
       router.refresh();
     } catch (err) {
       const code = errorCode(err);
-      setError(
-        isRateLimited(err)
-          ? t('rateLimited')
-          : code === 'BODY_TOO_LONG'
-            ? t('errBodyTooLong', { max: bounds.max })
-            : code === 'INVALID_BODY'
-              ? t('errBody')
-              : code === 'NOT_INVITED' || code === 'NOT_DEEPENABLE'
-                ? t('errNotDeepenable')
-                : t('errGeneric'),
-      );
+      if (!isRateLimited(err) && code === 'BODY_TOO_LONG') {
+        showFieldErrors({ body: t('errBodyTooLong', { max: bounds.max }) });
+      } else if (!isRateLimited(err) && code === 'INVALID_BODY') {
+        showFieldErrors({ body: t('errBody') });
+      } else {
+        setError(
+          isRateLimited(err)
+            ? t('rateLimited')
+            : code === 'NOT_INVITED' || code === 'NOT_DEEPENABLE'
+              ? t('errNotDeepenable')
+              : t('errGeneric'),
+        );
+      }
     } finally {
       setPending(false);
     }
@@ -205,6 +232,7 @@ export function TribuneComposer({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       // `noValidate`: native validation blocked sending a text
       // longer than the current format's `maxLength` WITHOUT our messages — which is
@@ -267,7 +295,11 @@ export function TribuneComposer({
         label={t('fieldTitle')}
         id="tr-title"
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          setFieldErrors((f) => ({ ...f, title: undefined }));
+        }}
+        error={fieldErrors.title}
         maxLength={160}
         required
       />
@@ -275,7 +307,11 @@ export function TribuneComposer({
         label={t('fieldBody')}
         id="tr-body"
         value={body}
-        onChange={(e) => setBody(e.target.value)}
+        onChange={(e) => {
+          setBody(e.target.value);
+          setFieldErrors((f) => ({ ...f, body: undefined }));
+        }}
+        error={fieldErrors.body}
         rows={format === 'fond' ? 10 : 5}
         // Same limit as `convex/tribune.ts#createPost`, PER FORMAT: beyond it,
         // submission failed without saying why (measured on 27/09 with 21,000

@@ -123,6 +123,13 @@ function compteur() {
   return screen.getByTestId('tr-body-count').textContent;
 }
 
+// The texts that describe a field (`aria-describedby`): its hint, its error.
+function descriptions(field: HTMLElement): string[] {
+  return (field.getAttribute('aria-describedby') ?? '')
+    .split(' ')
+    .map((id) => document.getElementById(id)?.textContent ?? '');
+}
+
 describe('Composer de la Tribune — format calibré (F-46, A-05)', () => {
   it('affiche « n / max » sous le corps, et la borne suit le format', () => {
     openComposer('fr');
@@ -169,7 +176,10 @@ describe('Composer de la Tribune — format calibré (F-46, A-05)', () => {
     );
     // Comparison on `textContent`: the French thousands separator is
     // a narrow no-break space, which `findByText`'s normalizer collapses.
-    expect((await screen.findByRole('alert')).textContent).toBe(
+    // The message is the body field's own error (INT-009).
+    const corps = screen.getByLabelText(fr.tribune.fieldBody);
+    expect(corps.getAttribute('aria-invalid')).toBe('true');
+    expect(descriptions(corps)).toContain(
       message('errBodyTooLong', { max: TRIBUNE_BODY.court.max }),
     );
     expect(createPost).not.toHaveBeenCalled();
@@ -272,5 +282,34 @@ describe('Composer de la Tribune — sort du billet annoncé (A-11, F-45)', () =
       fr.tribune.published,
     );
     policy.postMode = 'a_priori';
+  });
+});
+
+// QA INT-009 — "Prendre la parole": focus fell back to <body> on opening and
+// after an error, and a single global message named one cause at a time,
+// tied to no field. Focus now moves into the form, and each cause is its
+// field's own error (aria-invalid, aria-describedby), the first one focused.
+describe('Composer de la Tribune — focus et erreurs par champ (INT-009)', () => {
+  it('place le focus sur le premier champ à l’ouverture', () => {
+    openComposer('fr');
+    expect(document.activeElement).toBe(
+      screen.getByLabelText(fr.tribune.fieldTheme),
+    );
+  });
+
+  it('relie chaque erreur à son champ et focalise le premier', () => {
+    createPost.mockReset();
+    openComposer('fr');
+    fireEvent.click(
+      screen.getByRole('button', { name: fr.tribune.submitForReview }),
+    );
+    const title = screen.getByLabelText(fr.tribune.fieldTitle);
+    const body = screen.getByLabelText(fr.tribune.fieldBody);
+    expect(title.getAttribute('aria-invalid')).toBe('true');
+    expect(descriptions(title)).toContain(fr.tribune.errTitle);
+    expect(body.getAttribute('aria-invalid')).toBe('true');
+    expect(descriptions(body)).toContain(fr.tribune.errBody);
+    expect(document.activeElement).toBe(title);
+    expect(createPost).not.toHaveBeenCalled();
   });
 });
