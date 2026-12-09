@@ -567,7 +567,7 @@ describe('Cercle mailing — the person answers', () => {
 });
 
 describe('Cercle mailing — the president’s screen and the HTTP unsubscribe', () => {
-  it('stats and contact list are administrator-only and count by status', async () => {
+  it('stats are administrator-only and count by status', async () => {
     fakeResend();
     const t = convexTest(schema, modules);
     await importAddresses(t, ['a', 'b']);
@@ -582,11 +582,6 @@ describe('Cercle mailing — the president’s screen and the HTTP unsubscribe',
       unsubscribed: 0,
     });
     expect(stats.sender.placeholder).toBe(false);
-    const list = await as.query(api.cercleMailing.listContacts, {
-      status: 'pending',
-      paginationOpts: { numItems: 10, cursor: null },
-    });
-    expect(list.page).toHaveLength(1);
     const member = await t.run((ctx) =>
       ctx.db.insert('users', { email: 'm@example.test', role: 'membre' }),
     );
@@ -595,12 +590,7 @@ describe('Cercle mailing — the president’s screen and the HTTP unsubscribe',
         .withIdentity({ subject: `${member}|s` })
         .query(api.cercleMailing.stats, {}),
     ).rejects.toThrow();
-    await expect(
-      t.query(api.cercleMailing.listContacts, {
-        status: 'pending',
-        paginationOpts: { numItems: 10, cursor: null },
-      }),
-    ).rejects.toThrow();
+    await expect(t.query(api.cercleMailing.stats, {})).rejects.toThrow();
   });
 
   it('one-click: POST unsubscribes, GET only redirects (a prefetch must not unsubscribe)', async () => {

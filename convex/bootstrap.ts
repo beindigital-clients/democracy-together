@@ -10,7 +10,7 @@ import { isEmail } from './lib/validation';
 // Bootstrapping of the initial administrator (issue #47).
 //
 // The problem: on a new deployment, NO production path created the
-// first administrator. `users.setRole` and `users.inviteUser` require an admin
+// first administrator. `users.setRole` and `accounts.createAccount` require an admin
 // already signed in, `organizations.reviewApplication` only grants "membre", and
 // `devAdmin.setRoleByEmail` is guarded by AUTH_DEV_OTP — a flag that is not
 // isolated: it opens the ENTIRE development surface (OTP codes written in

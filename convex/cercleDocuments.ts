@@ -113,32 +113,6 @@ export const registerDocument = mutation({
   },
 });
 
-export const removeDocument = mutation({
-  args: { kind: kindValidator, locale: langValidator },
-  returns: v.null(),
-  handler: async (ctx, { kind, locale }) => {
-    const admin = await requireNetworkRole(ctx, 'admin');
-    const rows = await ctx.db
-      .query('cercleDocuments')
-      .withIndex('by_kind_and_locale', (q) =>
-        q.eq('kind', kind).eq('locale', locale),
-      )
-      .take(10);
-    for (const row of rows) {
-      await ctx.storage.delete(row.storageId);
-      await ctx.db.delete(row._id);
-    }
-    if (rows.length > 0) {
-      await recordAudit(ctx, {
-        actorId: admin._id,
-        action: AUDIT.CERCLE_DOCUMENT_REMOVED,
-        targetId: `${kind}:${locale}`,
-      });
-    }
-    return null;
-  },
-});
-
 export const listDocuments = query({
   args: {},
   returns: v.array(
@@ -260,14 +234,4 @@ export const _missingDocuments = internalQuery({
   args: { locales: v.array(langValidator) },
   returns: v.array(v.object({ kind: kindValidator, locale: langValidator })),
   handler: async (ctx, { locales }) => missingImpl(ctx, locales),
-});
-
-/** Same, for the screen (the president sees what to upload). */
-export const missingDocuments = query({
-  args: {},
-  returns: v.array(v.object({ kind: kindValidator, locale: langValidator })),
-  handler: async (ctx) => {
-    await requireNetworkRole(ctx, 'admin');
-    return missingImpl(ctx, ['fr', 'en']);
-  },
 });
