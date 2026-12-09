@@ -929,7 +929,8 @@
       "lockedCta": "Apply for membership",
       "lockedSignIn": "Sign in",
       "lockedBadge": "Members only",
-      "noFileNote": "No file is attached to this publication."
+      "noFileNote": "The document is not online yet. You can already cite this publication.",
+      "fileComing": "Document coming soon"
     },
     "pageNumber": "Page {n}"
   },

@@ -69,11 +69,15 @@ export function RegionGlobe({
   }, []);
 
   const regionRef = useRef<Region>('all');
+  // Asks the canvas effect for one more frame. The globe only draws on demand
+  // (see `requestDraw` below), so a state change must ask for its redraw.
+  const redrawRef = useRef<() => void>(() => {});
   // Writing a ref DURING render breaks concurrent rendering. `regionRef` is only
   // read back in the canvas drawing loop, which runs after
   // commit: updating it in an effect is therefore equivalent here.
   useEffect(() => {
     regionRef.current = region;
+    redrawRef.current();
   }, [region]);
   const byName = useMemo(
     () => new Map(items.map((it) => [it.name, it])),
@@ -136,12 +140,57 @@ export function RegionGlobe({
       const pad = Math.max(12, Math.round(size * 0.06));
       R = size / 2 - pad;
       projection.scale(R).translate([W / 2, H / 2]);
+      requestDraw();
     }
+    // FRAME SCHEDULING (PERF-004). Frames are requested on demand, never in a
+    // permanent loop: the globe draws once per change (resize, theme, region,
+    // hover, drag) and only chains frames while it actually spins. Nothing is
+    // scheduled while the globe is off-screen or the tab is hidden.
+    let raf = 0;
+    // Without IntersectionObserver (old browsers) the globe counts as visible.
+    let onScreen = typeof IntersectionObserver === 'undefined';
+    const canRender = () => onScreen && document.visibilityState !== 'hidden';
+    const spinning = () => rotatingRef.current && !dragging && !hoverName;
+    function frame() {
+      raf = 0;
+      draw();
+      if (spinning() && canRender()) {
+        rotation[0] += 0.16;
+        raf = requestAnimationFrame(frame);
+      }
+    }
+    function requestDraw() {
+      if (raf || !canRender()) return;
+      raf = requestAnimationFrame(frame);
+    }
+    function stopFrames() {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    redrawRef.current = requestDraw;
+
     const ro = new ResizeObserver(resize);
     ro.observe(wrap);
     resize();
 
-    let raf = 0;
+    const io =
+      typeof IntersectionObserver === 'undefined'
+        ? null
+        : new IntersectionObserver((entries) => {
+            const entry = entries[entries.length - 1];
+            if (!entry) return;
+            onScreen = entry.isIntersecting;
+            if (onScreen) requestDraw();
+            else stopFrames();
+          });
+    io?.observe(wrap);
+    function onVisibility() {
+      if (document.visibilityState === 'hidden') stopFrames();
+      else requestDraw();
+    }
+    document.addEventListener('visibilitychange', onVisibility);
+    requestDraw();
+
     function draw() {
       projection.rotate([rotation[0], rotation[1], 0]);
       ctx!.clearRect(0, 0, W, H);
@@ -214,11 +263,7 @@ export function RegionGlobe({
           ctx!.stroke();
         }
       }
-
-      if (rotatingRef.current && !dragging && !hoverName) rotation[0] += 0.16;
-      raf = requestAnimationFrame(draw);
     }
-    raf = requestAnimationFrame(draw);
 
     function pointFromEvent(e: PointerEvent): [number, number] {
       const rect = canvas!.getBoundingClientRect();
@@ -246,6 +291,8 @@ export function RegionGlobe({
       if (name !== hoverName) {
         hoverName = name;
         setSelected(it);
+        // redraw the hover outline; clearing the hover resumes the rotation
+        requestDraw();
       }
     }
 
@@ -269,6 +316,7 @@ export function RegionGlobe({
         rotation[1] = Math.max(-90, Math.min(90, rotation[1] - dy * 0.32));
         lastX = e.clientX;
         lastY = e.clientY;
+        requestDraw();
         // beyond the threshold it's a real drag: clear the selection
         if (moved > TAP_SLOP && hoverName) applySelection(null, null);
         return;
@@ -285,14 +333,17 @@ export function RegionGlobe({
         applySelection(name, it);
       }
       dragging = false;
+      requestDraw(); // resume the rotation after a drag
     }
     function onCancel() {
       // the browser took over the gesture (vertical page scroll):
       // cancel the drag without selecting anything.
       dragging = false;
+      requestDraw();
     }
     function onLeave(e: PointerEvent) {
       dragging = false;
+      requestDraw();
       // mouse: leaving the canvas clears the hover. On touch, the selection
       // from a press must persist (nothing to "un-hover").
       if (e.pointerType === 'mouse') applySelection(null, null);
@@ -308,6 +359,7 @@ export function RegionGlobe({
       land = cssVar('--surface-2') || land;
       stroke = cssVar('--paper') || stroke;
       ink = cssVar('--ink') || ink;
+      requestDraw();
     });
     mo.observe(document.documentElement, {
       attributes: true,
@@ -315,7 +367,10 @@ export function RegionGlobe({
     });
 
     return () => {
-      cancelAnimationFrame(raf);
+      stopFrames();
+      redrawRef.current = () => {};
+      io?.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
       ro.disconnect();
       mo.disconnect();
       canvas.removeEventListener('pointerdown', onDown);

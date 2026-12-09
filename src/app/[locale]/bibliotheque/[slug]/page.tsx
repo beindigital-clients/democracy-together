@@ -15,6 +15,7 @@ import { ViewCounter, ViewsCount } from '@/components/library/view-counter';
 import { DownloadLink } from '@/components/library/download-link';
 import {
   buildCitations,
+  documentAvailability,
   formatLongDate,
   isRegisteredDoi,
 } from '@/lib/publications';
@@ -182,6 +183,8 @@ export default async function PublicationPage({
   // button (it used to fall back to a DOI record that does not exist) — only
   // a note saying so.
   const fileHref = pub.fileUrl;
+  // Open access is only announced when there is a document to open (INT-006).
+  const availability = documentAvailability(pub);
   const langNames = pub.languages
     .map((l) => vocabulary(t, 'langs.', l))
     .join(', ');
@@ -224,9 +227,15 @@ export default async function PublicationPage({
                 <Badge variant="accent">
                   {vocabulary(t, 'themes.', pub.theme)}
                 </Badge>
-                <Badge variant="good" size="label">
-                  {vocabulary(t, 'accessShort.', pub.access)}
-                </Badge>
+                {availability === 'pending' ? (
+                  <Badge variant="pending" size="label">
+                    {td('fileComing')}
+                  </Badge>
+                ) : (
+                  <Badge variant="good" size="label">
+                    {vocabulary(t, 'accessShort.', pub.access)}
+                  </Badge>
+                )}
               </div>
               <h1
                 {...attrs}

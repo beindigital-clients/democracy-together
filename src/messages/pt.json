@@ -929,7 +929,8 @@
       "lockedCta": "Pedir adesão",
       "lockedSignIn": "Iniciar sessão",
       "lockedBadge": "Reservado aos membros",
-      "noFileNote": "Nenhum ficheiro está anexado a esta publicação."
+      "noFileNote": "O documento ainda não está disponível online. Já pode citar esta publicação.",
+      "fileComing": "Documento disponível em breve"
     },
     "pageNumber": "Página {n}"
   },

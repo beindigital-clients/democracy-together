@@ -128,6 +128,22 @@ export function hasActiveFilters(f: LibraryFilters): boolean {
   );
 }
 
+// What the detail page may promise about the document (INT-006). "Open
+// access" is only advertised when a file is attached: an open publication
+// without one (the demo seed, a record awaiting its PDF) is `pending`, so
+// the page says the document is not online yet instead of announcing a
+// download that does not exist. Members-only stays `members` either way.
+export type DocumentAvailability = 'open' | 'members' | 'pending';
+
+export function documentAvailability(pub: {
+  access: string;
+  locked: boolean;
+  fileUrl: string | null;
+}): DocumentAvailability {
+  if (pub.locked || pub.access === 'members') return 'members';
+  return pub.fileUrl ? 'open' : 'pending';
+}
+
 // Month + year in the current language ("Mai 2026" / "May 2026").
 export function formatMonthYear(ts: number, locale: string): string {
   const s = new Intl.DateTimeFormat(intlLocale(locale), {
