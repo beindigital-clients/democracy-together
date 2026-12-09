@@ -3259,7 +3259,11 @@
     "md_typeRefused": "Format not accepted: choose a PNG, JPEG, WebP or GIF image, or a PDF.",
     "md_pickerEmpty": "The media library does not contain any image yet.",
     "md_pickerEmptyLink": "Add an image to the media library",
-    "md_libraryEmpty": "The media library is empty. Add a first item with the form above."
+    "md_libraryEmpty": "The media library is empty. Add a first item with the form above.",
+    "ev_unpublishTitle": "Unpublish “{title}”?",
+    "ev_unpublishBody": "The event goes back to draft: its public page will no longer be available.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# person is registered} other {# people are registered}}: the public page they know will no longer be available. To announce a postponement or a cancellation, use “Cancel the event” instead.",
+    "ev_unpublishCounting": "Checking registrations…"
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",

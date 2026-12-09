@@ -33,6 +33,7 @@ import {
   useRunAction,
 } from '@/components/admin/contenus/editor-shell';
 import { Checkbox } from '@/components/ui/checkbox';
+import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 
 // AGENDA — EDITING (F-52, F-62). Create, edit, publish, unpublish, cancel
 // an event; REGISTRATIONS stay on `/admin/evenements` (moderator
@@ -112,6 +113,67 @@ const THEMES = ['vie-reseau', ...NETWORK_THEMES];
 function optNumber(v: string): number | undefined {
   const n = Number(v);
   return v.trim() && Number.isFinite(n) ? n : undefined;
+}
+
+// UNPUBLISH, CONFIRMED (INT-104). Back to draft takes the public page
+// offline: the people registered then reach a 404 from the link they were
+// given. The dialog says how many they are — counted when it opens — and
+// points to "Annuler l'événement", which keeps the page and tells them.
+function UnpublishButton({
+  id,
+  title,
+  onConfirm,
+}: {
+  id: Id<'contentEvents'>;
+  title: string;
+  onConfirm: () => Promise<unknown>;
+}) {
+  const t = useTranslations('contentAdmin');
+  const [open, setOpen] = useState(false);
+  const [pending, setPending] = useState(false);
+  const count = useQuery(
+    api.contenus.events.registrationCount,
+    open ? { id } : 'skip',
+  );
+  return (
+    <>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        className="min-h-11"
+        onClick={() => setOpen(true)}
+      >
+        {t('unpublish')}
+      </Button>
+      <ConfirmDialog
+        open={open}
+        title={t('ev_unpublishTitle', { title })}
+        description={
+          count === undefined
+            ? t('ev_unpublishCounting')
+            : count > 0
+              ? t('ev_unpublishBodyRegistrants', { count })
+              : t('ev_unpublishBody')
+        }
+        confirmLabel={t('unpublish')}
+        cancelLabel={t('keep')}
+        destructive
+        // Not before the count is known: the decision depends on it.
+        pending={pending || count === undefined}
+        onCancel={() => setOpen(false)}
+        onConfirm={async () => {
+          setPending(true);
+          try {
+            await onConfirm();
+          } finally {
+            setPending(false);
+            setOpen(false);
+          }
+        }}
+      />
+    </>
+  );
 }
 
 export default function AdminContentEvents() {
@@ -543,20 +605,16 @@ export default function AdminContentEvents() {
                             {t('publish')}
                           </Button>
                         ) : (
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="min-h-11"
-                            onClick={() =>
+                          <UnpublishButton
+                            id={r._id}
+                            title={r.title}
+                            onConfirm={() =>
                               run(
                                 () => setStatus({ id: r._id, status: 'draft' }),
                                 t('unpublishedMsg', { title: r.title }),
                               )
                             }
-                          >
-                            {t('unpublish')}
-                          </Button>
+                          />
                         )}
                         {r.status === 'published' ? (
                           <ConfirmButton

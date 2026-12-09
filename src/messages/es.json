@@ -3259,7 +3259,11 @@
     "md_typeRefused": "Formato no admitido: elija una imagen PNG, JPEG, WebP o GIF, o un PDF.",
     "md_pickerEmpty": "La mediateca todavía no contiene ninguna imagen.",
     "md_pickerEmptyLink": "Añadir una imagen a la mediateca",
-    "md_libraryEmpty": "La mediateca está vacía. Añada un primer medio con el formulario de arriba."
+    "md_libraryEmpty": "La mediateca está vacía. Añada un primer medio con el formulario de arriba.",
+    "ev_unpublishTitle": "¿Despublicar «{title}»?",
+    "ev_unpublishBody": "El evento vuelve a borrador: su página pública dejará de estar disponible.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# persona está inscrita} other {# personas están inscritas}}: la página pública que conocen dejará de estar disponible. Para anunciar un aplazamiento o una anulación, use mejor «Cancelar el evento».",
+    "ev_unpublishCounting": "Comprobando las inscripciones…"
   },
   "accounts": {
     "suspendedSignIn": "Esta cuenta está suspendida. Si cree que se trata de un error, póngase en contacto con la secretaría de Democracy Together.",

@@ -260,6 +260,26 @@ export const adminList = query({
   },
 });
 
+// Registrants of one event, for the back office's "Dépublier" confirmation
+// (INT-104): unpublishing sends the public page to 404 for them, so the
+// editor is told how many people that concerns BEFORE confirming. A count
+// only — no personal data — read on demand, when the dialog opens.
+const REGISTRATION_COUNT_MAX = 5000;
+export const registrationCount = query({
+  args: { id: v.id('contentEvents') },
+  returns: v.number(),
+  handler: async (ctx, { id }) => {
+    await requireEditor(ctx);
+    const e = await ctx.db.get(id);
+    if (!e) return 0;
+    const rows = await ctx.db
+      .query('eventRegistrations')
+      .withIndex('by_event_and_email', (q) => q.eq('eventSlug', e.slug))
+      .take(REGISTRATION_COUNT_MAX);
+    return rows.length;
+  },
+});
+
 const editableFields = {
   type: eventType,
   region: eventRegion,
