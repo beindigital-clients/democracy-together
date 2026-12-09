@@ -11,8 +11,17 @@
 
 const FORMULA_START = /^[=+\-@\t\r]/;
 
+// EXCEPT A PLAIN NEGATIVE NUMBER. A refund in the finance export reads
+// "-12.00": with the apostrophe it became text and broke accounting imports.
+// Digits, a leading minus and at most one decimal point cannot run as a
+// formula, so such a value stays a number; anything more is neutralized.
+const PLAIN_NUMBER = /^-?\d+(\.\d+)?$/;
+
 export function csvCell(value: string): string {
-  const safe = FORMULA_START.test(value) ? `'${value}` : value;
+  const safe =
+    FORMULA_START.test(value) && !PLAIN_NUMBER.test(value)
+      ? `'${value}`
+      : value;
   return /[",\r\n;]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
 }
 

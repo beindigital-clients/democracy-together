@@ -1,0 +1,80 @@
+// @vitest-environment happy-dom
+import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
+import { render, screen, cleanup, fireEvent } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
+import fr from '@/messages/fr.json';
+
+// THE "NO ACCOUNT" NOTICE NO LONGER DEPENDS ON A REFUSAL (QA SEC-001).
+//
+// The server now answers a code request for an unknown address exactly as for
+// a known one (`{ started: true }`, convex/auth.ts). The screen used to ask for
+// the "no account for this address" e-mail only when its request failed: with
+// the refusal gone, the owner of an unknown address would hear nothing at all.
+// The screen asks every time; the server alone decides whether a notice goes
+// out (convex/accountNotices.ts), and says nothing back.
+
+afterEach(cleanup);
+
+const calls = vi.hoisted(() => ({
+  signIn: vi.fn(),
+  requestNotice: vi.fn(),
+}));
+
+vi.mock('convex/react', () => ({
+  useMutation: () => calls.requestNotice,
+  useConvexAuth: () => ({ isAuthenticated: false, isLoading: false }),
+}));
+
+vi.mock('@convex-dev/auth/react', () => ({
+  useAuthActions: () => ({ signIn: calls.signIn }),
+}));
+
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>{children}</a>
+  ),
+  useRouter: () => ({ replace: vi.fn(), push: vi.fn() }),
+}));
+
+const { default: OtpSignInPage } =
+  await import('@/app/[locale]/connexion-otp/page');
+
+const ADDRESS = 'quelquun@exemple.test';
+
+beforeEach(() => {
+  calls.signIn.mockReset();
+  calls.requestNotice.mockReset();
+  calls.requestNotice.mockResolvedValue(null);
+});
+
+function askForCode() {
+  render(
+    <NextIntlClientProvider locale="fr" messages={fr}>
+      <OtpSignInPage />
+    </NextIntlClientProvider>,
+  );
+  fireEvent.change(screen.getByLabelText(/^E-mail/), {
+    target: { value: ADDRESS },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Recevoir un code' }));
+}
+
+describe('Connexion par code — avis « aucun compte »', () => {
+  it('est demandé quand le serveur répond « code envoyé »', async () => {
+    calls.signIn.mockResolvedValue({ started: true });
+    askForCode();
+    await screen.findByRole('heading', { name: 'Saisissez le code' });
+    expect(calls.requestNotice).toHaveBeenCalledWith({
+      email: ADDRESS,
+      purpose: 'signin',
+      locale: 'fr',
+    });
+  });
+
+  it("n'est pas demandé quand l'envoi est plafonné", async () => {
+    calls.signIn.mockRejectedValue(new Error('RATE_LIMITED'));
+    askForCode();
+    await screen.findByText(/Trop de codes demandés/);
+    expect(calls.requestNotice).not.toHaveBeenCalled();
+  });
+});

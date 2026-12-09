@@ -20,16 +20,34 @@ import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const source = readFileSync(`${here}auth.ts`, 'utf8');
 
+// Every name the file exports: the destructuring of the `convexAuth()` result,
+// and the `signIn` action re-registered next to it (QA SEC-001, see auth.ts).
+function exportedNames(): string[] {
+  const destructured =
+    /export const \{([^}]*)\} = library;/.exec(source)?.[1] ?? '';
+  const single = [...source.matchAll(/export const (\w+) = /g)].map(
+    (m) => m[1],
+  );
+  return [...destructured.split(',').map((s) => s.trim()), ...single].filter(
+    Boolean,
+  );
+}
+
 describe('convex/auth.ts — exports exigés par Convex Auth', () => {
   it.each(['auth', 'signIn', 'signOut', 'store', 'isAuthenticated'])(
-    '%s figure dans les exports de convexAuth()',
+    '%s figure dans les exports de convex/auth.ts',
     (name) => {
-      const line = /export const \{([^}]*)\} = convexAuth\(/.exec(source)?.[1];
-      expect(
-        line,
-        'la déstructuration de convexAuth() doit exister',
-      ).toBeTruthy();
-      expect(line?.split(',').map((s) => s.trim())).toContain(name);
+      expect(exportedNames()).toContain(name);
     },
   );
+
+  it("n'exporte pas l'action signIn de la bibliothèque sous un autre nom", () => {
+    // A second public sign-in action, unwrapped, would answer NO_SELF_SIGNUP
+    // again for an unknown address.
+    expect(source).not.toMatch(/export const \{[^}]*\bsignIn\b[^}]*\}/);
+    expect(source).not.toMatch(/export\s+\{[^}]*library/);
+    expect(exportedNames().filter((n) => /signIn/i.test(n))).toEqual([
+      'signIn',
+    ]);
+  });
 });

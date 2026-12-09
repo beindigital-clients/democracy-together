@@ -5,7 +5,12 @@ import { internal } from './_generated/api';
 import { internalMutation, internalQuery } from './_generated/server';
 import type { DataModel } from './_generated/dataModel';
 import { sendOtpEmail, type OtpPurpose } from './email';
-import { enforceRateLimit, RATE_LIMITS } from './lib/rateLimit';
+import {
+  callerIpBucket,
+  consumeRateLimit,
+  enforceRateLimit,
+  RATE_LIMITS,
+} from './lib/rateLimit';
 import { locale, type SiteLocale } from './lib/locales';
 import { normalizeEmail } from './lib/onboarding';
 
@@ -117,6 +122,79 @@ export const enforceSendRate = internalMutation({
       key: `otpSend:${email.trim().toLowerCase()}`,
       ...RATE_LIMITS.otpSend,
     });
+  },
+});
+
+// AN UNKNOWN ADDRESS ASKING FOR A SIGN-IN CODE (QA SEC-001, convex/auth.ts).
+//
+// It is charged on the same per-address counter as a known address, so the
+// send cap answers RATE_LIMITED for both after the same number of requests.
+// But each DISTINCT unknown address writes its own `otpSend:` row: a script
+// cycling through made-up addresses would grow `rateLimits` without end. So
+// only so many unknown addresses get a counter per hour, globally and per IP
+// block (when the deployment exposes it) — the same two guards as
+// accountNotices.ts. Past them the address is simply not counted: the caller
+// still gets `{ started: true }`, never a refusal that would set it apart
+// from a known address on its first request.
+const HOUR = 60 * 60 * 1000;
+export const UNKNOWN_ADDRESS_LIMITS = {
+  perIp: { max: 30, windowMs: HOUR },
+  global: { max: 300, windowMs: HOUR },
+} as const;
+
+export const chargeUnknownAddress = internalMutation({
+  args: { email: v.string() },
+  returns: v.null(),
+  handler: async (ctx, { email }) => {
+    const bucket = await callerIpBucket(ctx);
+    const counted =
+      (bucket === null ||
+        (await consumeRateLimit(ctx, {
+          key: `ip:otpUnknownAddress:${bucket}`,
+          ...UNKNOWN_ADDRESS_LIMITS.perIp,
+        }))) &&
+      (await consumeRateLimit(ctx, {
+        key: 'form:otpUnknownAddress',
+        ...UNKNOWN_ADDRESS_LIMITS.global,
+      }));
+    if (!counted) return null;
+    // Throws RATE_LIMITED past the cap, as for a known address.
+    await enforceRateLimit(ctx, {
+      key: `otpSend:${email.trim().toLowerCase()}`,
+      ...RATE_LIMITS.otpSend,
+    });
+    return null;
+  },
+});
+
+// Expired send counters are deleted every hour (convex/crons.ts). A counter
+// past its window is reset on its next use anyway (`consumeRateLimit`), so
+// deleting it changes no limit: it only stops the table from keeping one row
+// per address ever seen. Bounded batches over the `otpSend:` key range,
+// continued in a fresh transaction when a batch is full.
+const PURGE_BATCH = 500;
+
+export const purgeExpiredSendCounters = internalMutation({
+  args: { after: v.optional(v.string()) },
+  returns: v.null(),
+  handler: async (ctx, { after }) => {
+    const cutoff = Date.now() - RATE_LIMITS.otpSend.windowMs;
+    const rows = await ctx.db
+      .query('rateLimits')
+      .withIndex('by_key', (q) =>
+        // ';' is the character right after ':': the range is every `otpSend:` key.
+        q.gt('key', after ?? 'otpSend:').lt('key', 'otpSend;'),
+      )
+      .take(PURGE_BATCH);
+    for (const row of rows) {
+      if (row.windowStart <= cutoff) await ctx.db.delete(row._id);
+    }
+    if (rows.length === PURGE_BATCH) {
+      await ctx.scheduler.runAfter(0, internal.otp.purgeExpiredSendCounters, {
+        after: rows[rows.length - 1].key,
+      });
+    }
+    return null;
   },
 });
 

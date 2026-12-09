@@ -52,6 +52,11 @@ export default function OtpSignInPage() {
     setPending(true);
     try {
       await signIn('otp-signin', { email });
+      // The server answers an unknown address like a known one (QA SEC-001,
+      // convex/auth.ts): success no longer means "there is an account", so
+      // the notice is asked for here too. For an address with an account
+      // the server sends nothing.
+      askForNotice();
       setStep('code');
     } catch (err) {
       if (isSendLimited(err)) {
@@ -62,7 +67,8 @@ export default function OtpSignInPage() {
         // where a known address moved on to the code step: the screen thus
         // revealed who has an account (measured on 27/09). We move to the code
         // step in both cases; the subtitle says "if an account exists", and
-        // an address without one is told so by e-mail.
+        // an address without one is told so by e-mail. Kept for any other
+        // failure (network, a server not yet carrying the fix).
         askForNotice();
         setStep('code');
       }
@@ -83,6 +89,7 @@ export default function OtpSignInPage() {
     setPending(true);
     try {
       await signIn('otp-signin', { email });
+      askForNotice();
       setNotice(t('resendDone'));
     } catch (err) {
       if (isSendLimited(err)) {

@@ -81,3 +81,37 @@ export async function assertMaySignIn(
     throw new ConvexError('ACCOUNT_SUSPENDED');
   }
 }
+
+// SAME ANSWER FOR AN UNKNOWN ADDRESS (QA SEC-001).
+//
+// Asking for a sign-in code (`otp-signin`, no `code` yet) runs
+// `resolveSignInUserId` above, which refuses an unknown address with
+// NO_SELF_SIGNUP. The library lets that refusal reach the caller, while a
+// known address gets `{ started: true }`: the public `auth:signIn` action
+// told anyone who has an account. `convex/auth.ts` catches that one refusal
+// and answers as for a known address, after charging the same per-address
+// send cap (`otp.enforceSendRate`), so the cap cannot tell them apart either.
+// No code is stored and no e-mail goes out for the unknown address: the
+// screen asks for the "no account" notice itself (accountNotices.ts).
+//
+// This function only RECOGNIZES the case: it returns the address when the
+// error is that refusal on a code request, `null` for anything else, which
+// is then rethrown unchanged (password sign-in, code verification, refresh,
+// rate limits, and any other failure).
+export const OTP_SIGN_IN_PROVIDER = 'otp-signin';
+
+export function unknownAddressAtCodeRequest(
+  args: { provider?: string; params?: unknown },
+  error: unknown,
+): string | null {
+  if (args.provider !== OTP_SIGN_IN_PROVIDER) return null;
+  const params = args.params;
+  if (typeof params !== 'object' || params === null) return null;
+  const { email, code } = params as { email?: unknown; code?: unknown };
+  if (code !== undefined || typeof email !== 'string') return null;
+  const refused =
+    error instanceof ConvexError
+      ? error.data === 'NO_SELF_SIGNUP'
+      : error instanceof Error && /\bNO_SELF_SIGNUP\b/.test(error.message);
+  return refused ? email : null;
+}

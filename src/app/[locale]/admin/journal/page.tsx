@@ -13,25 +13,9 @@ import { LoadMore } from '@/components/admin/load-more';
 import { ScrollableRegion } from '@/components/ui/scrollable-region';
 import { intlLocale } from '@/i18n/locale';
 import { Badge } from '@/components/ui/badge';
+import { downloadCsv, toCsv } from '@/lib/csv';
 
 type Row = FunctionReturnType<typeof api.journal.listAuditLog>['page'][number];
-
-// RFC 4180 escaping: a field containing a double quote, a comma, a
-// line break (CR or LF) is wrapped in double quotes; internal double quotes
-// are doubled.
-function csvField(value: string): string {
-  if (/[",\r\n]/.test(value)) {
-    return `"${value.replace(/"/g, '""')}"`;
-  }
-  return value;
-}
-
-function rowsToCsv(headers: string[], rows: string[][]): string {
-  // Lines separated by CRLF (RFC 4180).
-  return [headers, ...rows]
-    .map((cols) => cols.map(csvField).join(','))
-    .join('\r\n');
-}
 
 // Log page size. The server re-caps it: it is indicative.
 const PAGE_SIZE = 50;
@@ -95,20 +79,10 @@ export default function AdminJournal() {
       e.actorName ?? e.actorEmail ?? '',
       e.targetId ?? '',
     ]);
-    const csv = rowsToCsv(headers, data);
-
-    // UTF-8 BOM so that Excel reads accented characters correctly.
-    const blob = new Blob(['﻿', csv], {
-      type: 'text/csv;charset=utf-8',
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `journal-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    URL.revokeObjectURL(url);
+    downloadCsv(
+      `journal-${new Date().toISOString().slice(0, 10)}.csv`,
+      toCsv(headers, data),
+    );
   }
 
   return (
