@@ -494,6 +494,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
         await ctx.db.insert('aiModerationConfig', {
           key: 'default',
           ...DEFAULT_SETTINGS,
+          eligibleTypes: [...DEFAULT_SETTINGS.eligibleTypes],
           mode: 'shadow',
           fallbackModel: undefined,
           version: 1,
