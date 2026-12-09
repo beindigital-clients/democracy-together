@@ -178,7 +178,8 @@
     "reopenDone": "«{title}» vuelve a estar en estudio. Se ha notificado al solicitante.",
     "reopenedOn": "Devuelto a examen el {date}: había sido {previous, select, selected {seleccionado} waitlisted {puesto en lista de espera} other {no seleccionado}}.",
     "previousDecisionNote": "Nota de la decisión anterior:",
-    "callTitleField": "Título de la convocatoria"
+    "callTitleField": "Título de la convocatoria",
+    "errWindowOrder": "El cierre debe ser posterior a la apertura."
   },
   "youthApply": {
     "sectionTitle": "Unirse al hub joven",
@@ -2231,7 +2232,8 @@
     "programme_TOO_MANY_STEPS": "Demasiadas etapas para este itinerario.",
     "programme_NOT_ENROLLED": "Inscríbase primero en el itinerario.",
     "programme_NOT_COMPLETED": "El itinerario aún no está completado.",
-    "programme_RATE_LIMITED": "Demasiadas acciones en poco tiempo. Inténtelo de nuevo en un momento."
+    "programme_RATE_LIMITED": "Demasiadas acciones en poco tiempo. Inténtelo de nuevo en un momento.",
+    "fieldLength": "Introduzca entre {min, number} y {max, number} caracteres."
   },
   "site": {
     "skipToContent": "Ir al contenido",
@@ -3263,7 +3265,9 @@
     "ev_unpublishTitle": "¿Despublicar «{title}»?",
     "ev_unpublishBody": "El evento vuelve a borrador: su página pública dejará de estar disponible.",
     "ev_unpublishBodyRegistrants": "{count, plural, one {# persona está inscrita} other {# personas están inscritas}}: la página pública que conocen dejará de estar disponible. Para anunciar un aplazamiento o una anulación, use mejor «Cancelar el evento».",
-    "ev_unpublishCounting": "Comprobando las inscripciones…"
+    "ev_unpublishCounting": "Comprobando las inscripciones…",
+    "ev_endBeforeStart": "El final debe ser posterior al inicio.",
+    "listTooLong": "Demasiado largo: {items, number} entradas como máximo, de {length, number} caracteres cada una como máximo."
   },
   "accounts": {
     "suspendedSignIn": "Esta cuenta está suspendida. Si cree que se trata de un error, póngase en contacto con la secretaría de Democracy Together.",

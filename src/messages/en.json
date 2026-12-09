@@ -178,7 +178,8 @@
     "reopenDone": "“{title}” is under review again. The applicant has been notified.",
     "reopenedOn": "Put back under review on {date}: it had been {previous, select, selected {selected} waitlisted {put on the waiting list} other {declined}}.",
     "previousDecisionNote": "Note from the previous decision:",
-    "callTitleField": "Call title"
+    "callTitleField": "Call title",
+    "errWindowOrder": "The closing must come after the opening."
   },
   "youthApply": {
     "sectionTitle": "Join the youth hub",
@@ -2231,7 +2232,8 @@
     "programme_TOO_MANY_STEPS": "Too many steps for this path.",
     "programme_NOT_ENROLLED": "Enrol in the path first.",
     "programme_NOT_COMPLETED": "The path is not completed yet.",
-    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment."
+    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment.",
+    "fieldLength": "Enter between {min, number} and {max, number} characters."
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -3263,7 +3265,9 @@
     "ev_unpublishTitle": "Unpublish “{title}”?",
     "ev_unpublishBody": "The event goes back to draft: its public page will no longer be available.",
     "ev_unpublishBodyRegistrants": "{count, plural, one {# person is registered} other {# people are registered}}: the public page they know will no longer be available. To announce a postponement or a cancellation, use “Cancel the event” instead.",
-    "ev_unpublishCounting": "Checking registrations…"
+    "ev_unpublishCounting": "Checking registrations…",
+    "ev_endBeforeStart": "The end must come after the start.",
+    "listTooLong": "Too long: at most {items, number} entries, of at most {length, number} characters each."
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",

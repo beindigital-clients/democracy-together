@@ -178,7 +178,8 @@
     "reopenDone": "أُعيد «{title}» إلى الدراسة. تم إشعار صاحب المشروع.",
     "reopenedOn": "أُعيد إلى الدراسة في {date}: كان قد {previous, select, selected {اختير} waitlisted {وُضع في قائمة الانتظار} other {لم يُختر}}.",
     "previousDecisionNote": "ملاحظة القرار السابق:",
-    "callTitleField": "عنوان الدعوة"
+    "callTitleField": "عنوان الدعوة",
+    "errWindowOrder": "يجب أن يأتي الإغلاق بعد الافتتاح."
   },
   "youthApply": {
     "sectionTitle": "الانضمام إلى فضاء الشباب",
@@ -2231,7 +2232,8 @@
     "programme_TOO_MANY_STEPS": "عدد الخطوات كبير جدًا لهذا المسار.",
     "programme_NOT_ENROLLED": "سجّلوا في المسار أولًا.",
     "programme_NOT_COMPLETED": "لم يكتمل المسار بعد.",
-    "programme_RATE_LIMITED": "إجراءات كثيرة في وقت قصير. حاولوا بعد قليل."
+    "programme_RATE_LIMITED": "إجراءات كثيرة في وقت قصير. حاولوا بعد قليل.",
+    "fieldLength": "أدخل ما بين {min, number} و{max, number} حرفًا."
   },
   "site": {
     "skipToContent": "الانتقال إلى المحتوى",
@@ -3263,7 +3265,9 @@
     "ev_unpublishTitle": "إلغاء نشر «{title}»؟",
     "ev_unpublishBody": "تعود الفعالية إلى المسودة: لن تبقى صفحتها العامة متاحة.",
     "ev_unpublishBodyRegistrants": "{count, plural, one {شخص واحد مسجّل} two {شخصان مسجّلان} few {# أشخاص مسجّلون} many {# شخصًا مسجّلًا} other {# شخص مسجّل}}: لن تبقى الصفحة العامة التي يعرفونها متاحة. للإعلان عن تأجيل أو إلغاء، استخدم بدلًا من ذلك «إلغاء الفعالية».",
-    "ev_unpublishCounting": "جارٍ التحقق من التسجيلات…"
+    "ev_unpublishCounting": "جارٍ التحقق من التسجيلات…",
+    "ev_endBeforeStart": "يجب أن تأتي النهاية بعد البداية.",
+    "listTooLong": "طويل جدًا: {items, number} مدخلًا على الأكثر، لا يتجاوز كل منها {length, number} حرفًا."
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",

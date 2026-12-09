@@ -117,6 +117,7 @@ export function LocalizedInput({
   required = false,
   maxLength,
   rows = 3,
+  error,
 }: {
   label: ReactNode;
   value: LText;
@@ -127,6 +128,8 @@ export function LocalizedInput({
   required?: boolean;
   maxLength?: number;
   rows?: number;
+  // A message about the field as a whole, all languages together (INT-105).
+  error?: ReactNode;
 }) {
   const t = useTranslations('contentAdmin');
   const fullHint = (
@@ -138,6 +141,7 @@ export function LocalizedInput({
   const common = {
     label,
     hint: fullHint,
+    error,
     lang,
     dir: lang === 'ar' ? 'rtl' : 'ltr',
     value: value[lang] ?? '',
@@ -182,6 +186,7 @@ export function LocalizedListInput({
   lang,
   separator,
   hint,
+  error,
 }: {
   label: ReactNode;
   value: LList;
@@ -189,6 +194,7 @@ export function LocalizedListInput({
   lang: SiteLocale;
   separator: 'paragraph' | 'line';
   hint: ReactNode;
+  error?: ReactNode;
 }) {
   // RAW draft per language: splitting into entries removes blank lines,
   // and redisplaying the split value would make the cursor jump on every
@@ -199,6 +205,7 @@ export function LocalizedListInput({
     <TextareaField
       label={label}
       hint={hint}
+      error={error}
       lang={lang}
       dir={lang === 'ar' ? 'rtl' : 'ltr'}
       rows={6}

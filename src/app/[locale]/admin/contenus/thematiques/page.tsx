@@ -27,6 +27,15 @@ import {
   PreviewCard,
   useRunAction,
 } from '@/components/admin/contenus/editor-shell';
+import { CONTENT_MAX, isContentSlug } from '@convex/lib/contenus/validate';
+import {
+  useFieldErrors,
+  type FieldErrors,
+} from '@/components/admin/field-errors';
+import {
+  serverErrorCode,
+  useServerErrorMessage,
+} from '@/components/admin/server-error';
 
 // THEMES — EDITING (F-36, F-62). Translated titles and summaries, order.
 // The slug is the key that links publications, Tribune, calls for projects and
@@ -41,6 +50,29 @@ type Draft = {
   questions: LList;
   dimension: string;
 };
+
+// The fields a check or a server refusal can point to (INT-105).
+type ThemeField = 'slug' | 'title' | 'stance' | 'questions';
+
+// The server's bounds (`contenus/themes:save`): entries per list, and the
+// length of each entry.
+const LIST_BOUNDS = {
+  stance: { items: CONTENT_MAX.listItems, length: CONTENT_MAX.body },
+  questions: { items: CONTENT_MAX.listItems, length: CONTENT_MAX.short },
+} as const;
+
+/** `true` if a list breaks its bounds in any language. */
+function listTooLong(list: LList, bounds: { items: number; length: number }) {
+  return Object.values(list).some(
+    (items) =>
+      items !== undefined &&
+      (items.length > bounds.items ||
+        items.some((item) => item.length > bounds.length)),
+  );
+}
+
+const filled = (text: LText) =>
+  Object.values(text).some((v) => typeof v === 'string' && v.trim() !== '');
 
 const EMPTY: Draft = {
   slug: '',
@@ -60,6 +92,14 @@ export default function AdminContentThemes() {
   const setStatus = useMutation(api.contenus.themes.setStatus);
   const move = useMutation(api.contenus.themes.move);
   const { run, pending } = useRunAction();
+  const tAdmin = useTranslations('admin');
+  const serverMessage = useServerErrorMessage();
+  const {
+    errors: fieldErrors,
+    show: showErrors,
+    clear: clearError,
+    rootRef: formRef,
+  } = useFieldErrors<ThemeField>();
 
   const [editing, setEditing] = useState<Id<'contentThemes'> | 'new' | null>(
     null,
@@ -82,16 +122,49 @@ export default function AdminContentThemes() {
     });
   }, [current]);
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
+    if (key !== 'dimension' && key !== 'lead') clearError(key);
+  };
 
   function open(id: Id<'contentThemes'> | 'new') {
     setEditing(id);
     setLang('fr');
+    showErrors({});
     if (id === 'new') setDraft(EMPTY);
   }
 
+  // What can be checked before sending (INT-105). "Un texte dépasse la
+  // longueur autorisée" said nothing of WHICH text: the list that breaks
+  // its bounds is now named, with the bounds.
+  function check(d: Draft): FieldErrors<ThemeField> {
+    const found: FieldErrors<ThemeField> = {};
+    if (editing === 'new' && !isContentSlug(d.slug.trim()))
+      found.slug = tAdmin('feedbackErr_INVALID_SLUG');
+    if (!filled(d.title)) found.title = tAdmin('feedbackErr_TITLE_REQUIRED');
+    for (const key of ['stance', 'questions'] as const) {
+      if (listTooLong(d[key], LIST_BOUNDS[key]))
+        found[key] = t('listTooLong', LIST_BOUNDS[key]);
+    }
+    return found;
+  }
+
+  // A refusal whose code names a field goes under that field.
+  function refusal(err: unknown): boolean {
+    const code = serverErrorCode(err);
+    if (code === 'INVALID_SLUG' || code === 'SLUG_TAKEN') {
+      showErrors({ slug: serverMessage(err) });
+      return true;
+    }
+    if (code === 'TITLE_REQUIRED') {
+      showErrors({ title: serverMessage(err) });
+      return true;
+    }
+    return false;
+  }
+
   async function submit() {
+    if (showErrors(check(draft))) return;
     const title = previewText(draft.title, loc).text || draft.slug;
     const id = await run(
       () =>
@@ -106,6 +179,7 @@ export default function AdminContentThemes() {
           dimension: draft.dimension.trim() || undefined,
         }),
       t('saved', { title }),
+      refusal,
     );
     if (id) setEditing(null);
   }
@@ -132,6 +206,8 @@ export default function AdminContentThemes() {
           onSubmit={submit}
           onClose={() => setEditing(null)}
           pending={pending}
+          formRef={formRef}
+          noValidate
           aside={
             <PreviewCard
               heading={t('preview', { lang: langName(lang) })}
@@ -152,6 +228,7 @@ export default function AdminContentThemes() {
             <TextField
               label={t('slug')}
               hint={t('th_slugHint')}
+              error={fieldErrors.slug}
               value={draft.slug}
               onChange={(e) => set('slug', e.target.value)}
               required
@@ -170,6 +247,7 @@ export default function AdminContentThemes() {
           />
           <LocalizedInput
             label={t('th_title')}
+            error={fieldErrors.title}
             value={draft.title}
             onChange={(v) => set('title', v)}
             lang={lang}
@@ -190,6 +268,7 @@ export default function AdminContentThemes() {
             key={`stance-${editing}`}
             label={t('th_stance')}
             hint={t('th_stanceHint')}
+            error={fieldErrors.stance}
             value={draft.stance}
             onChange={(v) => set('stance', v)}
             lang={lang}
@@ -199,6 +278,7 @@ export default function AdminContentThemes() {
             key={`questions-${editing}`}
             label={t('th_questions')}
             hint={t('th_questionsHint')}
+            error={fieldErrors.questions}
             value={draft.questions}
             onChange={(v) => set('questions', v)}
             lang={lang}

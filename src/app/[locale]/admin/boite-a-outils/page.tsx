@@ -33,13 +33,55 @@ import { uploadWithProgress } from '@/lib/upload';
 import {
   CheckGroup,
   StatusPill,
+  programmeErrorCode,
   useProgrammeError,
 } from '@/components/programmes/shared';
+import {
+  useFieldErrors,
+  type FieldErrors,
+} from '@/components/admin/field-errors';
 
 type AdminResource = FunctionReturnType<
   typeof api.toolbox.adminListResources
 >[number];
 type AdminPath = FunctionReturnType<typeof api.toolbox.adminListPaths>[number];
+
+// FIELD ERRORS (INT-105): an empty submission came back as "Titre invalide."
+// in a banner, after a round trip. The server's bounds (`checkText` in
+// convex/toolbox.ts) are checked first, and a refusal code lands under its
+// field.
+type ToolboxField = 'title' | 'summary' | 'url' | 'file';
+const TITLE_MIN = 4;
+const SUMMARY_MIN = 10;
+
+const FIELD_BY_CODE: Partial<Record<string, ToolboxField>> = {
+  INVALID_TITLE: 'title',
+  INVALID_SUMMARY: 'summary',
+  INVALID_URL: 'url',
+  URL_REQUIRED: 'url',
+  INVALID_FILE: 'file',
+  FILE_OR_URL_REQUIRED: 'file',
+};
+
+function useTextChecks() {
+  const te = useTranslations('errors');
+  return (title: string, summary: string) => {
+    const found: FieldErrors<ToolboxField> = {};
+    const t = title.trim().length;
+    const s = summary.trim().length;
+    if (t < TITLE_MIN || t > PROGRAMME_LIMITS.shortText)
+      found.title = te('fieldLength', {
+        min: TITLE_MIN,
+        max: PROGRAMME_LIMITS.shortText,
+      });
+    if (s < SUMMARY_MIN || s > FIELD_MAX.body)
+      found.summary = te('fieldLength', {
+        min: SUMMARY_MIN,
+        max: FIELD_MAX.body,
+      });
+    return found;
+  };
+}
 
 // Toolbox and learning paths (F-56, F-57) — EDITOR rank, like the other
 // editorial content.
@@ -179,6 +221,13 @@ function ResourceEditor({
   const generate = useMutation(api.toolbox.generateResourceUploadUrl);
   const notify = useActionFeedback();
   const errorMessage = useProgrammeError();
+  const textChecks = useTextChecks();
+  const {
+    errors: fieldErrors,
+    show: showErrors,
+    clear: clearError,
+    rootRef: formRef,
+  } = useFieldErrors<ToolboxField>();
   const [title, setTitle] = useState(resource?.title ?? '');
   const [summary, setSummary] = useState(resource?.summary ?? '');
   const [kind, setKind] = useState<ResourceKind>(resource?.kind ?? 'guide');
@@ -193,6 +242,7 @@ function ResourceEditor({
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
+    if (showErrors(textChecks(title, summary))) return;
     try {
       let fileId: Id<'_storage'> | undefined;
       if (file) {
@@ -221,7 +271,9 @@ function ResourceEditor({
       notify(t('saved', { title: title.trim() }));
       onDone();
     } catch (err) {
-      setError(errorMessage(err));
+      const field = FIELD_BY_CODE[programmeErrorCode(err)];
+      if (field) showErrors({ [field]: errorMessage(err) });
+      else setError(errorMessage(err));
     } finally {
       setProgress(null);
     }
@@ -229,6 +281,7 @@ function ResourceEditor({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       noValidate
       className="grid gap-4 rounded-md border border-accent-edge bg-surface p-5 sm:grid-cols-2"
@@ -240,8 +293,12 @@ function ResourceEditor({
         className="sm:col-span-2"
         required
         maxLength={PROGRAMME_LIMITS.shortText}
+        error={fieldErrors.title}
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          clearError('title');
+        }}
       />
       <TextareaField
         label={t('fieldSummary')}
@@ -250,8 +307,12 @@ function ResourceEditor({
         rows={3}
         required
         maxLength={FIELD_MAX.body}
+        error={fieldErrors.summary}
         value={summary}
-        onChange={(e) => setSummary(e.target.value)}
+        onChange={(e) => {
+          setSummary(e.target.value);
+          clearError('summary');
+        }}
       />
       <SelectField
         label={t('filterKind')}
@@ -288,8 +349,12 @@ function ResourceEditor({
         id="res-url"
         type="url"
         hint={t('fieldUrlHint')}
+        error={fieldErrors.url}
         value={url}
-        onChange={(e) => setUrl(e.target.value)}
+        onChange={(e) => {
+          setUrl(e.target.value);
+          clearError('url');
+        }}
       />
       <CheckGroup
         className="sm:col-span-2"
@@ -310,13 +375,17 @@ function ResourceEditor({
             : t('fieldFile')
         }
         hint={progress !== null ? t('uploading', { pct: progress }) : undefined}
+        error={fieldErrors.file}
       >
         {(control) => (
           <input
             {...control}
             type="file"
             className="block min-h-11 w-full text-sm text-ink-soft file:me-3 file:min-h-11 file:rounded-sm file:border file:border-line-strong file:bg-surface-2 file:px-3 file:text-ink"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+            onChange={(e) => {
+              setFile(e.target.files?.[0] ?? null);
+              clearError('file');
+            }}
           />
         )}
       </Field>
@@ -573,6 +642,13 @@ function PathEditor({
   const save = useMutation(api.toolbox.savePath);
   const notify = useActionFeedback();
   const errorMessage = useProgrammeError();
+  const textChecks = useTextChecks();
+  const {
+    errors: fieldErrors,
+    show: showErrors,
+    clear: clearError,
+    rootRef: formRef,
+  } = useFieldErrors<ToolboxField>();
   const [title, setTitle] = useState(path?.title ?? '');
   const [summary, setSummary] = useState(path?.summary ?? '');
   const [language, setLanguage] = useState<string>(path?.language ?? 'fr');
@@ -581,12 +657,14 @@ function PathEditor({
   const [error, setError] = useState<string | null>(null);
   return (
     <form
+      ref={formRef}
       noValidate
       className="grid gap-4 rounded-md border border-accent-edge bg-surface p-5 sm:grid-cols-2"
       aria-label={path ? t('edit') : t('newPath')}
       onSubmit={async (e) => {
         e.preventDefault();
         setError(null);
+        if (showErrors(textChecks(title, summary))) return;
         try {
           await save({
             pathId: path?._id,
@@ -599,7 +677,10 @@ function PathEditor({
           notify(t('saved', { title: title.trim() }));
           onDone();
         } catch (err) {
-          setError(errorMessage(err));
+          const field = FIELD_BY_CODE[programmeErrorCode(err)];
+          if (field === 'title' || field === 'summary')
+            showErrors({ [field]: errorMessage(err) });
+          else setError(errorMessage(err));
         }
       }}
     >
@@ -609,8 +690,12 @@ function PathEditor({
         className="sm:col-span-2"
         required
         maxLength={PROGRAMME_LIMITS.shortText}
+        error={fieldErrors.title}
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          clearError('title');
+        }}
       />
       <TextareaField
         label={t('fieldSummary')}
@@ -619,8 +704,12 @@ function PathEditor({
         rows={3}
         required
         maxLength={FIELD_MAX.body}
+        error={fieldErrors.summary}
         value={summary}
-        onChange={(e) => setSummary(e.target.value)}
+        onChange={(e) => {
+          setSummary(e.target.value);
+          clearError('summary');
+        }}
       />
       <SelectField
         label={t('filterLanguage')}

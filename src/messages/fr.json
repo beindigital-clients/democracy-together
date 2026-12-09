@@ -178,7 +178,8 @@
     "reopenDone": "« {title} » est de nouveau à l’étude. Le porteur est notifié.",
     "reopenedOn": "Remis en étude le {date} : il avait été {previous, select, selected {sélectionné} waitlisted {placé sur liste d’attente} other {non retenu}}.",
     "previousDecisionNote": "Note de la décision précédente :",
-    "callTitleField": "Titre de l’appel"
+    "callTitleField": "Titre de l’appel",
+    "errWindowOrder": "La clôture doit venir après l’ouverture."
   },
   "youthApply": {
     "sectionTitle": "Rejoindre le hub jeunes",
@@ -2231,7 +2232,8 @@
     "programme_TOO_MANY_STEPS": "Trop d’étapes pour ce parcours.",
     "programme_NOT_ENROLLED": "Inscrivez-vous d’abord au parcours.",
     "programme_NOT_COMPLETED": "Le parcours n’est pas encore achevé.",
-    "programme_RATE_LIMITED": "Trop d’actions en peu de temps. Réessayez dans un moment."
+    "programme_RATE_LIMITED": "Trop d’actions en peu de temps. Réessayez dans un moment.",
+    "fieldLength": "Saisissez entre {min, number} et {max, number} caractères."
   },
   "site": {
     "skipToContent": "Aller au contenu",
@@ -3263,7 +3265,9 @@
     "ev_unpublishTitle": "Dépublier « {title} » ?",
     "ev_unpublishBody": "L’événement repasse en brouillon : sa page publique ne sera plus accessible.",
     "ev_unpublishBodyRegistrants": "{count, plural, one {# personne est inscrite} other {# personnes sont inscrites}} : la page publique qu’elles connaissent ne sera plus accessible. Pour signaler un report ou une annulation, utilisez plutôt « Annuler l’événement ».",
-    "ev_unpublishCounting": "Vérification des inscriptions…"
+    "ev_unpublishCounting": "Vérification des inscriptions…",
+    "ev_endBeforeStart": "La fin doit venir après le début.",
+    "listTooLong": "Trop long : {items, number} entrées au plus, de {length, number} caractères chacune au plus."
   },
   "accounts": {
     "suspendedSignIn": "Ce compte est suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de Democracy Together.",

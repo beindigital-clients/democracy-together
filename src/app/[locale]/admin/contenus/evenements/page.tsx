@@ -34,6 +34,15 @@ import {
 } from '@/components/admin/contenus/editor-shell';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
+import { isContentSlug } from '@convex/lib/contenus/validate';
+import {
+  useFieldErrors,
+  type FieldErrors,
+} from '@/components/admin/field-errors';
+import {
+  serverErrorCode,
+  useServerErrorMessage,
+} from '@/components/admin/server-error';
 
 // AGENDA — EDITING (F-52, F-62). Create, edit, publish, unpublish, cancel
 // an event; REGISTRATIONS stay on `/admin/evenements` (moderator
@@ -109,6 +118,62 @@ const TIMEZONES = [
 ];
 
 const THEMES = ['vie-reseau', ...NETWORK_THEMES];
+
+// The fields a check or a server refusal can point to (INT-105).
+type EventField =
+  | 'slug'
+  | 'title'
+  | 'place'
+  | 'startDate'
+  | 'endDate'
+  | 'endTime'
+  | 'visioUrl'
+  | 'capacity'
+  | 'durationMin';
+
+const EVENT_FIELDS: readonly string[] = [
+  'slug',
+  'title',
+  'place',
+  'startDate',
+  'endDate',
+  'endTime',
+  'visioUrl',
+  'capacity',
+  'durationMin',
+];
+
+// Server refusal code of `contenus/events:save` -> the field it concerns.
+const FIELD_BY_CODE: Partial<Record<string, EventField>> = {
+  INVALID_SLUG: 'slug',
+  SLUG_TAKEN: 'slug',
+  TITLE_REQUIRED: 'title',
+  PLACE_REQUIRED: 'place',
+  INVALID_DATE: 'startDate',
+  INVALID_URL: 'visioUrl',
+  INVALID_CAPACITY: 'capacity',
+  INVALID_DURATION: 'durationMin',
+};
+
+const filled = (text: LText) =>
+  Object.values(text).some((v) => typeof v === 'string' && v.trim() !== '');
+
+/**
+ * The end must come after the start. Both are in the event's own time zone,
+ * so comparing `YYYY-MM-DDTHH:MM` strings is enough. Without an end time the
+ * event lasts until the end of its end day.
+ */
+function endBeforeStart(d: {
+  startDate: string;
+  startTime: string;
+  endDate: string;
+  endTime: string;
+}): boolean {
+  if (!d.startDate) return false;
+  const endDay = d.endDate || d.startDate;
+  if (!d.endTime) return endDay < d.startDate;
+  return `${endDay}T${d.endTime}` <= `${d.startDate}T${d.startTime || '00:00'}`;
+}
 
 function optNumber(v: string): number | undefined {
   const n = Number(v);
@@ -186,6 +251,14 @@ export default function AdminContentEvents() {
   const setStatus = useMutation(api.contenus.events.setStatus);
   const remove = useMutation(api.contenus.events.remove);
   const { run, pending } = useRunAction();
+  const tAdmin = useTranslations('admin');
+  const serverMessage = useServerErrorMessage();
+  const {
+    errors: fieldErrors,
+    show: showErrors,
+    clear: clearError,
+    rootRef: formRef,
+  } = useFieldErrors<EventField>();
 
   const [editing, setEditing] = useState<Id<'contentEvents'> | 'new' | null>(
     null,
@@ -223,16 +296,53 @@ export default function AdminContentEvents() {
     });
   }, [current]);
 
-  const set = <K extends keyof Draft>(key: K, value: Draft[K]) =>
+  const set = <K extends keyof Draft>(key: K, value: Draft[K]) => {
     setDraft((d) => ({ ...d, [key]: value }));
+    // The message clears as soon as its field is edited again; a date or a
+    // time clears every schedule message, since they are checked together.
+    if (['startDate', 'startTime', 'endDate', 'endTime'].includes(key)) {
+      clearError('startDate');
+      clearError('endDate');
+      clearError('endTime');
+    } else if (EVENT_FIELDS.includes(key)) {
+      clearError(key as EventField);
+    }
+  };
 
   function open(id: Id<'contentEvents'> | 'new') {
     setEditing(id);
     setLang('fr');
+    showErrors({});
     if (id === 'new') setDraft(EMPTY);
   }
 
+  // What can be checked before sending (INT-105): the server's own rules,
+  // so that its refusal stays the exception.
+  function check(): FieldErrors<EventField> {
+    const found: FieldErrors<EventField> = {};
+    if (editing === 'new' && !isContentSlug(draft.slug.trim()))
+      found.slug = tAdmin('feedbackErr_INVALID_SLUG');
+    if (!filled(draft.title))
+      found.title = tAdmin('feedbackErr_TITLE_REQUIRED');
+    if (!filled(draft.place))
+      found.place = tAdmin('feedbackErr_PLACE_REQUIRED');
+    if (!draft.startDate) found.startDate = tAdmin('feedbackErr_INVALID_DATE');
+    else if (endBeforeStart(draft))
+      found[draft.endTime ? 'endTime' : 'endDate'] = t('ev_endBeforeStart');
+    return found;
+  }
+
+  // A refusal whose code names a field goes under that field.
+  function refusal(err: unknown): boolean {
+    const code = serverErrorCode(err);
+    const field = code ? FIELD_BY_CODE[code] : undefined;
+    if (!field) return false;
+    showErrors({ [field]: serverMessage(err) });
+    return true;
+  }
+
   async function submit() {
+    if (showErrors(check())) return;
     const title = previewText(draft.title, loc).text || draft.slug;
     const id = await run(
       () =>
@@ -260,6 +370,7 @@ export default function AdminContentEvents() {
           imageMediaId: draft.imageMediaId,
         }),
       t('saved', { title }),
+      refusal,
     );
     if (id) setEditing(null);
   }
@@ -295,6 +406,8 @@ export default function AdminContentEvents() {
           onSubmit={submit}
           onClose={() => setEditing(null)}
           pending={pending}
+          formRef={formRef}
+          noValidate
           aside={
             <PreviewCard
               heading={t('preview', { lang: langName(lang) })}
@@ -325,6 +438,7 @@ export default function AdminContentEvents() {
             <TextField
               label={t('slug')}
               hint={t('slugHint')}
+              error={fieldErrors.slug}
               value={draft.slug}
               onChange={(e) => set('slug', e.target.value)}
               required
@@ -340,6 +454,7 @@ export default function AdminContentEvents() {
           <LangSwitch value={lang} onChange={setLang} missing={missing} />
           <LocalizedInput
             label={t('ev_title')}
+            error={fieldErrors.title}
             value={draft.title}
             onChange={(v) => set('title', v)}
             lang={lang}
@@ -348,6 +463,7 @@ export default function AdminContentEvents() {
           />
           <LocalizedInput
             label={t('ev_place')}
+            error={fieldErrors.place}
             value={draft.place}
             onChange={(v) => set('place', v)}
             lang={lang}
@@ -427,6 +543,7 @@ export default function AdminContentEvents() {
           <div className="grid gap-4 sm:grid-cols-2">
             <TextField
               label={t('ev_startDate')}
+              error={fieldErrors.startDate}
               type="date"
               value={draft.startDate}
               onChange={(e) => set('startDate', e.target.value)}
@@ -440,12 +557,14 @@ export default function AdminContentEvents() {
             />
             <TextField
               label={t('ev_endDate')}
+              error={fieldErrors.endDate}
               type="date"
               value={draft.endDate}
               onChange={(e) => set('endDate', e.target.value)}
             />
             <TextField
               label={t('ev_endTime')}
+              error={fieldErrors.endTime}
               type="time"
               value={draft.endTime}
               onChange={(e) => set('endTime', e.target.value)}
@@ -472,6 +591,7 @@ export default function AdminContentEvents() {
           <TextField
             label={t('ev_visio')}
             hint={t('ev_visioHint')}
+            error={fieldErrors.visioUrl}
             type="url"
             value={draft.visioUrl}
             onChange={(e) => set('visioUrl', e.target.value)}
@@ -480,6 +600,7 @@ export default function AdminContentEvents() {
             <TextField
               label={t('ev_capacity')}
               hint={t('ev_capacityHint')}
+              error={fieldErrors.capacity}
               type="number"
               min={1}
               max={5000}
@@ -489,6 +610,7 @@ export default function AdminContentEvents() {
             />
             <TextField
               label={t('ev_duration')}
+              error={fieldErrors.durationMin}
               type="number"
               min={1}
               inputMode="numeric"

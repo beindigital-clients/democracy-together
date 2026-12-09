@@ -178,7 +178,8 @@
     "reopenDone": "«{title}» voltou a ser analisada. O candidato foi notificado.",
     "reopenedOn": "Devolvida a análise em {date}: tinha sido {previous, select, selected {selecionada} waitlisted {colocada em lista de espera} other {não selecionada}}.",
     "previousDecisionNote": "Nota da decisão anterior:",
-    "callTitleField": "Título do concurso"
+    "callTitleField": "Título do concurso",
+    "errWindowOrder": "O encerramento tem de ser posterior à abertura."
   },
   "youthApply": {
     "sectionTitle": "Juntar-me ao hub jovem",
@@ -2231,7 +2232,8 @@
     "programme_TOO_MANY_STEPS": "Demasiadas etapas para este percurso.",
     "programme_NOT_ENROLLED": "Inscreva-se primeiro no percurso.",
     "programme_NOT_COMPLETED": "O percurso ainda não está concluído.",
-    "programme_RATE_LIMITED": "Demasiadas ações em pouco tempo. Tente novamente dentro de momentos."
+    "programme_RATE_LIMITED": "Demasiadas ações em pouco tempo. Tente novamente dentro de momentos.",
+    "fieldLength": "Introduza entre {min, number} e {max, number} caracteres."
   },
   "site": {
     "skipToContent": "Ir para o conteúdo",
@@ -3263,7 +3265,9 @@
     "ev_unpublishTitle": "Despublicar «{title}»?",
     "ev_unpublishBody": "O evento volta a rascunho: a sua página pública deixará de estar acessível.",
     "ev_unpublishBodyRegistrants": "{count, plural, one {# pessoa está inscrita} other {# pessoas estão inscritas}}: a página pública que conhecem deixará de estar acessível. Para anunciar um adiamento ou um cancelamento, use antes «Cancelar o evento».",
-    "ev_unpublishCounting": "A verificar as inscrições…"
+    "ev_unpublishCounting": "A verificar as inscrições…",
+    "ev_endBeforeStart": "O fim tem de ser posterior ao início.",
+    "listTooLong": "Demasiado longo: {items, number} entradas no máximo, de {length, number} caracteres cada uma no máximo."
   },
   "accounts": {
     "suspendedSignIn": "Esta conta está suspensa. Se considera que se trata de um erro, contacte o secretariado da Democracy Together.",
