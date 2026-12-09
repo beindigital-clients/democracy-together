@@ -247,9 +247,9 @@ describe('eventToIcs — pliage des lignes à 75 octets (FON-004, RFC 5545 §3.1
       expect(octets(line)).toBeLessThanOrEqual(75);
     // Continuation lines start with a single space.
     expect(ics).toMatch(/\r\n [^\r\n]/);
-    // Unfolding gives back the escaped value intact.
+    // Unfolding gives back the escaped value intact (commas escaped as \,).
     expect(unfold(ics)).toContain(
-      `DESCRIPTION:${description.replace(/,/g, '\\,')}`,
+      'DESCRIPTION:Une conférence internationale réunissant chercheurs\\, élus et citoyens autour de la régulation des plateformes et du débat public.',
     );
   });
 
