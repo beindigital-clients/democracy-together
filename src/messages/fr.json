@@ -3256,7 +3256,10 @@
     "reg_manage": "Gérer les événements",
     "reg_lang": "Langue",
     "reg_unknown": "Événement retiré de l’agenda ({slug})",
-    "md_typeRefused": "Format refusé : choisissez une image PNG, JPEG, WebP ou GIF, ou un PDF."
+    "md_typeRefused": "Format refusé : choisissez une image PNG, JPEG, WebP ou GIF, ou un PDF.",
+    "md_pickerEmpty": "La médiathèque ne contient encore aucune image.",
+    "md_pickerEmptyLink": "Ajouter une image dans la médiathèque",
+    "md_libraryEmpty": "La médiathèque est vide. Ajoutez un premier média avec le formulaire ci-dessus."
   },
   "accounts": {
     "suspendedSignIn": "Ce compte est suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de Democracy Together.",

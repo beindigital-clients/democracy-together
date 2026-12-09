@@ -3256,7 +3256,10 @@
     "reg_manage": "إدارة الفعاليات",
     "reg_lang": "اللغة",
     "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})",
-    "md_typeRefused": "صيغة مرفوضة: اختر صورة PNG أو JPEG أو WebP أو GIF، أو ملف PDF."
+    "md_typeRefused": "صيغة مرفوضة: اختر صورة PNG أو JPEG أو WebP أو GIF، أو ملف PDF.",
+    "md_pickerEmpty": "لا تحتوي المكتبة الإعلامية على أي صورة بعد.",
+    "md_pickerEmptyLink": "إضافة صورة إلى المكتبة الإعلامية",
+    "md_libraryEmpty": "المكتبة الإعلامية فارغة. أضف أول وسيط بالنموذج أعلاه."
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",

@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { resolveLocale } from '@/i18n/locale';
+import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/field';
 import { Item, ItemDescription, ItemMedia } from '@/components/ui/item';
@@ -104,6 +105,17 @@ export function MediaPicker({
           />
           {list === undefined ? (
             <p className="mt-3 text-sm text-muted">{t('loading')}</p>
+          ) : list.length === 0 && search.trim() === '' ? (
+            // INT-021: nothing was searched — the library holds no image yet.
+            <p className="mt-3 text-sm text-muted">
+              {t('md_pickerEmpty')}{' '}
+              <Link
+                href="/admin/contenus/medias"
+                className="text-ink underline underline-offset-2"
+              >
+                {t('md_pickerEmptyLink')}
+              </Link>
+            </p>
           ) : list.length === 0 ? (
             <p className="mt-3 text-sm text-muted">{t('md_empty')}</p>
           ) : (

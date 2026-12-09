@@ -3256,7 +3256,10 @@
     "reg_manage": "Manage events",
     "reg_lang": "Language",
     "reg_unknown": "Event removed from the agenda ({slug})",
-    "md_typeRefused": "Format not accepted: choose a PNG, JPEG, WebP or GIF image, or a PDF."
+    "md_typeRefused": "Format not accepted: choose a PNG, JPEG, WebP or GIF image, or a PDF.",
+    "md_pickerEmpty": "The media library does not contain any image yet.",
+    "md_pickerEmptyLink": "Add an image to the media library",
+    "md_libraryEmpty": "The media library is empty. Add a first item with the form above."
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",

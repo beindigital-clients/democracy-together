@@ -91,7 +91,9 @@ export default function AdminContentMedia() {
       {rows === undefined ? (
         <p className="mt-6 text-ink-soft">{t('loading')}</p>
       ) : rows.length === 0 ? (
-        <p className="mt-6 text-ink-soft">{t('md_empty')}</p>
+        <p className="mt-6 text-ink-soft">
+          {search.trim() === '' ? t('md_libraryEmpty') : t('md_empty')}
+        </p>
       ) : (
         <ul className="mt-6 grid gap-4 sm:grid-cols-2">
           {rows.map((m) => (
