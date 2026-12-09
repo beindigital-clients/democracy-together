@@ -160,10 +160,11 @@ test.describe('cloisonnement par rôle (session modérateur partagée)', () => {
     // before mounting it, hence before any query — that is what was missing for
     // /admin/revue and /admin/newsletter, which landed on the error page
     // for a moderator (exploration of 27/09). The Convex query would refuse
-    // too; it is no longer issued.
+    // too; it is no longer issued. (/admin/revue now redirects to KOHOP,
+    // QA INT-014: /admin/rapports holds the editor-rank case instead.)
     for (const path of [
       '/fr/admin/utilisateurs',
-      '/fr/admin/revue',
+      '/fr/admin/rapports',
       '/fr/admin/newsletter',
     ]) {
       await page.goto(path);

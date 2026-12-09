@@ -1889,11 +1889,6 @@
     "adminFailures": "Failure reasons",
     "adminLoadMore": "Show more subscribers"
   },
-  "comingSoon": {
-    "eyebrow": "Coming soon",
-    "body": "This section is on its way. The Democracy Together platform is being built step by step.",
-    "back": "Back to home"
-  },
   "cookies": {
     "ariaLabel": "Cookie settings",
     "body": "This site only uses strictly necessary cookies (language, theme, sign-in session). It also measures its traffic anonymously, without cookies or identifiers; “Essential only” turns this measurement off in this browser.",
@@ -3404,7 +3399,7 @@
     "policyDisableConfirmTitle": "Stop requiring two-factor authentication?",
     "policyDisableConfirmBody": "Staff accounts will again be able to sign in with just their password or email code.",
     "policyConfirm": "Confirm",
-    "policyWarning": "Two-factor authentication is not mandatory for staff. It MUST be turned on at go-live (docs/backlog/comptes.md).",
+    "policyWarning": "Two-factor authentication is not mandatory for staff. It MUST be turned on at go-live.",
     "policyWarningLink": "Configure account security",
     "policyKeyMissing": "Encryption key TWO_FACTOR_ENCRYPTION_KEY missing: the requirement cannot be turned on.",
     "feedbackPolicyOn": "Two-factor authentication now mandatory for staff.",

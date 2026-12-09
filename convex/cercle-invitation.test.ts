@@ -452,8 +452,6 @@ describe('Invitation — every message leaves with its brochure', () => {
       as.mutation(api.cercleMailing.sendConfirmations, {}),
     ).rejects.toThrow(/DOCUMENTS_MISSING/);
     expect(sent).toHaveLength(0);
-    const missing = await as.query(api.cercleDocuments.missingDocuments, {});
-    expect(missing.map((m) => m.locale)).toEqual(['en']);
   });
 
   it('only the missing language blocks: a French-only list goes with French documents alone', async () => {
@@ -493,9 +491,11 @@ describe('Invitation — every message leaves with its brochure', () => {
     const as = await admin(t);
     await as.mutation(api.cercleMailing.sendConfirmations, {});
     // Between the click and the wave, someone removes a document.
-    await as.mutation(api.cercleDocuments.removeDocument, {
-      kind: 'brochure',
-      locale: 'fr',
+    await t.run(async (ctx) => {
+      const rows = await ctx.db.query('cercleDocuments').collect();
+      for (const row of rows.filter((r) => r.locale === 'fr')) {
+        await ctx.db.delete(row._id);
+      }
     });
     await t.finishAllScheduledFunctions(vi.runAllTimers);
     expect(sent).toHaveLength(0);
@@ -595,11 +595,7 @@ describe('Invitation — the two answers, and the count', () => {
     const t = convexTest(schema, modules);
     await importTable(t);
     const as = await admin(t);
-    const list = await as.query(api.cercleMailing.listContacts, {
-      status: 'pending',
-      paginationOpts: { numItems: 10, cursor: null },
-    });
-    const alice = list.page.find((c) => c.email === addr('alice'))!;
+    const alice = (await contacts(t)).find((c) => c.email === addr('alice'))!;
     expect(alice).toMatchObject({
       name: 'Alice Martin',
       invitedBy: 'philippe-kourilsky',

@@ -221,35 +221,6 @@ export const getTranslation = query({
   },
 });
 
-/**
- * The languages into which this content is already translated and up to date.
- *
- * Feeds the document's language selector: offering "lire en portugais"
- * when the translation already exists costs a read, whereas requesting it costs
- * a model call.
- */
-export const listAvailableTranslations = query({
-  args: { sourceType: translationSourceType, sourceId: v.string() },
-  returns: v.array(locale),
-  handler: async (ctx, args) => {
-    const source = await readSource(ctx, args.sourceType, args.sourceId);
-    if (!source) return [];
-    if (source.membersOnly && !(await viewerIsMember(ctx))) return [];
-    const fingerprint = sourceFingerprint(source.fields);
-    const rows = await ctx.db
-      .query('contentTranslations')
-      .withIndex('by_source', (q) =>
-        q.eq('sourceType', args.sourceType).eq('sourceId', args.sourceId),
-      )
-      // Five languages at most, minus the source language: the bound is
-      // structural, not arbitrary.
-      .take(8);
-    return rows
-      .filter((r) => r.status === 'ready' && r.sourceHash === fingerprint)
-      .map((r) => r.targetLocale);
-  },
-});
-
 // --- Phase 1: read the context ---------------------------------------------
 
 const contextValidator = v.union(

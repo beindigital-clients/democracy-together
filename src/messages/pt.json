@@ -1889,11 +1889,6 @@
     "adminFailures": "Motivos de falha",
     "adminLoadMore": "Mostrar mais subscritores"
   },
-  "comingSoon": {
-    "eyebrow": "Em breve",
-    "body": "Esta secção chegará em breve. A plataforma Democracy Together constrói-se passo a passo.",
-    "back": "Voltar ao início"
-  },
   "cookies": {
     "ariaLabel": "Gestão de cookies",
     "body": "Este sítio utiliza apenas cookies estritamente necessários (língua, tema, sessão de ligação). Mede também a sua audiência de forma anónima, sem cookies nem identificadores; «Apenas os essenciais» desativa esta medição neste navegador.",
@@ -3404,7 +3399,7 @@
     "policyDisableConfirmTitle": "Deixar de exigir a autenticação de dois fatores?",
     "policyDisableConfirmBody": "As contas da equipa poderão voltar a iniciar sessão apenas com a palavra-passe ou o código por e-mail.",
     "policyConfirm": "Confirmar",
-    "policyWarning": "A autenticação de dois fatores não é obrigatória para a equipa. TEM de ser ativada na entrada em produção (docs/backlog/comptes.md).",
+    "policyWarning": "A autenticação de dois fatores não é obrigatória para a equipa. TEM de ser ativada na entrada em produção.",
     "policyWarningLink": "Configurar a segurança das contas",
     "policyKeyMissing": "Chave de cifragem TWO_FACTOR_ENCRYPTION_KEY em falta: a obrigação não pode ser ativada.",
     "feedbackPolicyOn": "Autenticação de dois fatores agora obrigatória para a equipa.",

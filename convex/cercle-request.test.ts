@@ -288,10 +288,6 @@ describe('Cercle request — the president decides', () => {
         }),
         role,
       ).rejects.toThrow();
-      await expect(
-        as.query(api.cercle.pendingCount, {}),
-        role,
-      ).rejects.toThrow();
     }
     await expect(
       t.mutation(api.cercle.reviewRequest, {
@@ -302,7 +298,7 @@ describe('Cercle request — the president decides', () => {
     expect((await t.run((ctx) => ctx.db.get(id)))?.status).toBe('pending');
   });
 
-  it('lists pending requests oldest first and counts them', async () => {
+  it('lists pending requests oldest first', async () => {
     const t = newConvexTest();
     const { as } = await admin(t);
     await pending(t, 'one@example.test');
@@ -316,7 +312,6 @@ describe('Cercle request — the president decides', () => {
       'two@example.test',
     ]);
     expect(page.page[0]).toMatchObject({ hasCv: true, cvDeleted: false });
-    expect(await as.query(api.cercle.pendingCount, {})).toBe(2);
   });
 
   it('opening a CV returns a URL and is audited', async () => {

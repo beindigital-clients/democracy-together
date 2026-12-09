@@ -144,7 +144,9 @@ function DeleteSection({ email }: { email: string }) {
       setDone(true);
       // The sessions are already deleted server-side; we clean up the
       // browser and leave the member area.
-      await signOut().catch(() => undefined);
+      await signOut().catch((err: unknown) =>
+        console.warn('[donnees] browser sign-out failed', err),
+      );
       router.replace('/');
     } catch (err) {
       setError(message(errorCode(err, ERRORS)));

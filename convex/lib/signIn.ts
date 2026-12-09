@@ -24,7 +24,7 @@ import type { DataModel, Id } from '../_generated/dataModel';
 //    generic model is assignable to this one, and without changing anything
 //    at runtime. The typing is not decorative: renaming the index in
 //    schema.ts now breaks `pnpm typecheck:convex`. The same read already
-//    runs elsewhere (`devAdmin.setRoleByEmail`, `users.inviteUser`).
+//    runs elsewhere (`devAdmin.setRoleByEmail`, `accounts.createAccount`).
 //
 // 2. TESTS. auth.ts touches `process.env` on load: it is excluded from the
 //    `import.meta.glob` glob of every test file (see TESTING.md). The
