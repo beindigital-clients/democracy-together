@@ -231,3 +231,49 @@ describe('icsTiming', () => {
     });
   });
 });
+
+describe('eventToIcs — pliage des lignes à 75 octets (FON-004, RFC 5545 §3.1)', () => {
+  const unfold = (ics: string) => ics.replace(/\r\n[ \t]/g, '');
+  const octets = (line: string) => new TextEncoder().encode(line).length;
+
+  it('plie une DESCRIPTION longue : aucune ligne ne dépasse 75 octets', () => {
+    const description =
+      'Une conférence internationale réunissant chercheurs, élus et citoyens autour de la régulation des plateformes et du débat public.';
+    const ics = eventToIcs(
+      { uid: 'u', start: { y: 2026, mo: 1, d: 1 }, title: 'T', description },
+      FIXED_NOW,
+    );
+    for (const line of ics.split('\r\n'))
+      expect(octets(line)).toBeLessThanOrEqual(75);
+    // Continuation lines start with a single space.
+    expect(ics).toMatch(/\r\n [^\r\n]/);
+    // Unfolding gives back the escaped value intact.
+    expect(unfold(ics)).toContain(
+      `DESCRIPTION:${description.replace(/,/g, '\\,')}`,
+    );
+  });
+
+  it('ne coupe jamais un caractère UTF-8 multi-octets', () => {
+    const description = 'é'.repeat(60) + '日本語'.repeat(20) + '🗳️'.repeat(10);
+    const ics = eventToIcs(
+      { uid: 'u', start: { y: 2026, mo: 1, d: 1 }, title: 'T', description },
+      FIXED_NOW,
+    );
+    for (const line of ics.split('\r\n')) {
+      expect(octets(line)).toBeLessThanOrEqual(75);
+      // No lone surrogate: each physical line is valid text on its own.
+      expect(line).not.toMatch(
+        /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/,
+      );
+    }
+    expect(unfold(ics)).toContain(`DESCRIPTION:${description}`);
+  });
+
+  it('laisse intactes les lignes courtes', () => {
+    const ics = eventToIcs(
+      { uid: 'u', start: { y: 2026, mo: 1, d: 1 }, title: 'Court' },
+      FIXED_NOW,
+    );
+    expect(ics).not.toMatch(/\r\n /);
+  });
+});
