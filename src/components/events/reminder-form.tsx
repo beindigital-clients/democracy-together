@@ -6,9 +6,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { resolveLocale } from '@/i18n/locale';
 import { api } from '@convex/_generated/api';
 import { Button } from '@/components/ui/button';
-import { FormError, TextField } from '@/components/ui/field';
+import { FormError, TextField, useFormFields } from '@/components/ui/field';
 import { useRecaptcha } from '@/lib/recaptcha';
-import { formField, isEmail } from '@/lib/validation';
+import { isEmail } from '@/lib/validation';
 import { isCaptchaFailed, isRateLimited } from '@/lib/errors';
 import { StatusMessage } from '@/components/a11y/status-message';
 
@@ -18,6 +18,10 @@ import { StatusMessage } from '@/components/a11y/status-message';
 // event's, READ SERVER-SIDE from the table (pentest M-5): this form no
 // longer sends it. Idempotent server-side (asking again = success without
 // duplicate). Labels from the `reminder` i18n namespace.
+//
+// Validated HERE (`noValidate`): the browser's bubble spoke the browser's
+// language and marked no field (QA INT-008). The message sits under the
+// field, which is marked invalid and receives focus.
 export function ReminderForm({ eventSlug }: { eventSlug: string }) {
   const t = useTranslations('reminder');
   const locale = useLocale();
@@ -25,16 +29,19 @@ export function ReminderForm({ eventSlug }: { eventSlug: string }) {
   const executeRecaptcha = useRecaptcha();
   const [status, setStatus] = useState<'idle' | 'pending' | 'success'>('idle');
   const [error, setError] = useState<string | null>(null);
+  const { values, field, validate } = useFormFields({ email: '' });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
-    const fd = new FormData(e.currentTarget);
-    const email = formField(fd, 'email').trim();
-    if (!isEmail(email)) {
-      setError(t('errorInvalid'));
+    if (
+      !validate({
+        email: (v) => (isEmail(v.trim()) ? null : t('errorInvalid')),
+      })
+    ) {
       return;
     }
+    const email = values.email.trim();
     setStatus('pending');
     try {
       const captchaToken = await executeRecaptcha('event_reminder');
@@ -66,17 +73,17 @@ export function ReminderForm({ eventSlug }: { eventSlug: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-3">
+    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-3">
       <p className="text-[13px] leading-relaxed text-ink-soft">{t('intro')}</p>
       <TextField
         label={t('email')}
         labelHidden
         id="rem-email"
-        name="email"
         type="email"
         autoComplete="email"
         placeholder={t('email')}
         required
+        {...field('email')}
       />
       <FormError>{error}</FormError>
       <Button type="submit" disabled={status === 'pending'} className="w-full">
