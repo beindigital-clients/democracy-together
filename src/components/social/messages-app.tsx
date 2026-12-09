@@ -81,7 +81,10 @@ export function MessagesApp() {
             hasProfile={mine?.exists ?? false}
           />
         ) : picking ? (
-          <RecipientPicker myHandle={mine?.handle ?? ''} />
+          <RecipientPicker
+            myHandle={mine?.handle ?? ''}
+            hasProfile={mine?.exists ?? false}
+          />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
             <span className="inline-flex size-16 items-center justify-center rounded-pill bg-accent-tint text-accent-text">
@@ -296,7 +299,13 @@ function ConversationList({
 
 // "New message": find a member by name, then write to them. The search is
 // the people directory's (same visibility rules, same bounded page).
-function RecipientPicker({ myHandle }: { myHandle: string }) {
+function RecipientPicker({
+  myHandle,
+  hasProfile,
+}: {
+  myHandle: string;
+  hasProfile: boolean;
+}) {
   const t = useTranslations('messages');
   const [q, setQ] = useState('');
   const needle = q.trim();
@@ -336,62 +345,75 @@ function RecipientPicker({ myHandle }: { myHandle: string }) {
           </Link>
         </Button>
       </header>
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <span aria-hidden="true" className="text-sm text-muted">
-          {t('toLabel')}
-        </span>
-        <Field label={t('toPlaceholder')} labelHidden className="flex-1">
-          {(control) => (
-            <input
-              {...control}
-              type="search"
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('toPlaceholder')}
-              className="min-h-11 w-full bg-transparent text-[15px] text-ink placeholder:text-muted"
-            />
-          )}
-        </Field>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
-        {needle.length < 2 ? (
-          <p className="px-4 py-6 text-sm text-ink-soft">{t('toHint')}</p>
-        ) : found === undefined ? (
-          <p role="status" className="px-4 py-3 text-ink-soft">
-            {t('loading')}
-          </p>
-        ) : people.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-ink-soft">{t('noPeople')}</p>
-        ) : (
-          <ul className="p-2">
-            {people.map((p) => (
-              <li key={p.handle}>
-                <Link
-                  href={`${MESSAGES_BASE}?to=${p.handle}`}
-                  className="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2"
-                >
-                  <PersonAvatar
-                    name={p.displayName}
-                    photoUrl={p.photoUrl}
-                    size={40}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] text-ink">
-                      {p.displayName}
-                    </span>
-                    {p.jobTitle ? (
-                      <span className="block truncate text-xs text-muted">
-                        {p.jobTitle}
+      {/* Without a profile nobody can be written to (INT-110): say so
+          BEFORE the search, rather than after a recipient was chosen. */}
+      {!hasProfile ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="max-w-xs text-ink-soft">{t('profileRequired')}</p>
+          <Button asChild className="min-h-11">
+            <Link href="/espace-membre/profil">{t('profileCta')}</Link>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+            <span aria-hidden="true" className="text-sm text-muted">
+              {t('toLabel')}
+            </span>
+            <Field label={t('toPlaceholder')} labelHidden className="flex-1">
+              {(control) => (
+                <input
+                  {...control}
+                  type="search"
+                  autoFocus
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t('toPlaceholder')}
+                  className="min-h-11 w-full bg-transparent text-[15px] text-ink placeholder:text-muted"
+                />
+              )}
+            </Field>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
+            {needle.length < 2 ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">{t('toHint')}</p>
+            ) : found === undefined ? (
+              <p role="status" className="px-4 py-3 text-ink-soft">
+                {t('loading')}
+              </p>
+            ) : people.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">{t('noPeople')}</p>
+            ) : (
+              <ul className="p-2">
+                {people.map((p) => (
+                  <li key={p.handle}>
+                    <Link
+                      href={`${MESSAGES_BASE}?to=${p.handle}`}
+                      className="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2"
+                    >
+                      <PersonAvatar
+                        name={p.displayName}
+                        photoUrl={p.photoUrl}
+                        size={40}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] text-ink">
+                          {p.displayName}
+                        </span>
+                        {p.jobTitle ? (
+                          <span className="block truncate text-xs text-muted">
+                            {p.jobTitle}
+                          </span>
+                        ) : null}
                       </span>
-                    ) : null}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }
