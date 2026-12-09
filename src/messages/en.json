@@ -1889,11 +1889,6 @@
     "adminFailures": "Failure reasons",
     "adminLoadMore": "Show more subscribers"
   },
-  "comingSoon": {
-    "eyebrow": "Coming soon",
-    "body": "This section is on its way. The Democracy Together platform is being built step by step.",
-    "back": "Back to home"
-  },
   "cookies": {
     "ariaLabel": "Cookie settings",
     "body": "This site only uses strictly necessary cookies (language, theme, sign-in session). It also measures its traffic anonymously, without cookies or identifiers; “Essential only” turns this measurement off in this browser.",

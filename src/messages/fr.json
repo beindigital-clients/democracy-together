@@ -1889,11 +1889,6 @@
     "adminFailures": "Motifs d'échec",
     "adminLoadMore": "Afficher plus d'abonnés"
   },
-  "comingSoon": {
-    "eyebrow": "Bientôt",
-    "body": "Cette section arrive prochainement. La plateforme Democracy Together se construit pas à pas.",
-    "back": "Retour à l'accueil"
-  },
   "cookies": {
     "ariaLabel": "Gestion des cookies",
     "body": "Ce site n'utilise que des cookies strictement nécessaires (langue, thème, session de connexion). Il mesure aussi sa fréquentation de façon anonyme, sans cookie ni identifiant ; « Essentiels uniquement » désactive cette mesure sur ce navigateur.",
