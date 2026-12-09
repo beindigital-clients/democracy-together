@@ -2742,7 +2742,8 @@
     "seen": "Vista",
     "sent": "Enviada",
     "replyingToSelf": "Resposta à sua mensagem",
-    "lead": "As suas conversas privadas com os membros da rede."
+    "lead": "As suas conversas privadas com os membros da rede.",
+    "emptyPane": "As suas conversas aparecerão aqui."
   },
   "payments": {
     "loading": "A carregar…",

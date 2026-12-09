@@ -2742,7 +2742,8 @@
     "seen": "Seen",
     "sent": "Sent",
     "replyingToSelf": "Replying to your message",
-    "lead": "Your private conversations with network members."
+    "lead": "Your private conversations with network members.",
+    "emptyPane": "Your conversations will appear here."
   },
   "payments": {
     "loading": "Loading…",

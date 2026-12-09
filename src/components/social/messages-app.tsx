@@ -39,6 +39,10 @@ export function MessagesApp() {
   const params = useSearchParams();
   const me = useQuery(api.users.current);
   const mine = useQuery(api.social.profiles.getMine);
+  // The same subscription as the list's (Convex shares it): an empty inbox
+  // keeps a single "Nouveau message", in the list (INT-019).
+  const conversations = useQuery(api.social.messages.listConversations);
+  const noConversation = conversations?.length === 0;
   const conversationId = params.get('c') as Id<'conversations'> | null;
   const to = params.get('to');
   const picking = params.get('new') === '1';
@@ -83,10 +87,16 @@ export function MessagesApp() {
             <span className="inline-flex size-16 items-center justify-center rounded-pill bg-accent-tint text-accent-text">
               <SquarePen aria-hidden="true" className="size-7" />
             </span>
-            <p className="max-w-xs text-ink-soft">{t('select')}</p>
-            <Button asChild className="min-h-11">
-              <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
-            </Button>
+            {noConversation ? (
+              <p className="max-w-xs text-ink-soft">{t('emptyPane')}</p>
+            ) : (
+              <>
+                <p className="max-w-xs text-ink-soft">{t('select')}</p>
+                <Button asChild className="min-h-11">
+                  <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -144,15 +154,24 @@ function ConversationList({
         <h2 id="messages-liste" className="flex-1 font-display text-xl">
           {t('conversations')}
         </h2>
-        <Button asChild variant="ghost" size="icon-lg" className="rounded-full">
-          <Link
-            href={`${MESSAGES_BASE}?new=1`}
-            aria-label={t('newMessage')}
-            title={t('newMessage')}
+        {/* The header shortcut only once there is a list: an empty inbox
+            already offers the action in its empty state (INT-019). */}
+        {items && items.length > 0 ? (
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full"
           >
-            <SquarePen aria-hidden="true" className="size-5" />
-          </Link>
-        </Button>
+            <Link
+              href={`${MESSAGES_BASE}?new=1`}
+              aria-label={t('newMessage')}
+              title={t('newMessage')}
+            >
+              <SquarePen aria-hidden="true" className="size-5" />
+            </Link>
+          </Button>
+        ) : null}
       </div>
       {items && items.length > 0 ? (
         <div className="relative px-3 pb-2">
@@ -182,7 +201,7 @@ function ConversationList({
         ) : items?.length === 0 ? (
           <div className="px-4 py-6 text-sm text-ink-soft">
             <p>{t('empty')}</p>
-            <Button asChild variant="outline" className="mt-3 min-h-11">
+            <Button asChild className="mt-3 min-h-11">
               <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
             </Button>
           </div>
