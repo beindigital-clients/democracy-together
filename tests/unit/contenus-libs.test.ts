@@ -221,6 +221,19 @@ describe('Contenus — export CSV', () => {
     expect(csvCell('Dupont, Awa')).toBe('"Dupont, Awa"');
     expect(toCsv(['a', 'b'], [['1', '2']])).toBe('a,b\r\n1,2');
   });
+
+  it('laisse numérique un montant négatif (remboursement), pas une formule', () => {
+    // A refund exported as "-12.00": prefixed with an apostrophe, it became
+    // text and broke accounting imports. A plain decimal number cannot run
+    // as a formula; anything more than digits, a leading minus and one point
+    // is still neutralized.
+    expect(csvCell('-12.00')).toBe('-12.00');
+    expect(csvCell('-5')).toBe('-5');
+    expect(csvCell('-1+1')).toBe("'-1+1");
+    expect(csvCell('-12.00)*cmd')).toBe("'-12.00)*cmd");
+    expect(csvCell('-')).toBe("'-");
+    expect(csvCell('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
+  });
 });
 
 describe('Contenus — agenda (repli codé et table)', () => {
