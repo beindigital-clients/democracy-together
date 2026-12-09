@@ -22,7 +22,7 @@ export function NavLinks({ items }: { items: readonly NavItem[] }) {
   const pathname = usePathname();
 
   return (
-    <nav className="ms-2 hidden items-center gap-4 min-[1120px]:flex">
+    <nav className="ms-2 hidden items-center gap-4 min-[1120px]:flex xl:gap-3">
       {items.map(({ href, key, mark }) => {
         const active = isNavActive(pathname, href);
         return (
