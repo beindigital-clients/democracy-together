@@ -24,7 +24,6 @@ import {
   getKohopSettings,
   recordKohopEvent,
   SETTINGS_KEY,
-  versionOf,
 } from './lib/kohopAccess';
 import { inviteReviewer, replaceTitular } from './lib/kohopReviewing';
 import { latestReport } from './kohopOriginality';
@@ -651,21 +650,5 @@ export const setSettings = mutation({
       metadata: { access, organizations: unique.length },
     });
     return null;
-  },
-});
-
-// Exposed so the file screen can read a version's body without loading all of
-// them (the dossier already carries the last twenty).
-export const versionBody = query({
-  args: {
-    contributionId: v.id('kohopContributions'),
-    version: v.number(),
-  },
-  handler: async (ctx, { contributionId, version }) => {
-    await requireReviewChief(ctx);
-    const row = await versionOf(ctx, contributionId, version);
-    return row
-      ? { title: row.title, standfirst: row.standfirst, body: row.body }
-      : null;
   },
 });
