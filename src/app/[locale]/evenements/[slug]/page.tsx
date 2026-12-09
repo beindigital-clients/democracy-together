@@ -8,6 +8,7 @@ import { resolveLocale, intlLocale } from '@/i18n/locale';
 import {
   FEATURED_SLUG,
   getEventsLabels,
+  eventFallbackVisual,
   langLabel,
   monthAbbr,
   type EventData,
@@ -20,6 +21,7 @@ import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
+import { MonitorPlay } from 'lucide-react';
 
 const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
 
@@ -88,6 +90,7 @@ export default async function EventDetailPage({
   const { event, full } = detail;
 
   const d = L.detail;
+  const fallback = eventFallbackVisual(event.format, L);
   // The RICH content (programme, speakers, ticketing) is hard-coded for the
   // inaugural conference only; any other page is built from its fields.
   const isFeatured = event.slug === FEATURED_SLUG;
@@ -254,21 +257,31 @@ export default async function EventDetailPage({
                   size="label"
                   className="absolute start-3 top-3 z-10"
                 >
-                  {d.visualPin}
+                  {fallback.pin}
                 </Badge>
                 <div className="relative aspect-[4/3]">
                   {/* ILLUSTRATION photo (the same for several pieces of content):
-                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit). */}
-                  <Image
-                    src="/library/paris.jpg"
-                    alt=""
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 460px"
-                    className="object-cover"
-                  />
+                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit).
+                    An online event gets a neutral panel instead (VIS-012). */}
+                  {fallback.src ? (
+                    <Image
+                      src={fallback.src}
+                      alt=""
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 460px"
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 grid place-items-center bg-accent-tint text-accent-text"
+                    >
+                      <MonitorPlay className="size-16" strokeWidth={1.25} />
+                    </div>
+                  )}
                 </div>
                 <p className="bg-surface px-3 py-2 text-[12px] text-muted">
-                  {d.visualCap}
+                  {fallback.caption}
                 </p>
               </>
             )}

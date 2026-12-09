@@ -125,6 +125,9 @@ type DetailLabels = {
   seeProgramme: string;
   visualPin: string;
   visualCap: string;
+  // Caption of the neutral panel shown for an ONLINE event with no image of
+  // its own: it names no venue (QA VIS-012).
+  visualCapOnline: string;
   sections: { day: string; programme: string; speakers: string; infos: string };
   // Badge for a speaker who is a founder of the network — visible text, hence translated
   // here rather than picked by a locale ternary in the JSX (issue #34).
@@ -364,6 +367,7 @@ const fr: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       "Image d'illustration. Lieu de la conférence : Paris, siège du réseau.",
+    visualCapOnline: 'Événement en ligne : il se suit à distance.',
     sections: {
       day: 'La journée',
       programme: 'Programme détaillé',
@@ -683,6 +687,7 @@ const en: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       "Illustrative image. Conference venue: Paris, the network's seat.",
+    visualCapOnline: 'Online event: join it remotely.',
     sections: {
       day: 'The day',
       programme: 'Detailed programme',
@@ -997,6 +1002,7 @@ const es: Labels = {
     visualPin: 'París · 2026',
     visualCap:
       'Imagen de ilustración. Sede de la conferencia: París, sede de la red.',
+    visualCapOnline: 'Evento en línea: se sigue a distancia.',
     sections: {
       day: 'La jornada',
       programme: 'Programa detallado',
@@ -1319,6 +1325,7 @@ const pt: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       'Imagem de ilustração. Local da conferência: Paris, sede da rede.',
+    visualCapOnline: 'Evento online: acompanha-se à distância.',
     sections: {
       day: 'O dia',
       programme: 'Programa detalhado',
@@ -1640,6 +1647,7 @@ const ar: Labels = {
     seeProgramme: 'الاطلاع على البرنامج',
     visualPin: 'باريس · 2026',
     visualCap: 'صورة توضيحية. مكان انعقاد المؤتمر: باريس، مقر الشبكة.',
+    visualCapOnline: 'فعالية عبر الإنترنت: تُتابَع عن بُعد.',
     sections: {
       day: 'برنامج اليوم',
       programme: 'البرنامج المفصّل',
@@ -1882,6 +1890,30 @@ export function langLabel(L: Labels, lang: string, locale: Locale): string {
 
 export function getEventsLabels(locale: Locale): Labels {
   return BY_LOCALE[locale];
+}
+
+/**
+ * The visual of an event that has no image of its own. In person or hybrid:
+ * the venue photo with its pin and caption. ONLINE: no photo at all — the
+ * Louvre with "PARIS · 2026" and "Lieu de la conférence : Paris" on a
+ * webinar was a venue the event does not have (QA VIS-012) — but a neutral
+ * panel, the format as the pin, and a caption that names no place.
+ */
+export function eventFallbackVisual(
+  format: EventFormat,
+  L: Labels,
+): { src: string | null; pin: string; caption: string } {
+  if (format === 'en-ligne')
+    return {
+      src: null,
+      pin: L.formats['en-ligne'],
+      caption: L.detail.visualCapOnline,
+    };
+  return {
+    src: '/library/paris.jpg',
+    pin: L.detail.visualPin,
+    caption: L.detail.visualCap,
+  };
 }
 
 // --- List filters (URL-driven, like the library) ---
