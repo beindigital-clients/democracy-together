@@ -3256,7 +3256,9 @@
     "reg_exported": "صُدّرت القائمة ({count} مسجَّلاً).",
     "reg_manage": "إدارة الفعاليات",
     "reg_lang": "اللغة",
-    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})"
+    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})",
+    "md_fileChoose": "اختيار ملف",
+    "md_fileEmpty": "لم يُختر أي ملف"
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",
@@ -4730,6 +4732,8 @@
     "summaryFailed": "تعذّر إنتاج الملخص الآلي: اقرأوا السيرة الذاتية.",
     "summaryRetry": "إعادة إنتاج الملخص",
     "summaryRetried": "أُعيد تشغيل الملخص.",
-    "summaryRetryErr": "تعذّرت إعادة تشغيل الملخص."
+    "summaryRetryErr": "تعذّرت إعادة تشغيل الملخص.",
+    "cvChoose": "اختيار ملف",
+    "cvEmpty": "لم يُختر أي ملف"
   }
 }

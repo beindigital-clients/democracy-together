@@ -10,8 +10,8 @@ import type { SiteLocale } from '@convex/lib/locales';
 import { resolveLocale } from '@/i18n/locale';
 import { uploadWithProgress } from '@/lib/upload';
 import { Button } from '@/components/ui/button';
+import { FilePicker } from '@/components/ui/file-picker';
 import { Field, FormError, TextField } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import {
   LangSwitch,
   LocalizedInput,
@@ -211,13 +211,15 @@ function UploadForm() {
       <form onSubmit={onSubmit} className="mt-4 grid gap-4">
         <Field label={t('md_file')} hint={t('md_fileHint')}>
           {(control) => (
-            <Input
+            <FilePicker
               {...control}
               ref={fileRef}
-              type="file"
               accept={ACCEPT}
               required
               onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+              chooseLabel={t('md_fileChoose')}
+              emptyLabel={t('md_fileEmpty')}
+              fileName={file?.name}
             />
           )}
         </Field>

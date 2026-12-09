@@ -3256,7 +3256,9 @@
     "reg_exported": "List exported ({count} registrants).",
     "reg_manage": "Manage events",
     "reg_lang": "Language",
-    "reg_unknown": "Event removed from the agenda ({slug})"
+    "reg_unknown": "Event removed from the agenda ({slug})",
+    "md_fileChoose": "Choose a file",
+    "md_fileEmpty": "No file chosen"
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",
@@ -4730,6 +4732,8 @@
     "summaryFailed": "The automatic summary could not be produced: read the CV.",
     "summaryRetry": "Run the summary again",
     "summaryRetried": "Summary restarted.",
-    "summaryRetryErr": "The summary could not be restarted."
+    "summaryRetryErr": "The summary could not be restarted.",
+    "cvChoose": "Choose a file",
+    "cvEmpty": "No file chosen"
   }
 }

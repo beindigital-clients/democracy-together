@@ -3256,7 +3256,9 @@
     "reg_exported": "Liste exportée ({count} inscrits).",
     "reg_manage": "Gérer les événements",
     "reg_lang": "Langue",
-    "reg_unknown": "Événement retiré de l’agenda ({slug})"
+    "reg_unknown": "Événement retiré de l’agenda ({slug})",
+    "md_fileChoose": "Choisir un fichier",
+    "md_fileEmpty": "Aucun fichier choisi"
   },
   "accounts": {
     "suspendedSignIn": "Ce compte est suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de Democracy Together.",
@@ -4730,6 +4732,8 @@
     "summaryFailed": "Le résumé automatique n'a pas pu être produit : lisez le CV.",
     "summaryRetry": "Relancer le résumé",
     "summaryRetried": "Résumé relancé.",
-    "summaryRetryErr": "Le résumé n'a pas pu être relancé."
+    "summaryRetryErr": "Le résumé n'a pas pu être relancé.",
+    "cvChoose": "Choisir un fichier",
+    "cvEmpty": "Aucun fichier choisi"
   }
 }
