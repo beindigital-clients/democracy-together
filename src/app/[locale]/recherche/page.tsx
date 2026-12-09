@@ -178,7 +178,8 @@ export default async function SearchPage({
           {t('title')}
         </h1>
         <form role="search" className="mt-6 max-w-2xl">
-          <div className="flex gap-2">
+          {/* Field on its own row below `sm` (QA VIS-009). */}
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               type="search"
               name="q"

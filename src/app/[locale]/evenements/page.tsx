@@ -163,7 +163,12 @@ export default async function EventsPage({
             <p className="mt-4 max-w-[64ch] text-lg leading-relaxed text-ink-soft">
               {L.hero.lead}
             </p>
-            <form role="search" className="mt-6 flex max-w-[600px] gap-3">
+            {/* Below `sm` the field takes the full row and the button goes
+                under it: beside it, the placeholder was cut (QA VIS-009). */}
+            <form
+              role="search"
+              className="mt-6 flex max-w-[600px] flex-col gap-3 sm:flex-row"
+            >
               {filters.period === 'passes' ? (
                 <input type="hidden" name="period" value="passes" />
               ) : null}
