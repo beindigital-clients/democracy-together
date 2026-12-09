@@ -62,3 +62,8 @@ audit/routes-statiques.txt
 # without rewriting history.
 audit/poc/
 audit/screenshots/
+
+# Invitation letters signed for a named person (SEC-009): personal documents,
+# shared through the client channel. Only the unsigned templates are tracked.
+design/lettre-cercle/pdf/democracy-together-invitation-cercle-*.pdf
+!design/lettre-cercle/pdf/democracy-together-invitation-cercle-*-modele.pdf

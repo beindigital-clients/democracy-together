@@ -15,7 +15,9 @@ corrections en rouge et ses réponses du 22/11/2026.
   l'autre.
 - `lettre.css` : la mise en page commune (couleurs et polices du site).
 - `build.py` : imprime les PDF.
-- `pdf/` : les PDF générés.
+- `pdf/` : les PDF générés. Seuls le modèle et l'annexe sont versionnés :
+  les lettres signées au nom d'une personne restent hors du dépôt
+  (`.gitignore`) et se partagent par le canal du client.
 
 ## Les PDF
 
