@@ -42,7 +42,8 @@ export function CalendarEventPill({
       className={`block rounded-[3px] border-s-2 bg-accent-tint px-1.5 py-1 text-[11.5px] leading-tight text-ink transition-colors hover:bg-accent-edge/40 ${TYPE_BAR[event.type]}`}
     >
       <span className="block truncate font-medium">{event.title}</span>
-      <span className="block truncate font-mono text-[11px] uppercase tracking-[0.04em] text-muted">
+      {/* `ink-soft`: `muted` on the tint was 3.9:1 in dark (QA INT-022). */}
+      <span className="block truncate font-mono text-[11px] uppercase tracking-[0.04em] text-ink-soft">
         {typeAndTime(event, L)}
       </span>
     </Link>

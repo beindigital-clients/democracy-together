@@ -263,7 +263,7 @@ test('un dépôt analysé reste en file, et le public ne le voit pas (F-32)', as
   await page.getByLabel('Document (PDF)').setInputFiles({
     name: 'auto-acceptation-e2e.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n'),
+    buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n%%EOF\n'),
   });
   await page.getByRole('button', { name: 'Envoyer pour validation' }).click();
   await expect(

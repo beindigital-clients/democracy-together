@@ -22,6 +22,7 @@ import { isInOpenPeerReview } from './lib/manuscripts';
 import { reviewChiefRecipients } from './lib/reviewChiefs';
 import { clampPageSize, paginatedValidator } from './lib/pagination';
 import { PUB_TYPES } from './lib/publications';
+import { PDF_TAIL_BYTES, isCompletePdf } from './lib/fileCheck';
 import {
   isGatewayConfigured,
   runStructured,
@@ -1016,20 +1017,30 @@ export async function analyse(
 // Downloads and encodes the attachment, if the settings and its size
 // allow it. Returns `null` in every other case — and that `null` then
 // blocks auto-publication (`ATTACHMENT_NOT_READ`), it is never
-// silent.
+// silent. `'invalid'` when the bytes are not a complete PDF (QA FON-008):
+// the gateway would refuse them, so no call is spent on them.
 async function loadAttachment(
   ctx: { storage: { get: (id: Id<'_storage'>) => Promise<Blob | null> } },
   file: { id: Id<'_storage'>; size: number; contentType: string | null } | null,
   settings: AiModerationSettings,
   fileName: string | null,
-): Promise<GatewayAttachment | null> {
+): Promise<GatewayAttachment | 'invalid' | null> {
   if (!file || !settings.analyzeAttachments) return null;
   if (file.size > settings.maxAttachmentMb * 1024 * 1024) return null;
   const blob = await ctx.storage.get(file.id);
   if (!blob) return null;
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (
+    !isCompletePdf(
+      bytes.subarray(0, 8),
+      bytes.subarray(Math.max(0, bytes.length - PDF_TAIL_BYTES)),
+    )
+  ) {
+    return 'invalid';
+  }
   return {
     filename: fileName ?? 'document.pdf',
-    base64: toBase64(new Uint8Array(await blob.arrayBuffer())),
+    base64: toBase64(bytes),
     contentType: file.contentType ?? 'application/pdf',
   };
 }
@@ -1058,37 +1069,45 @@ export const runReview = internalAction({
 
     const settings = fromWire(context.settings);
     const hasAttachment = context.file !== null;
-    const attachment = await loadAttachment(
+    const loaded = await loadAttachment(
       ctx,
       context.file,
       settings,
       context.document.fileName,
     );
+    const attachment = loaded === 'invalid' ? null : loaded;
 
     // The quota is consumed BEFORE the call. When exceeded, we still write a
     // failed verdict: without this trace, a misconfigured cap would make the
-    // queue stagnate with nothing saying why.
+    // queue stagnate with nothing saying why. An incomplete PDF (QA FON-008)
+    // fails the same way, before the quota: the gateway would refuse it.
     const started = Date.now();
-    const allowed: boolean = await ctx.runMutation(
-      internal.aiModeration.reserveCall,
-      {},
-    );
-    const outcome: AnalysisOutcome = allowed
-      ? await analyse(
-          context.document,
-          settings,
-          context.rules,
-          attachment,
-          hasAttachment,
-        )
-      : {
-          verdict: 'error',
-          confidence: 0,
-          summary: '',
-          findings: [],
-          model: settings.model,
-          error: 'DAILY_CAP_REACHED',
-        };
+    const failed = (error: string): AnalysisOutcome => ({
+      verdict: 'error',
+      confidence: 0,
+      summary: '',
+      findings: [],
+      model: settings.model,
+      error,
+    });
+    let outcome: AnalysisOutcome;
+    if (loaded === 'invalid') {
+      outcome = failed('INVALID_PDF');
+    } else {
+      const allowed: boolean = await ctx.runMutation(
+        internal.aiModeration.reserveCall,
+        {},
+      );
+      outcome = allowed
+        ? await analyse(
+            context.document,
+            settings,
+            context.rules,
+            attachment,
+            hasAttachment,
+          )
+        : failed('DAILY_CAP_REACHED');
+    }
 
     await ctx.runMutation(internal.aiModeration.applyVerdict, {
       publicationId,

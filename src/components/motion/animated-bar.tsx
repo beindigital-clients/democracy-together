@@ -1,6 +1,6 @@
 'use client';
 
-import { motion, type Transition } from 'framer-motion';
+import { m, type Transition } from 'framer-motion';
 
 // Gentle spring hoisted to module level (skill: avoid recreating the object on every
 // render). `delay` is added at the call site (cascade).
@@ -25,7 +25,7 @@ export function AnimatedBar({
   delay?: number;
 }) {
   return (
-    <motion.span
+    <m.span
       data-reveal=""
       aria-hidden="true"
       className={`block h-full origin-left ${className ?? ''}`}

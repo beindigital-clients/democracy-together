@@ -51,8 +51,19 @@ tests/e2e/.auth/
 # Next server log captured during E2E runs (diagnostic #66)
 server.log
 
-# Regenerable audit artifacts (logs, traces) — the specs and PoCs themselves
-# are committed: they regenerate everything.
+# Regenerable audit artifacts (logs, traces) — the specs themselves are
+# committed: they regenerate everything.
 audit/logs/
 audit/traces/
 audit/routes-statiques.txt
+
+# Pentest PoCs and audit screenshots (QC-018): they stay on the auditor's
+# disk and never ship in the repository or the Vercel build. Untracked
+# without rewriting history.
+audit/poc/
+audit/screenshots/
+
+# Invitation letters signed for a named person (SEC-009): personal documents,
+# shared through the client channel. Only the unsigned templates are tracked.
+design/lettre-cercle/pdf/democracy-together-invitation-cercle-*.pdf
+!design/lettre-cercle/pdf/democracy-together-invitation-cercle-*-modele.pdf

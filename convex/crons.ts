@@ -88,16 +88,11 @@ crons.cron(
   internal.mentoring.checkInactivity,
   {},
 );
-// F-43 — Reviewer reminders: every day at 06:13 UTC (minute offset from
-// the full hour, where tasks concentrate), reviews whose
-// deadline has passed receive a reminder — at most three, spaced
-// three days apart — then the editor who assigned the reviewer is notified.
-crons.cron(
-  'peer-review-reminders',
-  '13 6 * * *',
-  internal.peerReview.sendDueReminders,
-  {},
-);
+// F-43 reviewer reminders ('peer-review-reminders', daily at 06:13 UTC,
+// `internal.peerReview.sendDueReminders`) are OFF since the old peer review
+// left the interface (D-13, QA INT-014): they pointed reviewers to screens
+// that now redirect to KOHOP. The function is kept; schedule it again here
+// together with `LEGACY_PEER_REVIEW_UI` in src/lib/legacy-review.ts.
 
 // KOHOP — reviewers' deadlines: reminders, then expiry and replacement by the
 // substitute. Every hour, at minute 23.

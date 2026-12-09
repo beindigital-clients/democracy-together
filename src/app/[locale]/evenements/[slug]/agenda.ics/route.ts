@@ -8,8 +8,9 @@ import { getTranslations } from 'next-intl/server';
 import { resolveLocale } from '@/i18n/locale';
 import { loadEvent } from '@/lib/contenus/load';
 import { eventToIcs, icsTiming } from '@/lib/ics';
+import { SITE_URL } from '@/lib/seo';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function GET(
   _req: Request,

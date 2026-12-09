@@ -313,7 +313,7 @@ describe('Organisation ↔ publications ↔ fiche publique', () => {
     const owner = await user(t, 'owner@a.org', 'membre', 'Awa Diop');
     await attach(t, orgA, owner.id, 'owner');
 
-    const { id } = await owner.as.mutation(api.publications.submitPublication, {
+    const { id } = await owner.as.action(api.publications.submitPublication, {
       title: 'Note sur la décentralisation',
       type: 'note',
       theme: 'participation',

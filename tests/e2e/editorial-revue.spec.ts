@@ -9,6 +9,7 @@ import { PDFDocument } from 'pdf-lib';
 import { deleteTestPublications } from './_helpers';
 import { SESSIONS, type SessionKey } from './_sessions';
 import { chooseOption } from './_fields';
+import { LEGACY_PEER_REVIEW_UI } from '../../src/lib/legacy-review';
 
 // F-43 — Peer-reviewed journal, full DOUBLE-BLIND flow:
 // manuscript submitted → two reviewers (conflict of interest declared, reviews) →
@@ -22,6 +23,10 @@ import { chooseOption } from './_fields';
 // the reviewer's screen does not show the author.
 
 test.use({ locale: 'fr-FR' });
+
+// The F-43 screens redirect to KOHOP while the legacy review is hidden
+// (D-13, QA INT-014): this flow only runs when it is shown again.
+test.skip(!LEGACY_PEER_REVIEW_UI, 'F-43 peer review hidden since KOHOP (D-13)');
 
 const MARKER = 'Manuscrit E2E comite';
 

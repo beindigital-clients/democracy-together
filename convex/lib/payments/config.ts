@@ -14,14 +14,15 @@ import type { SiteLocale } from '../locales';
 // serves E2E tests and development, with no account anywhere. It creates
 // REAL transactions and REAL numbered receipts: on a production deployment,
 // it would make it possible to issue receipts for money never received.
-// Hence a three-condition guard, modelled on `AUTH_DEV_OTP`
+// Hence a four-condition guard, modelled on `AUTH_DEV_OTP`
 // (convex/otp.ts, convex/devAdmin.ts):
 //
 //  1. `PAYMENTS_FAKE_PROVIDER` is EXACTLY `1` — a sloppily set value
 //     (`true`, `yes`) activates nothing;
 //  2. `AUTH_DEV_OTP` is `true` — the repo's dev/preview marker, which the
 //     deployment docs forbid in production;
-//  3. no PRODUCTION INDICATOR is present: a live Stripe key
+//  3. `PAYMENTS_FAKE_WEBHOOK_SECRET` is set (no built-in fallback);
+//  4. no PRODUCTION INDICATOR is present: a live Stripe key
 //     (`sk_live_…`/`rk_live_…`). A deployment that
 //     collects real money does not simulate payments, even if the first two
 //     flags leaked into it.
@@ -47,6 +48,12 @@ export function fakeProviderState(): FakeProviderState {
     );
     return 'refused';
   }
+  if (!fakeWebhookSecretConfigured()) {
+    console.error(
+      `[payments] PAYMENTS_FAKE_PROVIDER=1 REFUSÉ : PAYMENTS_FAKE_WEBHOOK_SECRET absent ou trop court (${FAKE_WEBHOOK_SECRET_MIN_LENGTH} caractères minimum). Exemple : npx convex env set PAYMENTS_FAKE_WEBHOOK_SECRET "$(openssl rand -hex 32)"`,
+    );
+    return 'refused';
+  }
   const prod = productionIndicators();
   if (prod.length > 0) {
     console.error(
@@ -57,13 +64,25 @@ export function fakeProviderState(): FakeProviderState {
   return 'active';
 }
 
-// HMAC secret for fake webhooks. A default value is acceptable HERE and only
-// here: the fake provider only exists behind the guard above, and the secret
-// protects no real money.
-export function fakeWebhookSecret(): string {
+// HMAC secret for fake webhooks. There is NO default value (QA SEC-003): a
+// secret written in the code is known to anyone who reads the repository, and
+// would let them sign a "payment" on every dev or preview deployment where the
+// fake provider runs. Without a configured secret, the guard above refuses the
+// provider altogether.
+export const FAKE_WEBHOOK_SECRET_MIN_LENGTH = 16;
+
+function fakeWebhookSecretConfigured(): boolean {
   return (
-    process.env.PAYMENTS_FAKE_WEBHOOK_SECRET || 'dt-fake-provider-dev-secret'
+    (process.env.PAYMENTS_FAKE_WEBHOOK_SECRET ?? '').length >=
+    FAKE_WEBHOOK_SECRET_MIN_LENGTH
   );
+}
+
+export function fakeWebhookSecret(): string {
+  if (!fakeWebhookSecretConfigured()) {
+    throw new Error('FAKE_WEBHOOK_SECRET_MISSING');
+  }
+  return process.env.PAYMENTS_FAKE_WEBHOOK_SECRET as string;
 }
 
 // --- Real providers -----------------------------------------------------------

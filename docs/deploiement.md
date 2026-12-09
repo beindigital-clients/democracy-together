@@ -416,7 +416,7 @@ déjà en place :
 | Chemin | Garde | Amorçage possible ? |
 |---|---|---|
 | `users.setRole` | `requireNetworkRole(ctx, 'admin')` | non — exige un admin existant |
-| `users.inviteUser` | `requireNetworkRole(ctx, 'admin')` | non — idem |
+| `accounts.createAccount` | `requireNetworkRole(ctx, 'admin')` | non — idem |
 | `organizations.reviewApplication` | approbation d'une candidature | non — n'accorde que `membre` |
 | `devAdmin.setRoleByEmail` | `internalMutation` + `AUTH_DEV_OTP === 'true'` | **jamais en production** : le § 1.1 l'interdit |
 
@@ -494,8 +494,8 @@ puisqu'il ne reste aucun admin. À réserver au dernier recours : cette
 intervention n'est pas auditée par la plateforme, la tracer ailleurs.
 
 Une fois le premier administrateur en place, la suite est déjà opérationnelle :
-il invite les comptes suivants depuis le back-office (`users.inviteUser`,
-formulaire `src/components/admin/invite-user-form.tsx`), et l'approbation d'une
+il ouvre les comptes suivants depuis le back-office (`accounts.createAccount`,
+formulaire `src/components/admin/create-account-form.tsx`), et l'approbation d'une
 candidature crée l'organisation et invite son contact
 (`organizations.reviewApplication`).
 

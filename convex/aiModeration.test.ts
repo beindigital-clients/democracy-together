@@ -579,7 +579,7 @@ describe('Pièce jointe', () => {
     await setMode(t, { mode: 'auto', analyzeAttachments: true });
     const fileId = await t.run((ctx) =>
       ctx.storage.store(
-        new Blob(['%PDF-1.4 contenu'], { type: 'application/pdf' }),
+        new Blob(['%PDF-1.4 contenu\n%%EOF'], { type: 'application/pdf' }),
       ),
     );
     const pubId = await seedPending(t, { fileId, fileName: 'note.pdf' });
@@ -605,7 +605,7 @@ describe('Pièce jointe', () => {
     await setMode(t, { mode: 'auto', analyzeAttachments: false });
     const fileId = await t.run((ctx) =>
       ctx.storage.store(
-        new Blob(['%PDF-1.4 contenu'], { type: 'application/pdf' }),
+        new Blob(['%PDF-1.4 contenu\n%%EOF'], { type: 'application/pdf' }),
       ),
     );
     const pubId = await seedPending(t, { fileId, fileName: 'note.pdf' });
@@ -615,6 +615,27 @@ describe('Pièce jointe', () => {
 
     expect((await t.run((ctx) => ctx.db.get(pubId)))?.status).toBe('pending');
     expect((await latestReview(t, pubId))?.reason).toBe('attachment_not_read');
+  });
+
+  // QA FON-008: a file reduced to a `%PDF-1.4` header reached the gateway,
+  // which refused it ("The PDF specified was not valid") — one AI call
+  // spent for nothing. It is now recognised before the call.
+  it('un PDF incomplet n’est pas envoyé au modèle : verdict en erreur INVALID_PDF', async () => {
+    const t = convexTest(schema, modules);
+    await setMode(t, { mode: 'auto', analyzeAttachments: true });
+    const fileId = await t.run((ctx) =>
+      ctx.storage.store(new Blob(['%PDF-1.4'], { type: 'application/pdf' })),
+    );
+    const pubId = await seedPending(t, { fileId, fileName: 'note.pdf' });
+    const fetchMock = mockGateway(cleanVerdict());
+
+    await t.action(internal.aiModeration.runReview, { publicationId: pubId });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    const review = await latestReview(t, pubId);
+    expect(review?.verdict).toBe('error');
+    expect(review?.error).toBe('INVALID_PDF');
+    expect((await t.run((ctx) => ctx.db.get(pubId)))?.status).toBe('pending');
   });
 
   it('un PDF au-dessus du plafond de taille est laissé de côté', async () => {
@@ -666,7 +687,7 @@ describe('Déclenchement à la soumission', () => {
 
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, {
+      .action(api.publications.submitPublication, {
         title: 'Budgets participatifs en Europe',
         type: 'note',
         theme: 'transitions',
@@ -693,7 +714,7 @@ describe('Déclenchement à la soumission', () => {
 
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, {
+      .action(api.publications.submitPublication, {
         title: 'Budgets participatifs en Europe',
         type: 'note',
         theme: 'transitions',

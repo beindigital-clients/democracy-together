@@ -26,6 +26,7 @@ const modules = import.meta.glob([
 ]);
 
 const STRIPE_SECRET = 'whsec_test_secret';
+const FAKE_SECRET = 'fake-webhook-secret-for-tests';
 
 // Starting state: a deployment WITHOUT any payment configuration.
 // Each test sets what it needs.
@@ -57,6 +58,7 @@ function enableStripe() {
 function enableFake() {
   vi.stubEnv('PAYMENTS_FAKE_PROVIDER', '1');
   vi.stubEnv('AUTH_DEV_OTP', 'true');
+  vi.stubEnv('PAYMENTS_FAKE_WEBHOOK_SECRET', FAKE_SECRET);
 }
 
 type T = TestConvex<typeof schema>;
@@ -494,6 +496,7 @@ describe('Prestataire factice — garde (modèle AUTH_DEV_OTP)', () => {
 
   it('drapeau posé sans AUTH_DEV_OTP : REFUSÉ, webhook signé refusé, simulation refusée', async () => {
     vi.stubEnv('PAYMENTS_FAKE_PROVIDER', '1');
+    vi.stubEnv('PAYMENTS_FAKE_WEBHOOK_SECRET', FAKE_SECRET);
     const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(fakeProviderState()).toBe('refused');
     const t = convexTest(schema, modules);
@@ -512,6 +515,45 @@ describe('Prestataire factice — garde (modèle AUTH_DEV_OTP)', () => {
     expect(
       (await t.query(api.payments.checkout.paymentOptions, {})).currencies,
     ).toEqual([]);
+    errors.mockRestore();
+  });
+
+  // QA SEC-003: the HMAC secret used to fall back to a value written in the
+  // code, so anyone reading the repository could sign a fake webhook on any
+  // dev or preview deployment. No secret, no fake provider.
+  it('secret de webhook absent ou trop court : REFUSÉ, aucun secret par défaut', async () => {
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.stubEnv('PAYMENTS_FAKE_PROVIDER', '1');
+    vi.stubEnv('AUTH_DEV_OTP', 'true');
+    expect(fakeProviderState()).toBe('refused');
+    vi.stubEnv('PAYMENTS_FAKE_WEBHOOK_SECRET', 'court');
+    expect(fakeProviderState()).toBe('refused');
+
+    // The old built-in value signs nothing any more.
+    const t = convexTest(schema, modules);
+    vi.stubEnv('PAYMENTS_FAKE_WEBHOOK_SECRET', undefined);
+    const ref = await insertCheckout(t, { provider: 'fake' });
+    const body = JSON.stringify({
+      id: 'fakeevt_1',
+      type: 'payment.succeeded',
+      ref,
+      paymentId: 'fakepay_1',
+      amountMinor: 5000,
+      currency: 'EUR',
+      paidAt: Date.now(),
+    });
+    const res = await t.action(internal.payments.webhooks.handleWebhook, {
+      provider: 'fake',
+      rawBody: body,
+      headers: {
+        [FAKE_SIGNATURE_HEADER]: await hmacSha256Hex(
+          'dt-fake-provider-dev-secret',
+          body,
+        ),
+      },
+    });
+    expect(res.status).toBe(404);
+    expect(await count(t, 'paymentTransactions')).toBe(0);
     errors.mockRestore();
   });
 

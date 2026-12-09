@@ -17,6 +17,9 @@ import { choiceStyle } from '@/components/ui/choice';
 //
 // 20 px, with the 3:1 field border (RGAA 3.3); the focus indicator is the
 // global outline (RGAA 10.7). Checked: accent fill AND a tick (RGAA 3.1).
+// The box draws 20 px but TAKES 24: an invisible 2 px pseudo-element on
+// each side meets WCAG 2.5.8 where the box stands without a wrapping label
+// (QA VIS-010, "Ne pas me citer" on /don).
 function Checkbox({
   className,
   ...props
@@ -25,7 +28,7 @@ function Checkbox({
     <CheckboxPrimitive.Root
       data-slot="checkbox"
       className={cn(
-        'peer grid size-5 shrink-0 place-content-center rounded-xs border border-line-field bg-surface text-accent-contrast transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-bar-5 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent',
+        'peer relative grid size-5 shrink-0 place-content-center rounded-xs border border-line-field before:absolute before:-inset-0.5 bg-surface text-accent-contrast transition-colors disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-bar-5 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=indeterminate]:border-accent data-[state=indeterminate]:bg-accent',
         className,
       )}
       {...props}

@@ -1,4 +1,4 @@
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { cn } from '@/lib/utils';
 
 // Person badge: the photo if there is one, otherwise the initials.

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { Link } from '@/i18n/navigation';
 import { PathList } from '@/components/toolbox/toolbox-catalog';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 // Index of learning paths (F-57). The `/parcours` segment exists so
 // that `/parcours/<slug>` has a navigable parent.
@@ -48,7 +48,7 @@ export default async function PathsPage({
         {t('pathsLead')}
       </p>
       <div className="mt-8">
-        <PathList />
+        <PathList headingLevel="h2" />
       </div>
     </div>
   );

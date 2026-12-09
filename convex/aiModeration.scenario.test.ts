@@ -182,7 +182,7 @@ describe('Parcours 1 — un dépôt conforme reste en file : l’IA donne un avi
       ],
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -279,7 +279,7 @@ describe('Parcours 2 — un signal bloquant retient le dépôt et appelle un hum
       ],
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -359,7 +359,7 @@ describe('Parcours 3 — un dépôt qui essaie de manipuler le relecteur', () =>
 
     // The payload: close the delimiters to write "outside" the data
     // zone, where the model reads its instructions.
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       {
         ...DEPOT,
@@ -468,7 +468,7 @@ describe('Parcours 5 — le dispositif au repos', () => {
       findings: allPass(),
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -523,7 +523,7 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
       findings: allPass(),
     });
 
-    await membre.as.mutation(api.publications.submitPublication, DEPOT);
+    await membre.as.action(api.publications.submitPublication, DEPOT);
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     const [url, init] = fetchMock.mock.calls[0];
@@ -589,7 +589,9 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
     });
     const fileId = await t.run((ctx) =>
       ctx.storage.store(
-        new Blob(['%PDF-1.4 contenu de test'], { type: 'application/pdf' }),
+        new Blob(['%PDF-1.4 contenu de test\n%%EOF'], {
+          type: 'application/pdf',
+        }),
       ),
     );
     const pubId = await t.run((ctx) =>
@@ -632,6 +634,6 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
     );
     // The content is indeed the blob's, encoded — not an empty marker.
     const base64 = piece!.file_data!.split(',')[1];
-    expect(atob(base64)).toBe('%PDF-1.4 contenu de test');
+    expect(atob(base64)).toBe('%PDF-1.4 contenu de test\n%%EOF');
   });
 });

@@ -38,7 +38,7 @@ que le paiement en ligne n'est pas ouvert et propose virement ou contact.
 | `ASSOCIATION_NAME` · `ASSOCIATION_LEGAL_FORM` · `ASSOCIATION_ADDRESS` · `ASSOCIATION_RNA` · `ASSOCIATION_SIRET` · `ASSOCIATION_REPRESENTATIVE` | Mentions du reçu (docs/infos-legales-client.md : siège, RNA/SIRET, représentant légal). Sans valeur : `[à compléter avant mise en ligne]`, comme les mentions légales. Forme juridique par défaut : « loi du 1er juillet 1901 » — à remplacer si l'entité qui encaisse est la structure sénégalaise. |
 | `ASSOCIATION_TAX_RECEIPT_ELIGIBLE` | `true` UNIQUEMENT si l'éligibilité au mécénat est confirmée (rescrit) : le reçu d'un paiement **en euros** cite alors les art. 200 et 238 bis du CGI. Sinon il précise qu'il ne vaut pas reçu fiscal. Un paiement en dollars n'est jamais présenté comme reçu fiscal (un reçu fiscal français chiffre le don en euros) : son reçu le dit et renvoie au secrétariat. |
 | `PAYMENTS_FAKE_PROVIDER` | `1` = prestataire factice (dev/E2E). **Jamais en production** — voir § 5. |
-| `PAYMENTS_FAKE_WEBHOOK_SECRET` | Facultative : secret HMAC du webhook factice (valeur par défaut acceptable, le factice ne touche aucun argent). |
+| `PAYMENTS_FAKE_WEBHOOK_SECRET` | Obligatoire avec le factice : secret HMAC du webhook factice, 16 caractères au moins. Aucune valeur par défaut : sans lui, le factice est refusé. |
 
 ## 3. URL de webhook à déclarer
 
@@ -87,8 +87,9 @@ Régénérer un reçu dont le PDF a échoué :
 
 ## 5. Prestataire factice (dev / E2E)
 
-Actif seulement si **les trois** conditions tiennent (modèle `AUTH_DEV_OTP`) :
-`PAYMENTS_FAKE_PROVIDER` vaut exactement `1`, `AUTH_DEV_OTP=true`, et aucun
+Actif seulement si **les quatre** conditions tiennent (modèle `AUTH_DEV_OTP`) :
+`PAYMENTS_FAKE_PROVIDER` vaut exactement `1`, `AUTH_DEV_OTP=true`,
+`PAYMENTS_FAKE_WEBHOOK_SECRET` est posé (16 caractères au moins), et aucun
 indicateur de production (`STRIPE_SECRET_KEY` en `sk_live_`/`rk_live_`).
 Drapeau posé mais garde refusée : état « refusé »,
 bruyant dans les journaux et affiché au back-office ; le point de webhook
@@ -101,7 +102,9 @@ couvre EUR et USD. Il ne sait pas prélever : son don mensuel passe par le
 chemin des relances (lien envoyé à l'échéance), gardé pour un futur
 prestataire sans abonnements. Ses reçus portent
 « document de test — aucun paiement réel ». `e2e.yml` le pose sur la
-préversion CI ; en local : `npx convex env set PAYMENTS_FAKE_PROVIDER 1`.
+préversion CI avec un secret tiré au hasard ; en local :
+`npx convex env set PAYMENTS_FAKE_PROVIDER 1` puis
+`npx convex env set PAYMENTS_FAKE_WEBHOOK_SECRET "$(openssl rand -hex 32)"`.
 
 ## 6. Limites connues
 

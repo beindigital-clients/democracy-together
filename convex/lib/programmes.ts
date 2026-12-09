@@ -113,6 +113,7 @@ export const PROGRAMME_LIMITS = {
   shortText: 160,
   text: 4000,
   background: 2000,
+  goalsMin: 10,
   goals: 2000,
   sessionNotes: 4000,
   review: 4000,

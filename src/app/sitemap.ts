@@ -4,6 +4,7 @@ import { api } from '@convex/_generated/api';
 import { routing } from '@/i18n/routing';
 import { loadAgenda, loadNews, loadThemes } from '@/lib/contenus/load';
 import { publicReportYears, REPORT_YEARS } from '@/lib/reports-content';
+import { SITE_URL } from '@/lib/seo';
 
 // Bilingual sitemap (F-07). Each logical page is listed once per locale
 // (localePrefix 'always' -> /fr and /en), with hreflang alternates
@@ -11,7 +12,7 @@ import { publicReportYears, REPORT_YEARS } from '@/lib/reports-content';
 // generateMetadata functions. The dynamic fetches (publications, members,
 // news) are fault-tolerant: on failure, the sitemap shrinks to the static
 // pages rather than returning an error.
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 type ChangeFreq = MetadataRoute.Sitemap[number]['changeFrequency'];
 

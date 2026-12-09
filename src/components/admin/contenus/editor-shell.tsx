@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useState, type FormEvent, type ReactNode, type Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import {
   useActionFeedback,
@@ -18,14 +19,20 @@ export function useRunAction() {
   const notify = useActionFeedback();
   const fail = useFailureFeedback();
   const [pending, setPending] = useState(false);
-  async function run<T>(fn: () => Promise<T>, success?: string) {
+  // `onRefusal` lets an editor put a refusal under the field it concerns
+  // (INT-105): it returns `true` when it did, and the toast is skipped.
+  async function run<T>(
+    fn: () => Promise<T>,
+    success?: string,
+    onRefusal?: (err: unknown) => boolean,
+  ) {
     setPending(true);
     try {
       const result = await fn();
       if (success) notify(success);
       return result;
     } catch (err) {
-      fail(err);
+      if (!onRefusal?.(err)) fail(err);
       return undefined;
     } finally {
       setPending(false);
@@ -41,6 +48,8 @@ export function EditorShell({
   pending,
   children,
   aside,
+  formRef,
+  noValidate = false,
 }: {
   title: string;
   onSubmit: () => void;
@@ -49,6 +58,11 @@ export function EditorShell({
   children: ReactNode;
   // Public preview, on the right on large screens.
   aside?: ReactNode;
+  // The form, for moving focus to its first invalid field (INT-105).
+  formRef?: Ref<HTMLFormElement>;
+  // The editor checks its fields itself and marks them: the browser's own
+  // bubbles would get there first and say less.
+  noValidate?: boolean;
 }) {
   const t = useTranslations('contentAdmin');
   function submit(e: FormEvent<HTMLFormElement>) {
@@ -77,7 +91,12 @@ export function EditorShell({
         </Button>
       </div>
       <div className="mt-4 grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
-        <form onSubmit={submit} className="grid gap-4">
+        <form
+          ref={formRef}
+          onSubmit={submit}
+          noValidate={noValidate}
+          className="grid gap-4"
+        >
           {children}
           <div className="flex flex-wrap gap-3 pt-2">
             <Button type="submit" disabled={pending} className="min-h-11">
@@ -120,11 +139,16 @@ export function ConfirmButton({
   const [pending, setPending] = useState(false);
   return (
     <>
+      {/* A destructive action ("Annuler l'événement", "Supprimer") is
+          drawn in the error red, apart from "Modifier" (QA VIS-013). */}
       <Button
         type="button"
         variant="ghost"
         size="sm"
-        className="min-h-11"
+        className={cn(
+          'min-h-11',
+          destructive && 'text-bar-5 hover:bg-bar-5/10',
+        )}
         onClick={() => setOpen(true)}
       >
         {label}

@@ -41,8 +41,8 @@ export function messagePath(key: string, namespace?: string): string {
 
 // Fallback rendering. The ⟦…⟧ marker looks nothing like a plausible label: it points to
 // the faulty key on screen, where "notFoundTitle" passed for content.
-export const MISSING_MESSAGE_OPEN = '⟦';
-export const MISSING_MESSAGE_CLOSE = '⟧';
+const MISSING_MESSAGE_OPEN = '⟦';
+const MISSING_MESSAGE_CLOSE = '⟧';
 
 export const getMessageFallback: NonNullable<
   IntlConfig['getMessageFallback']
@@ -59,7 +59,9 @@ export const getMessageFallback: NonNullable<
   // full path is enough to find it in the message files.
   console.error(`[i18n] clé de message absente : ${path}`);
 
-  return isProduction() ? (key.split('.').pop() ?? key) : `⟦${path}⟧`;
+  return isProduction()
+    ? (key.split('.').pop() ?? key)
+    : `${MISSING_MESSAGE_OPEN}${path}${MISSING_MESSAGE_CLOSE}`;
 };
 
 export const onMessageError: NonNullable<IntlConfig['onError']> = (error) => {

@@ -65,9 +65,12 @@ export default function ForgotPasswordPage() {
 
   // What this screen must not say — no account, or an account without a
   // password — goes by e-mail to the address itself: the server decides, and
-  // answers nothing (convex/accountNotices.ts).
+  // answers nothing (convex/accountNotices.ts). A failure changes nothing on
+  // screen: it is only logged (without the address) so that it can be noticed.
   function askForNotice() {
-    requestNotice({ email, purpose: 'reset', locale }).catch(() => {});
+    requestNotice({ email, purpose: 'reset', locale }).catch((err: unknown) =>
+      console.warn('[mot-de-passe-oublie] account notice not requested', err),
+    );
   }
 
   async function onRequest(e: FormEvent<HTMLFormElement>) {

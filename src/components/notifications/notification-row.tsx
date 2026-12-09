@@ -16,6 +16,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
+import { withNameFallback } from '@/lib/member-identity';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { useRouter } from '@/i18n/navigation';
@@ -139,7 +140,9 @@ export function NotificationRow({
               n.read && 'font-normal text-ink-soft',
             )}
           >
-            {t.has(n.titleKey) ? tt(n.titleKey, n.params) : t('unknown')}
+            {t.has(n.titleKey)
+              ? tt(n.titleKey, withNameFallback(n.params, t('memberFallback')))
+              : t('unknown')}
             {n.read ? null : (
               <span className="sr-only"> {t('unreadMark')}</span>
             )}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { fetchQuery } from 'convex/nextjs';
 import { convexAuthNextjsToken } from '@convex-dev/auth/nextjs/server';
@@ -16,7 +16,7 @@ import { ArrowBack, ArrowForward } from '@/components/ui/arrow';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,
@@ -95,7 +95,12 @@ export default async function LibraryPage({
             <p className="mt-4 max-w-[60ch] text-lg leading-relaxed text-ink-soft">
               {t('lead')}
             </p>
-            <form role="search" className="mt-7 flex max-w-[640px] gap-3">
+            {/* Below `sm` the field takes the full row and the button goes
+                under it: beside it, the placeholder was cut (QA VIS-009). */}
+            <form
+              role="search"
+              className="mt-7 flex max-w-[640px] flex-col gap-3 sm:flex-row"
+            >
               {filters.themes.length ? (
                 <input
                   type="hidden"

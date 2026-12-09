@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
-import Image from 'next/image';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
+import { Image } from '@/components/ui/image';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -21,14 +21,16 @@ import {
   toggleEventHref,
   hasActiveEventFilters,
   monthAbbr,
+  eventFallbackVisual,
 } from '@/lib/events-content';
 import { loadAgenda } from '@/lib/contenus/load';
 import { featuredEvent, type AgendaEvent } from '@/lib/contenus/agenda';
 import { ArrowForward } from '@/components/ui/arrow';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
+import { EventFallbackImage } from '@/components/events/event-fallback-image';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,
@@ -36,10 +38,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const L = getEventsLabels(resolveLocale(locale));
   return {
     title: L.hero.title,
-    description: L.hero.lead,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.events'),
     alternates: {
       canonical: `${SITE}/${locale}/evenements`,
       languages: hreflangFor(`evenements`),
@@ -163,7 +168,12 @@ export default async function EventsPage({
             <p className="mt-4 max-w-[64ch] text-lg leading-relaxed text-ink-soft">
               {L.hero.lead}
             </p>
-            <form role="search" className="mt-6 flex max-w-[600px] gap-3">
+            {/* Below `sm` the field takes the full row and the button goes
+                under it: beside it, the placeholder was cut (QA VIS-009). */}
+            <form
+              role="search"
+              className="mt-6 flex max-w-[600px] flex-col gap-3 sm:flex-row"
+            >
               {filters.period === 'passes' ? (
                 <input type="hidden" name="period" value="passes" />
               ) : null}
@@ -203,14 +213,11 @@ export default async function EventsPage({
                   className="object-cover"
                 />
               ) : (
-                <Image
-                  src="/library/paris.jpg"
-                  // Decorative illustration (RGAA 1.2, 27/09 audit): the
-                  // neighbouring heading would name it twice.
-                  alt=""
-                  fill
+                // The same illustration as the detail page: the venue photo,
+                // or a neutral panel for an online event (VIS-012).
+                <EventFallbackImage
+                  src={eventFallbackVisual(featured.format, L).src}
                   sizes="(max-width: 768px) 100vw, 620px"
-                  className="object-cover"
                 />
               )}
               <Badge

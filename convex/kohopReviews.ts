@@ -16,6 +16,7 @@ import {
   versionOf,
 } from './lib/kohopAccess';
 import { completeReviewIfReady, replaceTitular } from './lib/kohopReviewing';
+import { kohopLink, kohopTables } from './lib/tables/kohop';
 
 // KOHOP — the REVIEWER's side. Every function goes through
 // `requireOwnAssignment`: someone else's assignment, or a designation not yet
@@ -62,10 +63,50 @@ export const mine = query({
   },
 });
 
+const CONTRIBUTION = kohopTables.kohopContributions.validator.fields;
+const REVIEWER = kohopTables.kohopReviewers.validator.fields;
+
+const assignmentValidator = v.object({
+  reviewer: v.object({
+    _id: v.id('kohopReviewers'),
+    status: REVIEWER.status,
+    dueAt: v.union(v.number(), v.null()),
+    consentAt: v.union(v.number(), v.null()),
+  }),
+  stage: CONTRIBUTION.stage,
+  contribution: v.object({
+    title: v.string(),
+    standfirst: v.string(),
+    lang: CONTRIBUTION.lang,
+    fields: CONTRIBUTION.fields,
+    words: v.number(),
+    authorName: v.union(v.string(), v.null()),
+    organization: v.union(v.string(), v.null()),
+  }),
+  body: v.union(v.string(), v.null()),
+  links: v.array(kohopLink),
+  review: v.union(
+    v.object({
+      recommendation: kohopRecommendation,
+      analysis: v.string(),
+      noteToEditor: v.string(),
+      submittedAt: v.number(),
+      editable: v.boolean(),
+    }),
+    v.null(),
+  ),
+});
+
 /** One assignment. `null` when it is not mine (never an error page). */
 export const assignment = query({
-  args: { reviewerId: v.id('kohopReviewers') },
-  handler: async (ctx, { reviewerId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { reviewerId: v.string() },
+  returns: v.union(assignmentValidator, v.null()),
+  handler: async (ctx, args) => {
+    const reviewerId = ctx.db.normalizeId('kohopReviewers', args.reviewerId);
+    if (!reviewerId) return null;
     let found;
     try {
       found = await requireOwnAssignment(ctx, reviewerId);

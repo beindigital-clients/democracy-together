@@ -17,6 +17,7 @@ import { isEmail } from '@/lib/validation';
 import { isCaptchaFailed, isRateLimited } from '@/lib/errors';
 import { FIELD_MAX } from '@convex/lib/validation';
 import { StatusMessage } from '@/components/a11y/status-message';
+import { useAccountPrefill } from '@/hooks/use-account-prefill';
 
 export default function ContactPage() {
   const t = useTranslations('contact');
@@ -26,12 +27,15 @@ export default function ContactPage() {
   const [error, setError] = useState<string | null>(null);
   // The values live here, not in the DOM: a server refusal (rate limit,
   // reCAPTCHA) leaves the drafted message intact.
-  const { values, field, validate } = useFormFields({
+  const { values, field, validate, setValue } = useFormFields({
     name: '',
     email: '',
     subject: '',
     body: '',
   });
+  // Signed in: the account's name and address are filled in, still
+  // editable (QA INT-017).
+  useAccountPrefill(values, setValue, { name: 'name', email: 'email' });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

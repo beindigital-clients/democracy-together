@@ -1,5 +1,4 @@
 import { ConvexError, v } from 'convex/values';
-import { paginationOptsValidator } from 'convex/server';
 import {
   internalAction,
   internalMutation,
@@ -13,7 +12,6 @@ import { requireNetworkRole } from './lib/rbac';
 import { locale, type SiteLocale } from './lib/locales';
 import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
-import { clampPageSize, paginatedValidator } from './lib/pagination';
 import {
   hashToken,
   isTokenShaped,
@@ -216,8 +214,7 @@ export const stats = query({
 // One row per signatory: how many invitations are still to go, how many went
 // out without an answer yet, how many said yes ("Je rejoins le Cercle", the
 // address is confirmed) and how many said no ("Non merci", the address is on
-// the list of people never written to again). The same figures, person by
-// person, are in `listContacts`.
+// the list of people never written to again).
 
 export const invitationReport = query({
   args: {},
@@ -268,46 +265,6 @@ export const invitationReport = query({
         ...rows.get(s.key)!,
       })),
       capped,
-    };
-  },
-});
-
-export const listContacts = query({
-  args: { status: contactStatus, paginationOpts: paginationOptsValidator },
-  returns: paginatedValidator(
-    v.object({
-      _id: v.id('cercleContacts'),
-      email: v.string(),
-      locale: v.union(locale, v.null()),
-      name: v.union(v.string(), v.null()),
-      invitedBy: v.union(v.string(), v.null()),
-      source: v.union(v.literal('request'), v.literal('import')),
-      importBatch: v.union(v.string(), v.null()),
-      confirmSends: v.number(),
-      confirmError: v.union(v.string(), v.null()),
-      createdAt: v.number(),
-    }),
-  ),
-  handler: async (ctx, { status, paginationOpts }) => {
-    await requireNetworkRole(ctx, 'admin');
-    const result = await ctx.db
-      .query('cercleContacts')
-      .withIndex('by_status_and_expiry', (q) => q.eq('status', status))
-      .paginate(clampPageSize(paginationOpts));
-    return {
-      ...result,
-      page: result.page.map((c) => ({
-        _id: c._id,
-        email: c.email,
-        locale: c.locale ?? null,
-        name: c.name ?? null,
-        invitedBy: c.invitedBy ?? null,
-        source: c.source,
-        importBatch: c.importBatch ?? null,
-        confirmSends: c.confirmSends,
-        confirmError: c.confirmError ?? null,
-        createdAt: c.createdAt,
-      })),
     };
   },
 });

@@ -9,6 +9,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
+import { ConvexError } from 'convex/values';
 import fr from '@/messages/fr.json';
 
 // QA FON-002: a double click on "Envoyer pour validation" created two
@@ -26,25 +27,31 @@ const calls = vi.hoisted(() => ({
   // Next failures to simulate, consumed one by one.
   failSubmit: 0,
   failUpload: 0,
+  // Error thrown by the next failed submission (a plain "Server Error" when
+  // unset).
+  submitError: null,
 }));
 
 vi.mock('convex/react', async () => {
   const { getFunctionName } = await import('convex/server');
+  // The submission is an action (it reads the PDF's bytes, FON-008), the
+  // upload URL a mutation: both hooks share one fake.
+  const fake = (ref: unknown) => async (args?: { submissionKey?: unknown }) => {
+    if (getFunctionName(ref as never).endsWith('submitPublication')) {
+      calls.submit += 1;
+      calls.keys.push(args?.submissionKey);
+      if (calls.failSubmit > 0) {
+        calls.failSubmit -= 1;
+        throw calls.submitError ?? new Error('Server Error');
+      }
+      return { id: 'p1', slug: 'p1' };
+    }
+    return 'https://upload.test';
+  };
   return {
     useQuery: () => ({ _id: 'u1', role: 'membre', name: 'Awa Diop' }),
-    useMutation:
-      (ref: unknown) => async (args?: { submissionKey?: unknown }) => {
-        if (getFunctionName(ref as never).endsWith('submitPublication')) {
-          calls.submit += 1;
-          calls.keys.push(args?.submissionKey);
-          if (calls.failSubmit > 0) {
-            calls.failSubmit -= 1;
-            throw new Error('Server Error');
-          }
-          return { id: 'p1', slug: 'p1' };
-        }
-        return 'https://upload.test';
-      },
+    useMutation: fake,
+    useAction: fake,
   };
 });
 vi.mock('@/lib/upload', () => ({
@@ -67,7 +74,7 @@ const { PublicationSubmitForm } =
 
 const s = fr.library.submit;
 
-function fillForm({ mount = true } = {}) {
+function fillForm({ mount = true, content = '%PDF-1.7 test\n%%EOF' } = {}) {
   if (mount) {
     render(
       <NextIntlClientProvider locale="fr" messages={fr} timeZone="UTC">
@@ -81,7 +88,7 @@ function fillForm({ mount = true } = {}) {
   fireEvent.change(screen.getByLabelText(s.fieldAbstract, { exact: false }), {
     target: { value: 'Une enquête comparée sur la confiance publique.' },
   });
-  const pdf = new File(['%PDF-1.7 test'], 'note.pdf', {
+  const pdf = new File([content], 'note.pdf', {
     type: 'application/pdf',
   });
   fireEvent.change(screen.getByLabelText(s.fieldFile, { exact: false }), {
@@ -154,5 +161,37 @@ describe('publication submission failures release the form (FON-002)', () => {
     fireEvent.click(screen.getByRole('button', { name: s.submit }));
     await waitFor(() => expect(screen.getByText(s.successTitle)).toBeTruthy());
     expect(calls.keys[1]).not.toBe(calls.keys[0]);
+  });
+});
+
+// QA FON-008: a file reduced to its `%PDF-1.4` header was accepted, and the
+// AI analysis failed on it afterwards. The form refuses it at deposit time.
+describe('publication submission refuses an incomplete PDF (FON-008)', () => {
+  it('names the file error and uploads nothing', async () => {
+    Object.assign(calls, { submit: 0, upload: 0, keys: [] });
+    fillForm({ content: '%PDF-1.4' });
+    fireEvent.click(screen.getByRole('button', { name: s.submit }));
+    await waitFor(() => expect(screen.getByText(s.errorFileType)).toBeTruthy());
+    expect(calls.upload).toBe(0);
+    expect(calls.submit).toBe(0);
+  });
+
+  // The server reads the bytes too: its refusal is a ConvexError whose
+  // message production masks, so the form reads the code from `data`.
+  it('names the file error when the server refuses the PDF', async () => {
+    const refused = new ConvexError('INVALID_FILE');
+    refused.message = '[CONVEX A(publications:submitPublication)] Server Error';
+    Object.assign(calls, {
+      submit: 0,
+      upload: 0,
+      keys: [],
+      failSubmit: 1,
+      submitError: refused,
+    });
+    fillForm();
+    fireEvent.click(screen.getByRole('button', { name: s.submit }));
+    await waitFor(() => expect(screen.getByText(s.errorFileType)).toBeTruthy());
+    expect(calls.submit).toBe(1);
+    calls.submitError = null;
   });
 });

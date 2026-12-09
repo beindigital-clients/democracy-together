@@ -62,15 +62,6 @@ export const listPublic = query({
   },
 });
 
-export const getPublic = query({
-  args: { slug: v.string(), locale: localeValidator },
-  returns: v.union(publicThemeValidator, v.null()),
-  handler: async (ctx, { slug, locale }) => {
-    const t = await findBySlug(ctx, slug);
-    return t && t.status === 'published' ? toPublic(t, locale) : null;
-  },
-});
-
 async function findBySlug(ctx: QueryCtx, slug: string) {
   if (slug.length > 100) return null;
   return await ctx.db

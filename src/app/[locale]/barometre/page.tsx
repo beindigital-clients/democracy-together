@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { isRegisteredDoi } from '@/lib/publications';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { setRequestLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -27,7 +27,7 @@ const CAT_FILL = [
   'var(--color-bar-5)',
 ];
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,
@@ -35,10 +35,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const c = getBarometerContent(resolveLocale(locale));
   return {
     title: c.hero.title,
-    description: c.hero.lead,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.barometer'),
     alternates: {
       canonical: `${SITE}/${locale}/barometre`,
       languages: hreflangFor(`barometre`),
@@ -581,14 +584,14 @@ export default async function BarometrePage({
                                   key={f}
                                   href={href}
                                   download
-                                  className="rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft transition-colors hover:border-ink hover:bg-accent-tint hover:text-ink"
+                                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft transition-colors hover:border-ink hover:bg-accent-tint hover:text-ink"
                                 >
                                   {f}
                                 </a>
                               ) : (
                                 <span
                                   key={f}
-                                  className="rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft"
+                                  className="inline-flex min-h-6 min-w-6 items-center justify-center rounded-[3px] border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-ink-soft"
                                 >
                                   {f}
                                 </span>

@@ -56,7 +56,7 @@ test('un membre dépose une publication, un modérateur la publie (F-32)', async
   await page.getByLabel('Document (PDF)').setInputFiles({
     name: 'rapport-e2e.pdf',
     mimeType: 'application/pdf',
-    buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n'),
+    buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n%%EOF\n'),
   });
 
   await page.getByRole('button', { name: 'Envoyer pour validation' }).click();
@@ -94,7 +94,10 @@ test('dépôt protégé : redirige vers connexion si non authentifié (F-32/F-01
   page,
 }) => {
   await page.goto('/fr/espace-membre/deposer');
-  await expect(page).toHaveURL(/\/connexion$/);
+  // The requested page rides along in `suite` (QA FON-007).
+  await expect(page).toHaveURL(
+    /\/fr\/connexion\?suite=%2Fespace-membre%2Fdeposer$/,
+  );
 });
 
 // Submission: what the form was missing (issue #37). A member session
@@ -149,7 +152,7 @@ test.describe('dépôt : validation et progression (#37)', () => {
     await page.getByLabel('Document (PDF)').setInputFiles({
       name: 'progression-e2e.pdf',
       mimeType: 'application/pdf',
-      buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n'),
+      buffer: Buffer.from('%PDF-1.4\n% fichier de test E2E\n%%EOF\n'),
     });
     await page.getByRole('button', { name: 'Envoyer pour validation' }).click();
 

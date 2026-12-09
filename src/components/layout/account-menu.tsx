@@ -62,36 +62,15 @@ type Entry = {
   count?: number;
 };
 
-function AccountMenuContent() {
-  const t = useTranslations('auth');
-  const router = useRouter();
-  const { signOut } = useAuthActions();
-  const me = useQuery(api.users.current);
-  const profile = useQuery(api.social.profiles.getMine);
-  const unread = useQuery(api.social.messages.unreadSummary);
-
-  // SIGN-OUT NAVIGATES BY ITSELF (auth A-6): a clean route right after, so
-  // the guard of a private page never has to redirect, and the history
-  // keeps no URL that cannot be shared.
-  async function onSignOut() {
-    await signOut();
-    router.replace('/');
-  }
-
-  const role = me?.role ?? null;
-  const name =
-    memberName({
-      profileExists: Boolean(profile?.exists),
-      profileName: profile?.displayName,
-      accountName: me?.name,
-    }) ??
-    me?.email ??
-    '';
-  const publicPage =
-    profile?.exists && isMember(role) && profile.visibility !== 'private'
-      ? `/membres/${profile.handle}`
-      : null;
-
+// The account's entries, shared by the desktop menu and the phone menu (QA
+// INT-013): the phone menu used to offer only four of them, without "Mes
+// textes", "Sécurité du compte" or the dues page. Each label is the title of
+// the page it opens.
+function accountEntries(
+  t: ReturnType<typeof useTranslations<'auth'>>,
+  role: string | null,
+  unreadCount?: number,
+): { main: Entry[]; account: Entry[] } {
   const main: Entry[] = [
     {
       key: 'dashboard',
@@ -110,7 +89,7 @@ function AccountMenuContent() {
       href: '/espace-membre/messages',
       icon: MessagesSquare,
       label: t('accountMessages'),
-      count: unread?.count,
+      count: unreadCount,
     },
     {
       key: 'network',
@@ -158,6 +137,40 @@ function AccountMenuContent() {
         ]
       : []),
   ];
+  return { main, account };
+}
+
+function AccountMenuContent() {
+  const t = useTranslations('auth');
+  const router = useRouter();
+  const { signOut } = useAuthActions();
+  const me = useQuery(api.users.current);
+  const profile = useQuery(api.social.profiles.getMine);
+  const unread = useQuery(api.social.messages.unreadSummary);
+
+  // SIGN-OUT NAVIGATES BY ITSELF (auth A-6): a clean route right after, so
+  // the guard of a private page never has to redirect, and the history
+  // keeps no URL that cannot be shared.
+  async function onSignOut() {
+    await signOut();
+    router.replace('/');
+  }
+
+  const role = me?.role ?? null;
+  const name =
+    memberName({
+      profileExists: Boolean(profile?.exists),
+      profileName: profile?.displayName,
+      accountName: me?.name,
+    }) ??
+    me?.email ??
+    '';
+  const publicPage =
+    profile?.exists && isMember(role) && profile.visibility !== 'private'
+      ? `/membres/${profile.handle}`
+      : null;
+
+  const { main, account } = accountEntries(t, role, unread?.count);
 
   const item = (e: Entry) => (
     <DropdownMenuItem key={e.key} asChild>
@@ -301,7 +314,7 @@ export function AccountMenu({
 }
 
 // Phone version, at the top of the mobile menu panel: who is signed in and
-// the four places one goes to most — the same account, at a thumb's reach.
+// the same entries as the desktop menu — the same account, at a thumb's reach.
 export function MobileAccountCard({ onNavigate }: { onNavigate: () => void }) {
   const t = useTranslations('auth');
   const { isAuthenticated } = useConvexAuth();
@@ -318,33 +331,8 @@ export function MobileAccountCard({ onNavigate }: { onNavigate: () => void }) {
     }) ??
     me.email ??
     '';
-  const links: Entry[] = [
-    {
-      key: 'dashboard',
-      href: '/espace-membre',
-      icon: LayoutDashboard,
-      label: t('accountDashboard'),
-    },
-    {
-      key: 'profile',
-      href: '/espace-membre/profil',
-      icon: UserRound,
-      label: t('accountProfile'),
-    },
-    {
-      key: 'messages',
-      href: '/espace-membre/messages',
-      icon: MessagesSquare,
-      label: t('accountMessages'),
-      count: unread?.count,
-    },
-    {
-      key: 'network',
-      href: '/espace-membre/reseau',
-      icon: UsersRound,
-      label: t('accountNetwork'),
-    },
-  ];
+  const { main, account } = accountEntries(t, me.role, unread?.count);
+  const links = [...main, ...account];
   return (
     <div className="mt-3 rounded-md border border-line bg-surface p-3">
       <div className="flex items-center gap-3">

@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useId, useMemo, useState, type FormEvent } from 'react';
 import { useQuery, useMutation, usePaginatedQuery } from 'convex/react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
@@ -334,17 +334,17 @@ function VariantsEditor({ campaign }: { campaign: Campaign }) {
             onValueChange={(v) => open(v as SiteLocale)}
             options={available.map((l) => ({ value: l, label: lang(l) }))}
           />
+          {/* FON-103: each field carries its own name and the version's
+              language ("Objet (anglais)"), not the language picker's. */}
           <TextField
-            label={tn('adminVariantLocale') + ' — ' + lang(editing)}
-            labelHidden
+            label={tn('adminVariantSubject', { lang: lang(editing) })}
             value={subject}
             onChange={(e) => setSubject(e.target.value)}
             maxLength={200}
             dir="auto"
           />
           <TextareaField
-            label={lang(editing)}
-            labelHidden
+            label={tn('adminVariantBody', { lang: lang(editing) })}
             value={body}
             onChange={(e) => setBody(e.target.value)}
             rows={6}
@@ -499,6 +499,10 @@ function CampaignRow({
 
   const badge = campaign.status === 'sending' ? 'accent' : 'default';
   const failed = campaign.failedCount ?? 0;
+  // FON-105: with no confirmed subscriber, a send would reach nobody. The
+  // button stays, disabled, and the reason is written under it.
+  const noSubscriber = subscribers === 0;
+  const noSubscriberId = useId();
 
   return (
     <li className="rounded-md border border-line bg-surface p-4">
@@ -557,7 +561,10 @@ function CampaignRow({
               <Button
                 size="sm"
                 onClick={() => setConfirming(true)}
-                disabled={pending || !canSend}
+                disabled={pending || !canSend || noSubscriber}
+                aria-describedby={
+                  noSubscriber && canSend ? noSubscriberId : undefined
+                }
               >
                 {t('nlSend', { count: subscribers })}
               </Button>
@@ -578,6 +585,10 @@ function CampaignRow({
       {campaign.status === 'draft' && !canSend ? (
         <p className="mt-2 text-xs text-muted">
           {t('nlSendDisabledNoProvider')}
+        </p>
+      ) : campaign.status === 'draft' && noSubscriber ? (
+        <p id={noSubscriberId} className="mt-2 text-xs text-muted">
+          {t('nlSendDisabledNoSubscribers')}
         </p>
       ) : null}
       {campaign.status !== 'draft' ? (

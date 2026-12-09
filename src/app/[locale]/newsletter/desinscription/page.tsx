@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { useMutation } from 'convex/react';
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
@@ -23,23 +23,25 @@ function UnsubscribeInner() {
   // believed it and stayed subscribed. The server now says `found`, and the
   // page "invalid or expired link". This is not an oracle: the token is a
   // random secret, it identifies no address (see convex/newsletter.ts#unsubscribe).
+  //
+  // The server deletes the subscription on the first call: a second call
+  // (double mount in development, remount) answers `found: false`. The page
+  // used to drop the first answer on unmount and show the second one, "invalid
+  // link", to a reader who was in fact unsubscribed (QA FON-006). It now calls
+  // only once per token, like /newsletter/confirmation, and keeps that answer.
+  const sent = useRef<string | null>(null);
   useEffect(() => {
-    if (!token) return;
-    let active = true;
+    if (!token || sent.current === token) return;
+    sent.current = token;
     unsubscribe({ token })
-      .then((r) => {
-        if (active) setStatus(r.found ? 'done' : 'invalid');
-      })
+      .then((r) => setStatus(r.found ? 'done' : 'invalid'))
       .catch(() => {
         // Network unavailable: the mutation did not respond. We can neither
         // confirm nor deny — nor say the link is invalid: it may well not
         // be. We invite the user to reload. Without this `catch`, the rejection
         // bubbled up unhandled.
-        if (active) setStatus('error');
+        setStatus('error');
       });
-    return () => {
-      active = false;
-    };
   }, [token, unsubscribe]);
 
   return (

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { fetchQuery } from 'convex/nextjs';
@@ -19,7 +19,14 @@ import {
   formatLongDate,
   isRegisteredDoi,
 } from '@/lib/publications';
-import { alternatesFor, SITE_URL } from '@/lib/seo';
+import {
+  alternatesFor,
+  articleOpenGraph,
+  clampDescription,
+  jsonLdScript,
+  publicationJsonLd,
+  SITE_URL,
+} from '@/lib/seo';
 import { resolveLocale } from '@/i18n/locale';
 import { vocabulary } from '@/i18n/vocabulary';
 import {
@@ -62,9 +69,22 @@ export async function generateMetadata({
     null,
   );
   if (!pub) return {};
+  const url = `${SITE_URL}/${locale}/bibliotheque/${slug}`;
+  // The abstract can run to several hundred characters: cut at 160 (QA SEO-003).
+  const description = clampDescription(pub.abstract);
   return {
     title: pub.title,
-    description: pub.abstract,
+    description,
+    // og:type `article` (QA SEO-002): a publication is an article, not a
+    // website home. See `articleOpenGraph` for why the block is complete.
+    openGraph: articleOpenGraph({
+      locale,
+      title: pub.title,
+      description,
+      url,
+      publishedTime: new Date(pub.publishedAt).toISOString(),
+      authors: pub.authors.map((a) => a.name),
+    }),
     // `alternatesFor` derives the hreflang from `routing.locales`. The table was
     // hand-written with fr and en: the three added languages would never have
     // appeared in it, and /es/bibliotheque/<slug> would have remained invisible to
@@ -197,11 +217,30 @@ export default async function PublicationPage({
     ...(doiRegistered ? [`DOI ${pub.doi}`] : []),
   ];
 
+  // `Report` or `Article` entry (QA SEO-002), in the publication's own
+  // language. Set only on a successful render: the degraded render above
+  // returns before this point.
+  const fiche = publicationJsonLd({
+    headline: pub.title,
+    slug: pub.slug,
+    locale,
+    type: pub.type,
+    description: pub.abstract,
+    publishedAt: pub.publishedAt,
+    inLanguage: pub.languages,
+    authors: pub.authors.map((a) => a.name),
+    access: pub.access,
+  });
+
   return (
     <ViewCounter slug={pub.slug} initial={pub.views}>
       {/* View counter (F-37): records the current view and holds
           the displayed number (cf. view-counter.tsx). */}
       <div>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(fiche) }}
+        />
         {/* Breadcrumb */}
         <div className={`${WRAP} pt-8`}>
           <p className="text-[13px] text-muted">
@@ -348,7 +387,7 @@ export default async function PublicationPage({
               </Reveal>
             ) : null}
 
-            <CiteBlock citations={citations} />
+            <CiteBlock citations={citations} risFileName={`${slug}.ris`} />
 
             {/* Authors */}
             <div className="mt-12 flex flex-wrap gap-6 border-t border-line pt-8">
@@ -452,7 +491,10 @@ export default async function PublicationPage({
                 </div>
               )}
               <div className="mt-4 flex items-center gap-2 rounded-sm border border-line bg-surface-2 px-2.5 py-2 font-mono text-xs text-ink-soft">
-                <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                <span
+                  id="permalink-text"
+                  className="overflow-hidden text-ellipsis whitespace-nowrap"
+                >
                   {doiRegistered
                     ? `doi.org/${pub.doi}`
                     : permalink.replace(/^https?:\/\//, '')}
@@ -462,6 +504,8 @@ export default async function PublicationPage({
                     doiRegistered ? `https://doi.org/${pub.doi}` : permalink
                   }
                   copiedLabel={td('copied')}
+                  failedLabel={td('copyFailed')}
+                  selectTargetId="permalink-text"
                   size="xs"
                   className="ms-auto"
                 >

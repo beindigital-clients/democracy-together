@@ -178,7 +178,8 @@
     "reopenDone": "« {title} » est de nouveau à l’étude. Le porteur est notifié.",
     "reopenedOn": "Remis en étude le {date} : il avait été {previous, select, selected {sélectionné} waitlisted {placé sur liste d’attente} other {non retenu}}.",
     "previousDecisionNote": "Note de la décision précédente :",
-    "callTitleField": "Titre de l’appel"
+    "callTitleField": "Titre de l’appel",
+    "errWindowOrder": "La clôture doit venir après l’ouverture."
   },
   "youthApply": {
     "sectionTitle": "Rejoindre le hub jeunes",
@@ -580,7 +581,8 @@
     "kohopReviewerNeeded": "« {title} » a besoin d’un nouveau relecteur : aucun suppléant n’est disponible.",
     "kohopReviewsReady": "Les deux analyses de « {title} » sont rendues : vous pouvez les lire et réviser votre texte.",
     "kohopDecisionDue": "« {title} » attend votre décision.",
-    "kohopProofOverdue": "KOHOP : l’épreuve de « {title} » n’a pas reçu de réponse dans les 5 jours."
+    "kohopProofOverdue": "KOHOP : l’épreuve de « {title} » n’a pas reçu de réponse dans les 5 jours.",
+    "memberFallback": "Membre du réseau"
   },
   "eventRegister": {
     "intro": "Réservez votre place pour « {event} ». Nous vous enverrons les informations pratiques par e-mail.",
@@ -694,7 +696,7 @@
   },
   "partners": {
     "metaTitle": "Partenaires & soutiens",
-    "metaDescription": "Les types de partenaires qui font vivre Democracy Together : institutions publiques, fondations, think tanks membres, médias et partenaires techniques. Ce que chacun apporte et reçoit.",
+    "metaDescription": "Institutions publiques, fondations, think tanks membres, médias, partenaires techniques : qui fait vivre Democracy Together, ce que chacun apporte et reçoit.",
     "eyebrow": "Soutenir le réseau",
     "title": "Partenaires & soutiens",
     "lead": "Democracy Together est un commun : il avance grâce à celles et ceux qui le portent. Voici les grandes familles de partenaires, ce qu'elles apportent au réseau et ce qu'elles en reçoivent — sans hiérarchie ni exclusivité.",
@@ -707,7 +709,7 @@
   },
   "press": {
     "metaTitle": "Espace presse",
-    "metaDescription": "Kit média de Democracy Together : présentation à reprendre, faits clés établis, contact presse et ressources en accès ouvert (à-propos et données du Baromètre, CC-BY).",
+    "metaDescription": "Kit média de Democracy Together : présentation à reprendre, faits clés établis, contact presse, ressources en accès ouvert (à-propos, Baromètre, CC-BY).",
     "eyebrow": "Espace presse",
     "title": "Espace presse & kit média",
     "lead": "Tout ce qu'il faut pour parler de Democracy Together : un texte de présentation prêt à citer, des faits clés vérifiés et des ressources réutilisables. Pour une interview ou une demande précise, écrivez-nous.",
@@ -907,7 +909,6 @@
       "copied": "Copié",
       "doiCopied": "DOI copié",
       "citeCopied": "Citation copiée",
-      "risCopied": "Format RIS copié",
       "metadata": "Métadonnées",
       "metaType": "Type",
       "metaPublished": "Publication",
@@ -930,7 +931,8 @@
       "lockedSignIn": "Se connecter",
       "lockedBadge": "Réservé aux membres",
       "noFileNote": "Le document n’est pas encore en ligne. Vous pouvez déjà citer cette publication.",
-      "fileComing": "Document bientôt disponible"
+      "fileComing": "Document bientôt disponible",
+      "copyFailed": "Copie bloquée, texte sélectionné"
     },
     "pageNumber": "Page {n}"
   },
@@ -970,7 +972,7 @@
     "homeLabel": "Democracy Together — accueil",
     "about": "À propos",
     "news": "Actualités",
-    "network": "Membres",
+    "network": "Le réseau",
     "analyses": "Bibliothèque",
     "barometer": "Baromètre",
     "events": "Événements",
@@ -1076,7 +1078,7 @@
     "accountNetwork": "Mon réseau",
     "accountPublications": "Mes textes",
     "accountSecurity": "Sécurité du compte",
-    "accountPayments": "Adhésion et paiements",
+    "accountPayments": "Cotisations et dons",
     "accountAdmin": "Administration",
     "accountViewProfile": "Voir mon profil",
     "accountEditProfile": "Modifier mon profil",
@@ -1197,6 +1199,8 @@
     "errName": "Indiquez un nom (2 caractères minimum).",
     "errEmail": "Saisissez une adresse e-mail de contact valide.",
     "errCountry": "Indiquez un pays.",
+    "errMessageTooLong": "Votre présentation ne peut pas dépasser {max} caractères.",
+    "charCount": "{count, number} / {max, number} caractères",
     "errorGeneric": "L'envoi a échoué. Réessayez dans un instant.",
     "rateLimited": "Trop de tentatives. Réessayez dans un moment.",
     "captchaFailed": "Vérification anti-robot échouée. Rechargez la page et réessayez.",
@@ -1543,6 +1547,7 @@
     "aiError_rejected": "Le service d’IA a refusé la demande.",
     "aiError_unreadable": "Le service d’IA a renvoyé une réponse illisible.",
     "aiError_dailyCap": "Le plafond quotidien d’analyses est atteint.",
+    "aiError_invalidPdf": "Le PDF déposé est incomplet ou endommagé : il n’a pas été envoyé à l’analyse.",
     "aiError_generic": "L’analyse automatique a échoué.",
     "aiErrorDetail": "Détail technique",
     "aiStatsAnalyzed": "Analyses",
@@ -1762,7 +1767,8 @@
     "toProcessWaiting": "{count, plural, =0 {Rien en attente} one {# en attente} other {# en attente}}",
     "toProcessOpen": "Ouvrir la file",
     "toProcessLoading": "Chargement…",
-    "accessDeniedBodyChief": "Cet écran est réservé aux chefs de revue de la Revue KOHOP. Pour l'obtenir, demandez cette fonction à un administrateur."
+    "accessDeniedBodyChief": "Cet écran est réservé aux chefs de revue de la Revue KOHOP. Pour l'obtenir, demandez cette fonction à un administrateur.",
+    "nlSendDisabledNoSubscribers": "Envoi impossible : aucun abonné n'a encore confirmé son inscription. Le test reste possible."
   },
   "news": {
     "eyebrow": "Actualités",
@@ -1887,12 +1893,9 @@
     "adminRetry": "Relancer les échecs",
     "adminRetryStarted": "Relance des échecs de « {subject} » lancée.",
     "adminFailures": "Motifs d'échec",
-    "adminLoadMore": "Afficher plus d'abonnés"
-  },
-  "comingSoon": {
-    "eyebrow": "Bientôt",
-    "body": "Cette section arrive prochainement. La plateforme Democracy Together se construit pas à pas.",
-    "back": "Retour à l'accueil"
+    "adminLoadMore": "Afficher plus d'abonnés",
+    "adminVariantSubject": "Objet ({lang})",
+    "adminVariantBody": "Message ({lang})"
   },
   "cookies": {
     "ariaLabel": "Gestion des cookies",
@@ -1991,7 +1994,8 @@
     "fullNotice": "Cet événement est complet : il ne reste plus de place.",
     "filterMonth": "Mois",
     "featuredBadge": "À la une",
-    "factTime": "Horaire"
+    "factTime": "Horaire",
+    "metaDescription": "{title}, le {date} ({place}). Un événement du réseau Democracy Together."
   },
   "calendar": {
     "title": "Calendrier des événements",
@@ -2146,7 +2150,8 @@
     "errQuota": "L’espace a atteint son quota de stockage. Supprimez des fichiers pour en déposer d’autres.",
     "errTooManyFiles": "L’espace compte déjà le nombre maximal de fichiers.",
     "errTooManyVersions": "Ce fichier a atteint le nombre maximal de versions.",
-    "errForbidden": "Seuls l’auteur du fichier et les animateurs peuvent le supprimer."
+    "errForbidden": "Seuls l’auteur du fichier et les animateurs peuvent le supprimer.",
+    "memberFallback": "Membre du réseau"
   },
   "errors": {
     "notFoundTitle": "Page introuvable",
@@ -2228,7 +2233,8 @@
     "programme_TOO_MANY_STEPS": "Trop d’étapes pour ce parcours.",
     "programme_NOT_ENROLLED": "Inscrivez-vous d’abord au parcours.",
     "programme_NOT_COMPLETED": "Le parcours n’est pas encore achevé.",
-    "programme_RATE_LIMITED": "Trop d’actions en peu de temps. Réessayez dans un moment."
+    "programme_RATE_LIMITED": "Trop d’actions en peu de temps. Réessayez dans un moment.",
+    "fieldLength": "Saisissez entre {min, number} et {max, number} caractères."
   },
   "site": {
     "skipToContent": "Aller au contenu",
@@ -2376,7 +2382,8 @@
     "countrySearchPlaceholder": "Rechercher un pays…",
     "countryNoResults": "Aucun pays ne correspond à cette recherche.",
     "notReviewer": "Ne pas me proposer comme relecteur",
-    "notReviewerHint": "KOHOP : les auteurs choisissent leurs relecteurs dans l'annuaire. Activez cette option pour ne pas y apparaître comme relecteur possible."
+    "notReviewerHint": "KOHOP : les auteurs choisissent leurs relecteurs dans l'annuaire. Activez cette option pour ne pas y apparaître comme relecteur possible.",
+    "asideLabel": "Aperçu de votre profil"
   },
   "member": {
     "navLabel": "Mon espace",
@@ -2402,7 +2409,7 @@
     "navLearning": "Parcours et attestations",
     "navProjects": "Appels à projets",
     "navEvaluations": "Évaluations",
-    "navPayments": "Adhésion et paiements",
+    "navPayments": "Cotisations et dons",
     "navOrganization": "Mon organisation",
     "navSecurity": "Sécurité",
     "navPassword": "Mot de passe",
@@ -2533,7 +2540,8 @@
     "myTextsStartedOn": "Commencé le {date}",
     "myTextsUntitled": "Sans titre",
     "myTextsListLabel": "Mes textes",
-    "publishKohopPilot": "Pour l'instant, la Revue KOHOP reçoit les manuscrits des organisations du pilote seulement. Si un auteur vous invite à relire, l'invitation apparaîtra dans « Manuscrits à relire »."
+    "publishKohopPilot": "Pour l'instant, la Revue KOHOP reçoit les manuscrits des organisations du pilote seulement. Si un auteur vous invite à relire, l'invitation apparaîtra dans « Manuscrits à relire ».",
+    "sidebarLabel": "Menu de l'espace membre"
   },
   "people": {
     "title": "Annuaire des personnes",
@@ -2737,7 +2745,8 @@
     "seen": "Vu",
     "sent": "Envoyé",
     "replyingToSelf": "Réponse à votre message",
-    "lead": "Vos conversations privées avec les membres du réseau."
+    "lead": "Vos conversations privées avec les membres du réseau.",
+    "emptyPane": "Vos conversations s’afficheront ici."
   },
   "payments": {
     "loading": "Chargement…",
@@ -3252,7 +3261,19 @@
     "reg_exported": "Liste exportée ({count} inscrits).",
     "reg_manage": "Gérer les événements",
     "reg_lang": "Langue",
-    "reg_unknown": "Événement retiré de l’agenda ({slug})"
+    "reg_unknown": "Événement retiré de l’agenda ({slug})",
+    "md_typeRefused": "Format refusé : choisissez une image PNG, JPEG, WebP ou GIF, ou un PDF.",
+    "md_pickerEmpty": "La médiathèque ne contient encore aucune image.",
+    "md_pickerEmptyLink": "Ajouter une image dans la médiathèque",
+    "md_libraryEmpty": "La médiathèque est vide. Ajoutez un premier média avec le formulaire ci-dessus.",
+    "ev_unpublishTitle": "Dépublier « {title} » ?",
+    "ev_unpublishBody": "L’événement repasse en brouillon : sa page publique ne sera plus accessible.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# personne est inscrite} other {# personnes sont inscrites}} : la page publique qu’elles connaissent ne sera plus accessible. Pour signaler un report ou une annulation, utilisez plutôt « Annuler l’événement ».",
+    "ev_unpublishCounting": "Vérification des inscriptions…",
+    "ev_endBeforeStart": "La fin doit venir après le début.",
+    "listTooLong": "Trop long : {items, number} entrées au plus, de {length, number} caractères chacune au plus.",
+    "md_fileChoose": "Choisir un fichier",
+    "md_fileEmpty": "Aucun fichier choisi"
   },
   "accounts": {
     "suspendedSignIn": "Ce compte est suspendu. Si vous pensez qu'il s'agit d'une erreur, contactez le secrétariat de Democracy Together.",
@@ -3302,7 +3323,6 @@
     "createDone": "Compte créé, e-mail d'accueil envoyé.",
     "createExisting": "Ce compte existait déjà : e-mail d'accueil renvoyé, rôle inchangé.",
     "createNoEmail": "Attention : aucun fournisseur d'e-mail n'est configuré, l'e-mail ne partira pas.",
-    "createError": "La création a échoué. Vérifiez l'adresse.",
     "colStatus": "Statut",
     "colActions": "Actions",
     "statusActive": "Actif",
@@ -3341,7 +3361,9 @@
     "reset2faConfirmBody": "Son appareil et ses codes de secours seront retirés, et ses sessions devront présenter un nouveau code. Vérifiez son identité par un autre canal avant de continuer : c'est la voie de reprise d'un compte.",
     "reset2faConfirm": "Réinitialiser",
     "feedbackReset2fa": "Double authentification de {name} réinitialisée.",
-    "organizationLead": "Votre rattachement aux organisations du réseau, leurs membres et leur fiche dans l'annuaire."
+    "organizationLead": "Votre rattachement aux organisations du réseau, leurs membres et leur fiche dans l'annuaire.",
+    "createEmailRequired": "Saisissez une adresse e-mail.",
+    "createEmailInvalid": "Cette adresse e-mail n’est pas valide."
   },
   "twoFactor": {
     "loading": "Chargement…",
@@ -3404,7 +3426,7 @@
     "policyDisableConfirmTitle": "Ne plus exiger la double authentification ?",
     "policyDisableConfirmBody": "Les comptes d'encadrement pourront de nouveau se connecter avec leur seul mot de passe ou code par e-mail.",
     "policyConfirm": "Confirmer",
-    "policyWarning": "La double authentification n'est pas obligatoire pour l'encadrement. Elle DOIT être activée à la mise en service (docs/backlog/comptes.md).",
+    "policyWarning": "La double authentification n'est pas obligatoire pour l'encadrement. Elle DOIT être activée à la mise en service.",
     "policyWarningLink": "Régler la sécurité des comptes",
     "policyKeyMissing": "Clé de chiffrement TWO_FACTOR_ENCRYPTION_KEY absente : l'obligation ne peut pas être activée.",
     "feedbackPolicyOn": "Double authentification désormais obligatoire pour l'encadrement.",
@@ -3625,7 +3647,7 @@
     "myLearningEmpty": "Vous ne suivez aucun parcours.",
     "browsePaths": "Découvrir les parcours",
     "completedOn": "Terminé le {date}.",
-    "backToLearning": "← Mes parcours",
+    "backToLearning": "Mes parcours",
     "print": "Imprimer ou enregistrer en PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Attestation de fin de parcours",
@@ -3666,7 +3688,8 @@
     "stepResourceNoResults": "Aucune ressource ne correspond à cette recherche.",
     "stepUrl": "Ou adresse (replay, page)",
     "stepUrlHint": "Un replay se référence par son adresse, par exemple /replays/…",
-    "stepNote": "Consigne (facultative)"
+    "stepNote": "Consigne (facultative)",
+    "certificateHolderFallback": "Membre du réseau"
   },
   "peerReview": {
     "stage_submitted": "Soumis",
@@ -4484,7 +4507,9 @@
     "rg5Title": "5. La note confidentielle",
     "rg5Body": "Vous pouvez écrire au chef de revue ce que vous ne voulez pas publier : cette note n’est jamais publiée ni transmise à l’auteur·rice.",
     "rg6Title": "6. Ce qui paraît, et vos données",
-    "rg6Body": "Votre analyse paraît avec votre nom et votre affiliation si la contribution est publiée, et y reste même si vous supprimez votre compte. Votre note confidentielle, elle, est effacée."
+    "rg6Body": "Votre analyse paraît avec votre nom et votre affiliation si la contribution est publiée, et y reste même si vous supprimez votre compte. Votre note confidentielle, elle, est effacée.",
+    "copyFailed": "Copie bloquée, texte sélectionné",
+    "authorFallback": "Membre du réseau"
   },
   "cercle": {
     "eyebrow": "Cercle des Amis",
@@ -4724,6 +4749,21 @@
     "summaryFailed": "Le résumé automatique n'a pas pu être produit : lisez le CV.",
     "summaryRetry": "Relancer le résumé",
     "summaryRetried": "Résumé relancé.",
-    "summaryRetryErr": "Le résumé n'a pas pu être relancé."
+    "summaryRetryErr": "Le résumé n'a pas pu être relancé.",
+    "cvChoose": "Choisir un fichier",
+    "cvEmpty": "Aucun fichier choisi"
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Réseau international de think tanks d'Afrique, d'Europe et au-delà, Democracy Together agrège les analyses, porte une voix commune et renforce les capacités.",
+      "barometer": "Indice composite Afrique-Europe issu de sources sous licence ouverte : méthodologie publiée, jeux de données citables, comité scientifique indépendant.",
+      "events": "Sommet annuel à Paris, webinaires thématiques ouverts à tous, ateliers régionaux à Dakar et Bruxelles : les rencontres du réseau, à venir et en rediffusion.",
+      "membership": "Think tanks et chercheurs d'Afrique, d'Europe et au-delà : déposez votre candidature pour rejoindre Democracy Together. Notre comité l'examine.",
+      "cercle": "Le Cercle réunit ceux qui soutiennent Democracy Together : ils suivent nos nouvelles, animent une base territoriale ou trouvent des contributeurs pour KOHOP.",
+      "privacy": "Quelles données personnelles Democracy Together traite, pourquoi, et quels sont vos droits au titre du Règlement général sur la protection des données (RGPD).",
+      "accessibility": "Déclaration d'accessibilité du site Democracy Together, dans toutes ses langues, au titre de l'article 47 de la loi n° 2005-102 du 11 février 2005.",
+      "legal": "Mentions légales du site Democracy Together : éditeur et hébergeur, conformément à la loi n° 2004-575 du 21 juin 2004 (LCEN)."
+    },
+    "homeTitle": "Democracy Together · Think tanks pour la démocratie"
   }
 }

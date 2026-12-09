@@ -347,7 +347,7 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
       durationMinutes: 45,
       notes: 'Notes privées : doutes sur le terrain.',
     });
-    const pair = await mentorA.as.query(api.mentoring.getPair, { pairId });
+    const pair = (await mentorA.as.query(api.mentoring.getPair, { pairId }))!;
     expect(pair.status).toBe('active');
     expect(pair.sessions[0].notes).toBe(
       'Notes privées : doutes sur le terrain.',
@@ -380,9 +380,11 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
     });
 
     expect(
-      (await mentee.as.query(api.mentoring.getPair, { pairId })).viewer,
+      (await mentee.as.query(api.mentoring.getPair, { pairId }))!.viewer,
     ).toBe('mentore');
-    const seenByCoord = await coord.as.query(api.mentoring.getPair, { pairId });
+    const seenByCoord = (await coord.as.query(api.mentoring.getPair, {
+      pairId,
+    }))!;
     expect(seenByCoord.viewer).toBe('coordinator');
     expect(seenByCoord.sessions).toHaveLength(1);
     expect(seenByCoord.sessions[0].notes).toBeNull();
@@ -457,11 +459,42 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
       pairId,
       review: 'Un accompagnement précieux, la note est publiée.',
     });
-    const pair = await coord.as.query(api.mentoring.getPair, { pairId });
+    const pair = (await coord.as.query(api.mentoring.getPair, { pairId }))!;
     expect(pair.status).toBe('ended');
     expect(pair.goals).toBe('Publier une note d’ici juin.');
     expect(pair.milestones[0].doneAt).not.toBeNull();
     expect(pair.menteeReview).toContain('précieux');
+  });
+
+  // QA FON-102: the stated rule (errors.programme_INVALID_GOALS) is 10 to
+  // 2,000 characters; the pair's shared goals only checked the maximum.
+  it('objectifs partagés du binôme : 10 à 2 000 caractères, comme le profil', async () => {
+    const t = convexTest(schema, modules);
+    const { coord, mentee, mentorA, menteeProfile, profileA } = await setup(t);
+    const pairId = await coord.as.mutation(api.mentoring.proposePair, {
+      menteeProfileId: menteeProfile,
+      mentorProfileId: profileA,
+    });
+    await mentee.as.mutation(api.mentoring.respondToPair, {
+      pairId,
+      accept: true,
+    });
+    await mentorA.as.mutation(api.mentoring.respondToPair, {
+      pairId,
+      accept: true,
+    });
+    for (const goals of ['court', '', '   ', 'x'.repeat(2001)]) {
+      await expect(
+        mentee.as.mutation(api.mentoring.updatePairGoals, { pairId, goals }),
+      ).rejects.toMatchObject({ data: 'INVALID_GOALS' });
+    }
+    await mentee.as.mutation(api.mentoring.updatePairGoals, {
+      pairId,
+      goals: '  Dix lettres  ',
+    });
+    expect(
+      (await coord.as.query(api.mentoring.getPair, { pairId }))!.goals,
+    ).toBe('Dix lettres');
   });
 
   it('un mentor à capacité pleine n’est plus suggéré ni appariable', async () => {
@@ -1280,9 +1313,9 @@ describe('Boîte à outils et parcours (F-56, F-57)', () => {
       stepId: s2,
       done: true,
     });
-    const cert = await alice.as.query(api.toolbox.getCertificate, {
+    const cert = (await alice.as.query(api.toolbox.getCertificate, {
       enrollmentId,
-    });
+    }))!;
     expect(cert).toMatchObject({
       holderName: 'Alice',
       pathTitle: 'Organiser une consultation',
@@ -1303,6 +1336,31 @@ describe('Boîte à outils et parcours (F-56, F-57)', () => {
       (await alice.as.query(api.toolbox.myPathProgress, { pathId }))
         ?.completedAt,
     ).toBeNull();
+  });
+
+  // QA VIS-102: with no name on the account, the certificate printed the
+  // e-mail address in large type. The holder is `null` then, and the page
+  // prints a neutral label — never the address.
+  it('attestation d’un compte sans nom : ni l’adresse e-mail, ni un tiret', async () => {
+    const t = convexTest(schema, modules);
+    const { pathId, s1, s2 } = await seedPath(t);
+    const id = await t.run((ctx) =>
+      ctx.db.insert('users', {
+        role: 'membre',
+        name: '  ',
+        email: 'sans.nom@test.org',
+      }),
+    );
+    const anon = t.withIdentity({ subject: `${id}|s` });
+    const enrollmentId = await anon.mutation(api.toolbox.enroll, { pathId });
+    for (const stepId of [s1, s2])
+      await anon.mutation(api.toolbox.setStepDone, { stepId, done: true });
+    const cert = await anon.query(api.toolbox.getCertificate, {
+      enrollmentId,
+    });
+    expect(cert).not.toBeNull();
+    expect(cert?.holderName).toBeNull();
+    expect(JSON.stringify(cert)).not.toContain('sans.nom');
   });
 });
 

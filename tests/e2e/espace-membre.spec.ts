@@ -34,7 +34,7 @@ const PARTICIPANT_ONLY = [
   'Espace Jeunes',
   'Mentorat',
   'Parcours et attestations',
-  'Adhésion et paiements',
+  'Cotisations et dons',
 ];
 // What a member does as a participant of the network.
 const NETWORK_ONLY = ['Appels à projets', 'Évaluations', 'Mon organisation'];

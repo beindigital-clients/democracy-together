@@ -6,10 +6,10 @@ import { resolveLocale } from '@/i18n/locale';
 import { loadNewsArticle } from '@/lib/contenus/load';
 import { DataUnavailable } from '@/components/ui/data-unavailable';
 import { formatNewsDate } from '@/components/news/post-card';
-import { articleJsonLd, hreflangFor, jsonLdScript } from '@/lib/seo';
+import { articleJsonLd, hreflangFor, jsonLdScript, SITE_URL } from '@/lib/seo';
 import { ArrowBack } from '@/components/ui/arrow';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,

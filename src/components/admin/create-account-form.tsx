@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
@@ -38,19 +38,28 @@ export function CreateAccountForm() {
   const [status, setStatus] = useState<Status>('idle');
   const [noEmail, setNoEmail] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A problem with the ADDRESS itself, shown under the field (INT-010): an
+  // empty or malformed address never reaches the server.
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    if (!isEmail(email.trim())) {
-      setStatus('error');
-      setError(t('createError'));
+    const address = email.trim();
+    if (!isEmail(address)) {
+      setStatus('idle');
+      setEmailError(
+        address === '' ? t('createEmailRequired') : t('createEmailInvalid'),
+      );
+      emailRef.current?.focus();
       return;
     }
+    setEmailError(null);
     setStatus('pending');
     try {
       const res = await create({
-        email: email.trim(),
+        email: address,
         role,
         locale,
         ...(orgId ? { organizationId: orgId, orgRole } : {}),
@@ -80,11 +89,14 @@ export function CreateAccountForm() {
           label={t('createEmail')}
           type="email"
           dir="ltr"
+          ref={emailRef}
           value={email}
           onChange={(e) => {
             setEmail(e.target.value);
+            setEmailError(null);
             if (status !== 'idle') setStatus('idle');
           }}
+          error={emailError}
           aria-invalid={status === 'error' || undefined}
           controlClassName="min-w-[16rem]"
           required

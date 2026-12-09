@@ -6,6 +6,7 @@ import { ThemeToggle } from './theme-toggle';
 
 export function SiteFooter() {
   const t = useTranslations('footer');
+  const tNav = useTranslations('nav');
   // SERVER component (no 'use client' here nor in the layout that mounts it):
   // the year is that of the RENDER, no longer a constant to re-edit every
   // January (issue #36). `CopyrightYear` reuses it as is on the first client
@@ -23,6 +24,9 @@ export function SiteFooter() {
         // the visitor to find the section — on an element present on
         // every page, and a long page on mobile. The anchors (and the
         // focus that follows them) are set in `a-propos/page.tsx`.
+        // The member think tanks, under the header's own label (QA INT-005):
+        // the footer did not link this page at all.
+        ['/le-reseau', tNav('network')],
         ['/a-propos#vision', t('col1a')],
         ['/a-propos#gouvernance', t('col1b')],
         ['/a-propos#fondateurs', t('col1c')],
@@ -34,7 +38,7 @@ export function SiteFooter() {
       title: t('col2Title'),
       links: [
         ['/thematiques', t('col2d')],
-        ['/analyses', t('col2a')],
+        ['/bibliotheque', t('col2a')],
         ['/barometre', t('col2b')],
         ['/tribune', t('col2e')],
         ['/experts', t('col2f')],
@@ -71,12 +75,14 @@ export function SiteFooter() {
               <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
                 {col.title}
               </h2>
-              <ul className="mt-3 space-y-2">
+              {/* Touch targets (QA VIS-010): 44 px high on mobile, where
+                  the links were 18 px; 28 px from `md`, spacing included. */}
+              <ul className="mt-2 md:mt-3 md:space-y-1">
                 {col.links.map(([href, label]) => (
                   <li key={label}>
                     <Link
                       href={href}
-                      className="text-sm text-ink-soft transition-colors hover:text-ink"
+                      className="inline-flex min-h-11 items-center text-sm text-ink-soft transition-colors hover:text-ink md:min-h-7"
                     >
                       {label}
                     </Link>
@@ -92,16 +98,28 @@ export function SiteFooter() {
             © <CopyrightYear serverYear={year} /> {t('legalRights')}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="/contact" className="hover:text-ink">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('contact')}
             </Link>
-            <Link href="/mentions-legales" className="hover:text-ink">
+            <Link
+              href="/mentions-legales"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalNotice')}
             </Link>
-            <Link href="/confidentialite" className="hover:text-ink">
+            <Link
+              href="/confidentialite"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalPrivacy')}
             </Link>
-            <Link href="/accessibilite" className="hover:text-ink">
+            <Link
+              href="/accessibilite"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalA11y')}
             </Link>
             {/* Theme toggle: moved here from the desktop bar (space);

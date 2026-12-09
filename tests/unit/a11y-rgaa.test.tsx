@@ -49,6 +49,8 @@ vi.mock('convex/react', async (importOriginal) => ({
   ...(await importOriginal<typeof import('convex/react')>()),
   useQuery: () => undefined,
   useMutation: () => () => Promise.resolve(null),
+  // The publication deposit is an action (it reads the PDF, FON-008).
+  useAction: () => () => Promise.resolve(null),
 }));
 
 // The estimator translates its payment notices (`payments`): it needs the

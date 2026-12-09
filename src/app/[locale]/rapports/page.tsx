@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -11,7 +11,7 @@ import { fetchOrFallback } from '@/lib/convex-fallback';
 import { ArrowForward } from '@/components/ui/arrow';
 import { Badge } from '@/components/ui/badge';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,
@@ -69,7 +69,7 @@ export default async function ReportsPage({
           <RevealItem as="li" key={r.year}>
             <Link
               href={`/rapports/${r.year}`}
-              className="group flex items-center justify-between gap-4 rounded-sm border border-line bg-surface p-6 transition-colors hover:border-ink"
+              className="group flex flex-col items-start justify-between gap-4 rounded-sm border border-line bg-surface p-6 transition-colors hover:border-ink sm:flex-row sm:items-center"
             >
               {/* `min-w-0` and the wrapping row: at 320 px, the year and its
                   badge pushed "Lire le rapport" out of the card (RGAA 10.11). */}

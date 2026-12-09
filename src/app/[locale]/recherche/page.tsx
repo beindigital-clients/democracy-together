@@ -28,8 +28,9 @@ import {
   searchHref,
   type SearchHitLike,
 } from '@/lib/search';
+import { SITE_URL } from '@/lib/seo';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 const PAGE_SIZE = 20;
 
 export async function generateMetadata({
@@ -178,7 +179,8 @@ export default async function SearchPage({
           {t('title')}
         </h1>
         <form role="search" className="mt-6 max-w-2xl">
-          <div className="flex gap-2">
+          {/* Field on its own row below `sm` (QA VIS-009). */}
+          <div className="flex flex-col gap-2 sm:flex-row">
             <Input
               type="search"
               name="q"

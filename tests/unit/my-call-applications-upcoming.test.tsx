@@ -38,6 +38,7 @@ const baseCall = {
 };
 
 function renderPage(calls: unknown[]) {
+  convex.queries.set('users:current', { _id: 'u1', role: 'membre' });
   convex.queries.set('projectCalls:myCallApplications', []);
   convex.queries.set('projectCalls:listPublicCalls', calls);
   render(

@@ -277,9 +277,9 @@ describe('Liens trouvés hors plateforme', () => {
     expect(row?.flags).toContain('external_cosign');
     expect(row?.status).toBe('proposed');
 
-    const dossier = await w.chief.as.query(api.kohopChief.dossier, {
+    const dossier = (await w.chief.as.query(api.kohopChief.dossier, {
       contributionId: w.id,
-    });
+    }))!;
     const checks = dossier.reviewers[0].linkChecks;
     expect(
       checks.some((c) => c.origin === 'external' && c.findings.length === 1),
@@ -426,9 +426,9 @@ describe('Liens trouvés hors plateforme', () => {
     expect(row?.flags).toContain('external_affiliation');
     expect(row?.status).toBe('proposed');
     // The review chief reads it; the author never does.
-    const dossier = await w.chief.as.query(api.kohopChief.dossier, {
+    const dossier = (await w.chief.as.query(api.kohopChief.dossier, {
       contributionId: w.id,
-    });
+    }))!;
     expect(
       dossier.reviewers[0].linkChecks.some((c) => c.synthesis !== null),
     ).toBe(true);

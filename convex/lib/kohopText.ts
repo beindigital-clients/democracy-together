@@ -90,7 +90,16 @@ function parseInline(
         continue;
       }
       const [whole, label, href] = match;
-      if (!isHttpsUrl(href)) errors.push({ line, code: 'link_scheme' });
+      if (!isHttpsUrl(href)) {
+        // A refused address never becomes a link node (QA SEC-007): the
+        // source stays visible as plain text, like the other refused markup,
+        // so a text saved without validateBody cannot carry a live
+        // `javascript:` link to the renderer.
+        errors.push({ line, code: 'link_scheme' });
+        buffer += whole;
+        i += whole.length;
+        continue;
+      }
       flush();
       out.push({
         type: 'link',

@@ -309,7 +309,7 @@ function CercleSpace() {
 
   if (!open) {
     return (
-      <div className="max-w-3xl">
+      <div>
         <MemberPageHeader title={t('closedTitle')} lead={t('closedBody')} />
         <Button asChild className="mt-8 min-h-11">
           <Link href="/cercle">{t('closedCta')}</Link>
@@ -319,7 +319,7 @@ function CercleSpace() {
   }
 
   return (
-    <div className="max-w-3xl">
+    <div>
       <MemberPageHeader
         eyebrow={t('eyebrow')}
         title={t('spaceTitle')}

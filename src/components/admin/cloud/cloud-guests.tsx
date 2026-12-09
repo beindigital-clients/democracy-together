@@ -129,9 +129,18 @@ function RoleCell({ guest }: { guest: Guest }) {
   const setRole = useMutation(api.cloudAdmin.setGuestRole);
   const notify = useActionFeedback();
   const [busy, setBusy] = useState(false);
+  // INT-107: choosing a role only PREPARES the change; it is applied once
+  // confirmed, like the removal of a guest.
+  const [draft, setDraft] = useState<CloudRole | null>(null);
 
-  async function change(next: string) {
+  function choose(next: string) {
     if (!isCloudRole(next) || next === guest.role) return;
+    setDraft(next);
+  }
+
+  async function apply() {
+    if (draft === null) return;
+    const next = draft;
     setBusy(true);
     try {
       await setRole({ guestId: guest._id, role: next });
@@ -140,24 +149,41 @@ function RoleCell({ guest }: { guest: Guest }) {
       notify(cloudAdminErrorMessage(err), 'error');
     } finally {
       setBusy(false);
+      setDraft(null);
     }
   }
 
   return (
-    <Select value={guest.role} disabled={busy} onValueChange={change}>
-      <SelectTrigger size="sm" aria-label={`Rôle de ${guest.email}`}>
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectGroup>
-          {ROLE_OPTIONS.map((o) => (
-            <SelectItem key={o.value} value={o.value}>
-              {o.label}
-            </SelectItem>
-          ))}
-        </SelectGroup>
-      </SelectContent>
-    </Select>
+    <>
+      <Select value={guest.role} disabled={busy} onValueChange={choose}>
+        <SelectTrigger size="sm" aria-label={`Rôle de ${guest.email}`}>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectGroup>
+            {ROLE_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectGroup>
+        </SelectContent>
+      </Select>
+      <ConfirmDialog
+        open={draft !== null}
+        title={`Passer ${guest.email} au rôle « ${draft ? cloudRoleLabel(draft) : ''} » ?`}
+        description={
+          draft === 'manager'
+            ? 'Un gestionnaire peut supprimer, déplacer et renommer n’importe quel document de l’espace cloud.'
+            : `Rôle actuel : ${cloudRoleLabel(guest.role)}.`
+        }
+        confirmLabel="Changer le rôle"
+        cancelLabel="Annuler"
+        pending={busy}
+        onConfirm={apply}
+        onCancel={() => setDraft(null)}
+      />
+    </>
   );
 }
 

@@ -109,6 +109,8 @@ export function WorkspaceDetail({
       month: 'short',
       year: 'numeric',
     }).format(ms);
+  // A member with no name: a neutral label, never the address (VIS-103).
+  const who = (name: string) => name || t('memberFallback');
 
   // Role guard (network member). A signed-in account that is not a member sees the
   // same message as on the list.
@@ -212,7 +214,7 @@ export function WorkspaceDetail({
           {data.title}
         </h1>
         <p className="mt-3 font-mono text-[11px] text-muted">
-          {t('ownerLabel')} {data.ownerName} · {fmtDate(data.createdAt)}
+          {t('ownerLabel')} {who(data.ownerName)} · {fmtDate(data.createdAt)}
         </p>
       </header>
 
@@ -255,7 +257,9 @@ export function WorkspaceDetail({
           {data.members.map((m) => (
             <Badge asChild key={m._id} size="lg" className="gap-2">
               <li>
-                <span className="wrap-anywhere text-ink">{m.userName}</span>
+                <span className="wrap-anywhere text-ink">
+                  {who(m.userName)}
+                </span>
                 <span className="font-mono text-[11px] uppercase tracking-[0.06em] text-muted">
                   {roleLabel(m.role)}
                 </span>
@@ -285,7 +289,7 @@ export function WorkspaceDetail({
                 className="rounded-md border border-line bg-surface p-4"
               >
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] text-muted">
-                  <span className="text-ink">{n.authorName}</span>
+                  <span className="text-ink">{who(n.authorName)}</span>
                   <span aria-hidden="true">·</span>
                   <span>{fmtDate(n.createdAt)}</span>
                 </div>
@@ -323,7 +327,10 @@ export function WorkspaceDetail({
         <WorkspaceManage
           workspaceId={workspaceId}
           visibility={data.visibility}
-          members={data.members}
+          members={data.members.map((m) => ({
+            ...m,
+            userName: who(m.userName),
+          }))}
           invitations={data.invitations}
         />
       ) : null}

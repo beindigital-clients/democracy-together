@@ -45,7 +45,10 @@ function CommandInput({
         className={cn(
           // 16 px below `md`: iOS zooms the page on focusing a field set
           // smaller, and this one takes focus as soon as the list opens.
-          'flex h-11 w-full min-w-0 bg-transparent py-3 text-base text-ink md:text-sm placeholder:text-muted focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+          // `px-2`: the focus outline is drawn INSIDE the field
+          // (`-outline-offset-2`); without it the typed text touched the
+          // outline's edge (QA VIS-009).
+          'flex h-11 w-full min-w-0 bg-transparent px-2 py-3 text-base text-ink md:text-sm placeholder:text-muted focus-visible:-outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
           className,
         )}
         {...props}

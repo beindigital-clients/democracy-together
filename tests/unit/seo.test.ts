@@ -10,6 +10,8 @@ import {
   isoDay,
   eventJsonLd,
   articleJsonLd,
+  publicationJsonLd,
+  articleOpenGraph,
 } from '@/lib/seo';
 import { eventToIcs } from '@/lib/ics';
 import { routing } from '@/i18n/routing';
@@ -349,5 +351,99 @@ describe('Données structurées — fiche Article', () => {
     });
     expect(jsonLdScript(piege)).not.toContain('<');
     expect(JSON.parse(jsonLdScript(piege)).headline).toBe(piege.headline);
+  });
+});
+
+// SEO-002 — a library page served og:type "website" and no structured data
+// beyond the site's Organization, whereas news pages already had Article.
+describe('Données structurées — fiche publication de la bibliothèque', () => {
+  const base = {
+    headline: 'Réguler les plateformes, protéger le débat public',
+    slug: 'reguler-plateformes-debat-public',
+    locale: 'fr',
+    description: 'Un résumé.',
+    publishedAt: Date.UTC(2026, 8, 17),
+    inLanguage: ['fr', 'en'],
+    authors: ['Awa Diop', 'Jean Martin'],
+    access: 'open' as const,
+  };
+
+  it('déclare un rapport comme `Report`', () => {
+    expect(publicationJsonLd({ ...base, type: 'rapport' })['@type']).toBe(
+      'Report',
+    );
+  });
+
+  it('déclare les autres types comme `Article`', () => {
+    for (const type of ['policy-brief', 'working-paper', 'note'] as const)
+      expect(publicationJsonLd({ ...base, type })['@type']).toBe('Article');
+  });
+
+  it('désigne SA PROPRE page et référence l’organisation comme éditeur', () => {
+    const fiche = publicationJsonLd({ ...base, type: 'note' });
+    const url = `${SITE_URL}/fr/bibliotheque/reguler-plateformes-debat-public`;
+    expect(fiche['@context']).toBe('https://schema.org');
+    expect(fiche.url).toBe(url);
+    expect(fiche.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': url });
+    expect(fiche.publisher).toEqual({ '@id': ORGANIZATION_ID });
+  });
+
+  it('nomme les auteurs affichés et date la publication en ISO 8601', () => {
+    const fiche = publicationJsonLd({ ...base, type: 'note' });
+    expect(fiche.author).toEqual([
+      { '@type': 'Person', name: 'Awa Diop' },
+      { '@type': 'Person', name: 'Jean Martin' },
+    ]);
+    expect(fiche.datePublished).toBe('2026-09-17T00:00:00.000Z');
+  });
+
+  it('dit si la publication est en accès libre', () => {
+    expect(
+      publicationJsonLd({ ...base, type: 'note' }).isAccessibleForFree,
+    ).toBe(true);
+    expect(
+      publicationJsonLd({ ...base, type: 'note', access: 'members' })
+        .isAccessibleForFree,
+    ).toBe(false);
+  });
+
+  it('survit à un titre qui tente de sortir du bloc', () => {
+    const piege = publicationJsonLd({
+      ...base,
+      type: 'note',
+      headline: 'Fin</script><img src=x onerror=alert(1)>',
+    });
+    expect(jsonLdScript(piege)).not.toContain('<');
+  });
+});
+
+describe('Open Graph d’un article', () => {
+  const og = articleOpenGraph({
+    locale: 'fr',
+    title: 'Un titre',
+    description: 'Une description.',
+    url: `${SITE_URL}/fr/bibliotheque/x`,
+    publishedTime: '2026-09-17T00:00:00.000Z',
+    authors: ['Awa Diop'],
+  });
+
+  it('pose og:type article', () => {
+    expect(og.type).toBe('article');
+  });
+
+  it('reprend ce que le layout pose, car Next REMPLACE le bloc openGraph', () => {
+    // Next merges metadata shallowly: a page's `openGraph` replaces the
+    // layout's whole block, site name and locales included.
+    expect(og.siteName).toBe(SITE_NAME);
+    expect(og.locale).toBe('fr_FR');
+    expect(og.alternateLocale).toEqual(alternateOpenGraphLocales('fr'));
+  });
+
+  it('porte le titre, la description et l’adresse de SA page', () => {
+    expect(og.title).toBe('Un titre');
+    expect(og.description).toBe('Une description.');
+    expect(og.url).toBe(`${SITE_URL}/fr/bibliotheque/x`);
+    expect(og.publishedTime).toBe('2026-09-17T00:00:00.000Z');
+    expect(og.authors).toEqual(['Awa Diop']);
   });
 });

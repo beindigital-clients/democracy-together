@@ -178,7 +178,8 @@
     "reopenDone": "“{title}” is under review again. The applicant has been notified.",
     "reopenedOn": "Put back under review on {date}: it had been {previous, select, selected {selected} waitlisted {put on the waiting list} other {declined}}.",
     "previousDecisionNote": "Note from the previous decision:",
-    "callTitleField": "Call title"
+    "callTitleField": "Call title",
+    "errWindowOrder": "The closing must come after the opening."
   },
   "youthApply": {
     "sectionTitle": "Join the youth hub",
@@ -580,7 +581,8 @@
     "kohopReviewerNeeded": "“{title}” needs a new reviewer: no substitute is available.",
     "kohopReviewsReady": "Both analyses of “{title}” are in: you can read them and revise your text.",
     "kohopDecisionDue": "“{title}” is waiting for your decision.",
-    "kohopProofOverdue": "KOHOP: the proof of “{title}” got no answer within 5 days."
+    "kohopProofOverdue": "KOHOP: the proof of “{title}” got no answer within 5 days.",
+    "memberFallback": "Network member"
   },
   "eventRegister": {
     "intro": "Reserve your spot for “{event}”. We'll email you the practical details.",
@@ -694,7 +696,7 @@
   },
   "partners": {
     "metaTitle": "Partners & supporters",
-    "metaDescription": "The kinds of partners that bring Democracy Together to life: public institutions, foundations, member think tanks, media and technical partners. What each one gives and gets.",
+    "metaDescription": "Public institutions, foundations, member think tanks, media and technical partners: who keeps Democracy Together going, what each gives and gets.",
     "eyebrow": "Support the network",
     "title": "Partners & supporters",
     "lead": "Democracy Together is a commons: it moves forward thanks to the people and organisations that carry it. Here are the main families of partners, what they bring to the network and what they get from it — with no hierarchy and no exclusivity.",
@@ -907,7 +909,6 @@
       "copied": "Copied",
       "doiCopied": "DOI copied",
       "citeCopied": "Citation copied",
-      "risCopied": "RIS copied",
       "metadata": "Metadata",
       "metaType": "Type",
       "metaPublished": "Published",
@@ -930,7 +931,8 @@
       "lockedSignIn": "Sign in",
       "lockedBadge": "Members only",
       "noFileNote": "The document is not online yet. You can already cite this publication.",
-      "fileComing": "Document coming soon"
+      "fileComing": "Document coming soon",
+      "copyFailed": "Copy blocked, text selected"
     },
     "pageNumber": "Page {n}"
   },
@@ -970,7 +972,7 @@
     "homeLabel": "Democracy Together — home",
     "about": "About",
     "news": "News",
-    "network": "Members",
+    "network": "The network",
     "analyses": "Library",
     "barometer": "Barometer",
     "events": "Events",
@@ -1076,7 +1078,7 @@
     "accountNetwork": "My network",
     "accountPublications": "My texts",
     "accountSecurity": "Account security",
-    "accountPayments": "Membership and payments",
+    "accountPayments": "Fees and donations",
     "accountAdmin": "Administration",
     "accountViewProfile": "View my profile",
     "accountEditProfile": "Edit my profile",
@@ -1197,6 +1199,8 @@
     "errName": "Enter a name (2 characters minimum).",
     "errEmail": "Enter a valid contact email address.",
     "errCountry": "Enter a country.",
+    "errMessageTooLong": "Your presentation cannot exceed {max} characters.",
+    "charCount": "{count, number} / {max, number} characters",
     "errorGeneric": "Sending failed. Please try again in a moment.",
     "rateLimited": "Too many attempts. Please try again in a moment.",
     "captchaFailed": "Anti-bot verification failed. Please reload the page and try again.",
@@ -1543,6 +1547,7 @@
     "aiError_rejected": "The AI service rejected the request.",
     "aiError_unreadable": "The AI service returned an unreadable answer.",
     "aiError_dailyCap": "The daily analysis limit has been reached.",
+    "aiError_invalidPdf": "The uploaded PDF is incomplete or damaged: it was not sent for analysis.",
     "aiError_generic": "The automatic analysis failed.",
     "aiErrorDetail": "Technical detail",
     "aiStatsAnalyzed": "Analyses",
@@ -1762,7 +1767,8 @@
     "toProcessWaiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
     "toProcessOpen": "Open the queue",
     "toProcessLoading": "Loading…",
-    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function."
+    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function.",
+    "nlSendDisabledNoSubscribers": "Sending is impossible: no subscriber has confirmed their subscription yet. You can still send a test."
   },
   "news": {
     "eyebrow": "News",
@@ -1887,12 +1893,9 @@
     "adminRetry": "Retry failures",
     "adminRetryStarted": "Retry of the failures of “{subject}” started.",
     "adminFailures": "Failure reasons",
-    "adminLoadMore": "Show more subscribers"
-  },
-  "comingSoon": {
-    "eyebrow": "Coming soon",
-    "body": "This section is on its way. The Democracy Together platform is being built step by step.",
-    "back": "Back to home"
+    "adminLoadMore": "Show more subscribers",
+    "adminVariantSubject": "Subject ({lang})",
+    "adminVariantBody": "Message ({lang})"
   },
   "cookies": {
     "ariaLabel": "Cookie settings",
@@ -1991,7 +1994,8 @@
     "fullNotice": "This event is fully booked: no places remain.",
     "filterMonth": "Month",
     "featuredBadge": "Featured",
-    "factTime": "Time"
+    "factTime": "Time",
+    "metaDescription": "{title}, on {date} ({place}). An event of the Democracy Together network."
   },
   "calendar": {
     "title": "Events calendar",
@@ -2146,7 +2150,8 @@
     "errQuota": "The space has reached its storage quota. Delete files to upload more.",
     "errTooManyFiles": "The space already holds the maximum number of files.",
     "errTooManyVersions": "This file has reached the maximum number of versions.",
-    "errForbidden": "Only the file’s author and the facilitators can delete it."
+    "errForbidden": "Only the file’s author and the facilitators can delete it.",
+    "memberFallback": "Network member"
   },
   "errors": {
     "notFoundTitle": "Page not found",
@@ -2228,7 +2233,8 @@
     "programme_TOO_MANY_STEPS": "Too many steps for this path.",
     "programme_NOT_ENROLLED": "Enrol in the path first.",
     "programme_NOT_COMPLETED": "The path is not completed yet.",
-    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment."
+    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment.",
+    "fieldLength": "Enter between {min, number} and {max, number} characters."
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -2376,7 +2382,8 @@
     "countrySearchPlaceholder": "Search for a country…",
     "countryNoResults": "No country matches this search.",
     "notReviewer": "Do not propose me as a reviewer",
-    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer."
+    "notReviewerHint": "KOHOP: authors choose their reviewers from the directory. Turn this on to not appear there as a possible reviewer.",
+    "asideLabel": "Your profile preview"
   },
   "member": {
     "navLabel": "My space",
@@ -2402,7 +2409,7 @@
     "navLearning": "Learning paths and certificates",
     "navProjects": "Calls for projects",
     "navEvaluations": "Evaluations",
-    "navPayments": "Membership and payments",
+    "navPayments": "Fees and donations",
     "navOrganization": "My organisation",
     "navSecurity": "Security",
     "navPassword": "Password",
@@ -2533,7 +2540,8 @@
     "myTextsStartedOn": "Started on {date}",
     "myTextsUntitled": "Untitled",
     "myTextsListLabel": "My texts",
-    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”."
+    "publishKohopPilot": "For now, the KOHOP Review accepts manuscripts from pilot organizations only. If an author invites you to review, the invitation will appear under “Manuscripts to review”.",
+    "sidebarLabel": "Member area menu"
   },
   "people": {
     "title": "People directory",
@@ -2737,7 +2745,8 @@
     "seen": "Seen",
     "sent": "Sent",
     "replyingToSelf": "Replying to your message",
-    "lead": "Your private conversations with network members."
+    "lead": "Your private conversations with network members.",
+    "emptyPane": "Your conversations will appear here."
   },
   "payments": {
     "loading": "Loading…",
@@ -3252,7 +3261,19 @@
     "reg_exported": "List exported ({count} registrants).",
     "reg_manage": "Manage events",
     "reg_lang": "Language",
-    "reg_unknown": "Event removed from the agenda ({slug})"
+    "reg_unknown": "Event removed from the agenda ({slug})",
+    "md_typeRefused": "Format not accepted: choose a PNG, JPEG, WebP or GIF image, or a PDF.",
+    "md_pickerEmpty": "The media library does not contain any image yet.",
+    "md_pickerEmptyLink": "Add an image to the media library",
+    "md_libraryEmpty": "The media library is empty. Add a first item with the form above.",
+    "ev_unpublishTitle": "Unpublish “{title}”?",
+    "ev_unpublishBody": "The event goes back to draft: its public page will no longer be available.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# person is registered} other {# people are registered}}: the public page they know will no longer be available. To announce a postponement or a cancellation, use “Cancel the event” instead.",
+    "ev_unpublishCounting": "Checking registrations…",
+    "ev_endBeforeStart": "The end must come after the start.",
+    "listTooLong": "Too long: at most {items, number} entries, of at most {length, number} characters each.",
+    "md_fileChoose": "Choose a file",
+    "md_fileEmpty": "No file chosen"
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",
@@ -3302,7 +3323,6 @@
     "createDone": "Account created, welcome email sent.",
     "createExisting": "This account already existed: welcome email sent again, role unchanged.",
     "createNoEmail": "Warning: no email provider is configured, the email will not be sent.",
-    "createError": "Creation failed. Check the address.",
     "colStatus": "Status",
     "colActions": "Actions",
     "statusActive": "Active",
@@ -3341,7 +3361,9 @@
     "reset2faConfirmBody": "Their device and backup codes will be removed. Verify their identity through another channel before continuing: this is how an account is taken back.",
     "reset2faConfirm": "Reset",
     "feedbackReset2fa": "Two-factor authentication reset for {name}.",
-    "organizationLead": "Your affiliation with network organisations, their members and their directory entry."
+    "organizationLead": "Your affiliation with network organisations, their members and their directory entry.",
+    "createEmailRequired": "Enter an email address.",
+    "createEmailInvalid": "This email address is not valid."
   },
   "twoFactor": {
     "loading": "Loading…",
@@ -3404,7 +3426,7 @@
     "policyDisableConfirmTitle": "Stop requiring two-factor authentication?",
     "policyDisableConfirmBody": "Staff accounts will again be able to sign in with just their password or email code.",
     "policyConfirm": "Confirm",
-    "policyWarning": "Two-factor authentication is not mandatory for staff. It MUST be turned on at go-live (docs/backlog/comptes.md).",
+    "policyWarning": "Two-factor authentication is not mandatory for staff. It MUST be turned on at go-live.",
     "policyWarningLink": "Configure account security",
     "policyKeyMissing": "Encryption key TWO_FACTOR_ENCRYPTION_KEY missing: the requirement cannot be turned on.",
     "feedbackPolicyOn": "Two-factor authentication now mandatory for staff.",
@@ -3625,7 +3647,7 @@
     "myLearningEmpty": "You are not following any path.",
     "browsePaths": "Discover the paths",
     "completedOn": "Completed on {date}.",
-    "backToLearning": "← My paths",
+    "backToLearning": "My paths",
     "print": "Print or save as PDF",
     "certificateIssuer": "Democracy Together",
     "certificateTitle": "Certificate of completion",
@@ -3666,7 +3688,8 @@
     "stepResourceNoResults": "No resource matches this search.",
     "stepUrl": "Or address (replay, page)",
     "stepUrlHint": "A replay is referenced by its address, for example /replays/…",
-    "stepNote": "Instructions (optional)"
+    "stepNote": "Instructions (optional)",
+    "certificateHolderFallback": "Network member"
   },
   "peerReview": {
     "stage_submitted": "Submitted",
@@ -4484,7 +4507,9 @@
     "rg5Title": "5. The confidential note",
     "rg5Body": "You can write to the review chief what you do not wish to publish: this note is never published nor sent to the author.",
     "rg6Title": "6. What is published, and your data",
-    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased."
+    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased.",
+    "copyFailed": "Copy blocked, text selected",
+    "authorFallback": "Network member"
   },
   "cercle": {
     "eyebrow": "Circle of Friends",
@@ -4724,6 +4749,21 @@
     "summaryFailed": "The automatic summary could not be produced: read the CV.",
     "summaryRetry": "Run the summary again",
     "summaryRetried": "Summary restarted.",
-    "summaryRetryErr": "The summary could not be restarted."
+    "summaryRetryErr": "The summary could not be restarted.",
+    "cvChoose": "Choose a file",
+    "cvEmpty": "No file chosen"
+  },
+  "seo": {
+    "descriptions": {
+      "about": "Democracy Together is an international network of think tanks from Africa, Europe and beyond: aggregating analysis, sharing one voice, building capacity.",
+      "barometer": "A composite Africa-Europe index built from open-licence sources: published methodology, citable open datasets, an independent scientific committee.",
+      "events": "An annual summit in Paris, open thematic webinars and regional workshops in Dakar and Brussels: the network's gatherings, upcoming and on replay.",
+      "membership": "Think tanks and researchers from Africa, Europe and beyond: apply to join Democracy Together. Our committee reviews every application.",
+      "cercle": "The Circle brings together people who support Democracy Together: they follow our news, run a local base, or help find contributors for KOHOP.",
+      "privacy": "What personal data Democracy Together processes, why, and what your rights are under the General Data Protection Regulation (GDPR).",
+      "accessibility": "Accessibility statement for the Democracy Together website in all its languages, under Article 47 of French Act No. 2005-102 of 11 February 2005.",
+      "legal": "Legal notice of the Democracy Together website: its publisher and host, as required by French Act No. 2004-575 of 21 June 2004."
+    },
+    "homeTitle": "Democracy Together · Think tanks for democracy"
   }
 }

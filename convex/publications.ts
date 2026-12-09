@@ -1,6 +1,13 @@
 import { v, ConvexError } from 'convex/values';
 import { paginationOptsValidator } from 'convex/server';
-import { query, mutation, type QueryCtx } from './_generated/server';
+import {
+  action,
+  internalMutation,
+  internalQuery,
+  query,
+  mutation,
+  type QueryCtx,
+} from './_generated/server';
 import { internal } from './_generated/api';
 import type { Doc, Id } from './_generated/dataModel';
 import {
@@ -26,6 +33,7 @@ import { organizationOfAuthor } from './lib/orgMembership';
 import { clampPageSize, paginatedValidator } from './lib/pagination';
 import { normalizeSearchTerm } from './lib/search';
 import { publicationSearchText } from './lib/searchText';
+import { PDF_TAIL_BYTES, isCompletePdf } from './lib/fileCheck';
 import {
   matchesPublication,
   sortPublications,
@@ -282,27 +290,79 @@ const authorValidator = v.object({
 const MAX_FILE_BYTES = 20 * 1024 * 1024;
 const ALLOWED_FILE_TYPES = ['application/pdf'];
 
-// Submission of a publication by a member (F-32). Creates a record in
-// 'pending' status — never exposed publicly until a moderator has
-// published it. Validated server-side (defense in depth, the UI validates too).
-// Audited.
-export const submitPublication = mutation({
-  args: {
-    title: v.string(),
-    type: typeValidator,
-    theme: themeValidator,
-    region: regionValidator,
-    languages: v.array(langValidator),
-    access: accessValidator,
-    year: v.number(),
-    authors: v.array(authorValidator),
-    abstract: v.string(),
-    keypoints: v.optional(v.array(v.string())),
-    fileId: v.optional(v.id('_storage')),
-    fileName: v.optional(v.string()),
-    // Idempotency key drawn by the form when it opens (FON-002).
-    submissionKey: v.optional(v.string()),
+const submissionArgs = {
+  title: v.string(),
+  type: typeValidator,
+  theme: themeValidator,
+  region: regionValidator,
+  languages: v.array(langValidator),
+  access: accessValidator,
+  year: v.number(),
+  authors: v.array(authorValidator),
+  abstract: v.string(),
+  keypoints: v.optional(v.array(v.string())),
+  fileId: v.optional(v.id('_storage')),
+  fileName: v.optional(v.string()),
+  // Idempotency key drawn by the form when it opens (FON-002).
+  submissionKey: v.optional(v.string()),
+};
+
+const submissionResult = v.object({
+  id: v.id('publications'),
+  slug: v.string(),
+});
+
+// Role guard readable from an action (which has no `ctx.db`).
+export const _requireMember = internalQuery({
+  args: {},
+  returns: v.null(),
+  handler: async (ctx) => {
+    await requireNetworkRole(ctx, 'membre');
+    return null;
   },
+});
+
+// Submission of a publication by a member (F-32). An ACTION, because the
+// attached PDF's BYTES must be read and a mutation cannot read a stored file
+// (QA FON-008): a PDF reduced to its header, or cut short, passed the
+// deposit — only the browser form and the AI review refused it. The record
+// itself is written by `recordSubmission`.
+export const submitPublication = action({
+  args: submissionArgs,
+  returns: submissionResult,
+  handler: async (
+    ctx,
+    args,
+  ): Promise<{ id: Id<'publications'>; slug: string }> => {
+    // The rank first: an unauthorized caller gets no file read.
+    await ctx.runQuery(internal.publications._requireMember, {});
+    if (args.fileId) {
+      const blob = await ctx.storage.get(args.fileId);
+      // A missing, empty or oversized file is refused by the mutation, from
+      // the storage metadata: only read what may be a real document.
+      if (blob && blob.size > 0 && blob.size <= MAX_FILE_BYTES) {
+        const [head, tail] = await Promise.all([
+          blob.slice(0, 8).arrayBuffer(),
+          blob.slice(Math.max(0, blob.size - PDF_TAIL_BYTES)).arrayBuffer(),
+        ]);
+        if (!isCompletePdf(new Uint8Array(head), new Uint8Array(tail))) {
+          // A ConvexError: its code reaches the form in production too. The
+          // blob is not deleted: the caller may not own it, and an orphan is
+          // never served.
+          throw new ConvexError('INVALID_FILE');
+        }
+      }
+    }
+    return await ctx.runMutation(internal.publications.recordSubmission, args);
+  },
+});
+
+// Writes the submission in 'pending' status — never exposed publicly until
+// a moderator has published it. Validated server-side (defense in depth, the
+// UI validates too). Audited. Rank re-checked HERE: this mutation writes.
+export const recordSubmission = internalMutation({
+  args: submissionArgs,
+  returns: submissionResult,
   handler: async (ctx, args) => {
     // Reserved for validated members (membership model B) — a visitor must
     // first get their membership application validated.

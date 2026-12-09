@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
-import { setRequestLocale } from 'next-intl/server';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
@@ -8,7 +8,7 @@ import { resolveLocale } from '@/i18n/locale';
 import { AnchorFocus } from '@/components/a11y/anchor-focus';
 import { getAboutContent, initials } from '@/lib/about-content';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,
@@ -16,10 +16,13 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
+  const tSeo = await getTranslations({ locale, namespace: 'seo' });
   const c = getAboutContent(resolveLocale(locale));
   return {
     title: c.hero.eyebrow,
-    description: c.hero.lead,
+    // Dedicated text, at most 160 characters (QA SEO-003): the body
+    // copy it used to reuse was cut by search engines.
+    description: tSeo('descriptions.about'),
     alternates: {
       canonical: `${SITE}/${locale}/a-propos`,
       languages: hreflangFor(`a-propos`),

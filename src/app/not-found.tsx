@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 // ROOT 404 — the one served for an address with no route at all AND that the
 // middleware could not rewrite (R-04): since 27/09, `src/proxy.ts`
 // rewrites any unknown first segment under a language prefix
-// (`/fr/nimporte-quoi`, `/ar/xyz`) to `/<locale>/introuvable`, rendered in
+// (`/fr/nimporte-quoi`, `/ar/xyz`) — and, since QA VIS-008, any deeper path
+// that matches no route (`/fr/membres/a/b`) — to `/<locale>/introuvable`, rendered in
 // the language layout; and a path without a prefix (`/xx`, `/de`) is first
 // redirected by next-intl to its language. All that is left for this page is
 // what the middleware matcher excludes — "file" paths (`/favicon-truc.png`,

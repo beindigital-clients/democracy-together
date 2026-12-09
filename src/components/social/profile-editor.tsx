@@ -39,6 +39,9 @@ import {
   PROFILE_BOUNDS,
   PROFILE_LANGUAGES,
   PROFILE_THEMES,
+  isValidHandle,
+  isValidProfileLink,
+  normalizeHandle,
   type LinkKind,
   type MessagePolicy,
   type ProfileVisibility,
@@ -51,6 +54,7 @@ import { countryFlag, countryName, languageName } from '@/lib/orgs';
 import { countryOptions } from '@/lib/countries';
 import { profileCompletion } from '@/lib/profile-completion';
 import { cn } from '@/lib/utils';
+import { isStaff } from '@/lib/roles';
 import { Button } from '@/components/ui/button';
 import {
   Field,
@@ -118,6 +122,37 @@ const FOCUS_ID: Partial<Record<FieldKey, string>> = {
   bio: 'profil-bio',
   links: 'profil-lien-0',
 };
+
+// Notifications only staff receives (INT-012): a new membership application
+// (moderators and above, convex/organizations.ts) and a deposit flagged by
+// the assisted moderation (review chiefs and admins, convex/aiModeration.ts).
+// Offering them to a plain member promised alerts that never come.
+const STAFF_NOTIFICATION_TYPES: readonly string[] = [
+  'membership_application',
+  'publication_ai_flagged',
+];
+
+// The server's rules, checked BEFORE sending (INT-012): the server stops at
+// the first faulty field, so an empty name and an invalid handle took two
+// submissions to discover. Every faulty field is now reported at once.
+function checkDraft(draft: ProfileDraft): Partial<Record<FieldKey, string>> {
+  const found: Partial<Record<FieldKey, string>> = {};
+  const name = draft.displayName.trim().replace(/\s+/g, ' ');
+  if (
+    name.length < PROFILE_BOUNDS.displayName.min ||
+    name.length > PROFILE_BOUNDS.displayName.max
+  )
+    found.displayName = 'INVALID_NAME';
+  const handle = normalizeHandle(draft.handle);
+  if (handle && !isValidHandle(handle)) found.handle = 'INVALID_HANDLE';
+  const links = draft.links.map((l) => l.url.trim()).filter(Boolean);
+  if (
+    links.length > PROFILE_BOUNDS.links.max ||
+    !links.every(isValidProfileLink)
+  )
+    found.links = 'INVALID_LINK';
+  return found;
+}
 
 // Language names come lowercase from CLDR in French ("anglais"): right in
 // running text, odd on a pill that stands alone.
@@ -250,7 +285,11 @@ function ProfileWorkspace({
         <DataExport />
       </div>
 
-      <aside className="min-w-0 space-y-5 xl:sticky xl:top-24">
+      {/* Named apart from the member area column (QA A11Y-004). */}
+      <aside
+        aria-label={t('asideLabel')}
+        className="min-w-0 space-y-5 xl:sticky xl:top-24"
+      >
         <ProfilePreview
           draft={draft}
           photoUrl={me.photoUrl}
@@ -440,6 +479,11 @@ function ProfileForm({
   const t = useTranslations('profile');
   const locale = useLocale();
   const save = useMutation(api.social.profiles.saveProfile);
+  const account = useQuery(api.users.current);
+  const staff = isStaff(account?.role);
+  const notificationTypes = NOTIFICATION_PREF_TYPES.filter(
+    (type) => staff || !STAFF_NOTIFICATION_TYPES.includes(type),
+  );
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [pending, setPending] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -474,6 +518,25 @@ function ProfileForm({
     e.preventDefault();
     setErrors({});
     setSaved(false);
+    const found = checkDraft(draft);
+    const faulty = (Object.keys(FOCUS_ID) as FieldKey[]).filter(
+      (key) => found[key],
+    );
+    if (faulty.length > 0) {
+      setErrors(
+        Object.fromEntries(
+          faulty.map((key) => [
+            key,
+            vocabulary(t, 'errors.', found[key] ?? '', t('errors.generic')),
+          ]),
+        ),
+      );
+      const target = FOCUS_ID[faulty[0]];
+      if (target) {
+        requestAnimationFrame(() => document.getElementById(target)?.focus());
+      }
+      return;
+    }
     setPending(true);
     try {
       const res = await save({
@@ -835,7 +898,7 @@ function ProfileForm({
         <fieldset>
           <legend className="sr-only">{t('notifications')}</legend>
           <div className="-mx-2 grid gap-x-6 @2xl:grid-cols-2">
-            {NOTIFICATION_PREF_TYPES.map((type) => (
+            {notificationTypes.map((type) => (
               <SwitchRow
                 key={type}
                 label={vocabulary(t, 'notifTypes.', type)}

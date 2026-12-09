@@ -15,7 +15,7 @@ import { AUDIT } from './lib/auditActions';
 import { notify } from './lib/notify';
 import { reviewChiefRecipients } from './lib/reviewChiefs';
 import { type KohopIndexKind, type KohopStageStatus } from './lib/kohop';
-import { kohopMatch, kohopStageReport } from './lib/tables/kohop';
+import { kohopMatch, kohopStageReport, kohopTables } from './lib/tables/kohop';
 import {
   GATEWAY_ERRORS,
   isGatewayConfigured,
@@ -119,12 +119,78 @@ export async function originalityGate(
   };
 }
 
+const REPORT = kohopTables.originalityReports.validator.fields;
+const MATCH = kohopMatch.fields;
+const STAGE = kohopStageReport.fields;
+
+const reportsValidator = v.object({
+  version: v.number(),
+  gateOk: v.boolean(),
+  platformDone: v.boolean(),
+  reports: v.array(
+    v.object({
+      scope: v.union(v.literal('platform'), v.literal('external')),
+      report: v.union(
+        v.object({
+          status: REPORT.status,
+          summary: v.union(v.string(), v.null()),
+          provider: v.union(v.string(), v.null()),
+          error: v.union(v.string(), v.null()),
+          checkedAt: v.number(),
+          acknowledged: v.boolean(),
+          model: v.union(v.string(), v.null()),
+          stages: v.array(
+            v.object({
+              stage: STAGE.stage,
+              status: STAGE.status,
+              error: v.union(v.string(), v.null()),
+            }),
+          ),
+          matches: v.array(
+            v.object({
+              sourceType: v.string(),
+              sourceTitle: v.string(),
+              sourceUrl: v.union(v.string(), v.null()),
+              passage: v.string(),
+              sourcePassage: v.union(v.string(), v.null()),
+              lang: v.union(v.string(), v.null()),
+              sourceLang: v.union(v.string(), v.null()),
+              similarity: v.union(v.number(), v.null()),
+              classification: v.union(
+                ...MATCH.classification.members,
+                v.null(),
+              ),
+              method: v.union(...MATCH.method.members, v.null()),
+              crossLanguage: v.boolean(),
+              aiVerdict: v.union(...MATCH.aiVerdict.members, v.null()),
+              aiClassification: v.union(
+                ...MATCH.aiClassification.members,
+                v.null(),
+              ),
+              aiRationale: v.union(v.string(), v.null()),
+            }),
+          ),
+        }),
+        v.null(),
+      ),
+    }),
+  ),
+});
+
 /** The reports of the version being decided — review chief only. */
 export const reports = query({
-  args: { contributionId: v.id('kohopContributions') },
-  handler: async (ctx, { contributionId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { contributionId: v.string() },
+  returns: v.union(reportsValidator, v.null()),
+  handler: async (ctx, args) => {
     await requireReviewChief(ctx);
-    const file = await ctx.db.get(contributionId);
+    const contributionId = ctx.db.normalizeId(
+      'kohopContributions',
+      args.contributionId,
+    );
+    const file = contributionId ? await ctx.db.get(contributionId) : null;
     if (!file) return null;
     const version = decidedVersion(file);
     const out = [];

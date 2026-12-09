@@ -18,7 +18,7 @@ function Page() {
 
 export default function YouthSpacePage() {
   return (
-    <AuthGate className="max-w-3xl">
+    <AuthGate>
       <Page />
     </AuthGate>
   );

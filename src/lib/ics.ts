@@ -127,5 +127,34 @@ export function eventToIcs(event: IcsEvent, now: Date = new Date()): string {
 
   lines.push('END:VEVENT', 'END:VCALENDAR');
 
-  return lines.join('\r\n');
+  return lines.map(foldLine).join('\r\n');
+}
+
+// Content lines SHOULD NOT exceed 75 octets, line break excluded (RFC 5545
+// §3.1). A longer line is split with CRLF followed by one space, which a
+// reader removes when unfolding. The limit counts UTF-8 OCTETS, not
+// characters, and a split never lands inside a multi-octet character: we
+// iterate over code points, so an accented letter or an emoji stays whole.
+// Continuation lines hold 74 octets of content after their leading space.
+const MAX_LINE_OCTETS = 75;
+const encoder = new TextEncoder();
+
+function foldLine(line: string): string {
+  if (encoder.encode(line).length <= MAX_LINE_OCTETS) return line;
+  const parts: string[] = [];
+  let current = '';
+  let size = 0;
+  for (const char of line) {
+    const charSize = encoder.encode(char).length;
+    const limit = parts.length === 0 ? MAX_LINE_OCTETS : MAX_LINE_OCTETS - 1;
+    if (size + charSize > limit) {
+      parts.push(current);
+      current = '';
+      size = 0;
+    }
+    current += char;
+    size += charSize;
+  }
+  parts.push(current);
+  return parts.join('\r\n ');
 }

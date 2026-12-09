@@ -488,9 +488,9 @@ describe('Décision du chef de revue', () => {
 
   it('le dossier du chef montre les analyses AVEC la note confidentielle, et la présomption', async () => {
     const { chief, id } = await inDecision();
-    const d = await chief.as.query(api.kohopChief.dossier, {
+    const d = (await chief.as.query(api.kohopChief.dossier, {
       contributionId: id,
-    });
+    }))!;
     expect(d.reviews).toHaveLength(2);
     expect(d.reviews[0].noteToEditor).toContain('confidentielle');
     expect(d.presumption).toBe(true);
@@ -563,9 +563,9 @@ describe('Décision du chef de revue', () => {
       'favorable',
       'defavorable',
     ]);
-    const d = await chief.as.query(api.kohopChief.dossier, {
+    const d = (await chief.as.query(api.kohopChief.dossier, {
       contributionId: id,
-    });
+    }))!;
     expect(d.presumption).toBe(false);
     await chief.as.mutation(api.kohopDecision.refuseContribution, {
       contributionId: id,

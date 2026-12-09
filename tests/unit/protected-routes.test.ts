@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isProtectedPath,
   signInPathFor,
+  safeNextPath,
   PROTECTED_SEGMENTS,
 } from '@/lib/protected-routes';
 
@@ -90,19 +91,93 @@ describe('isProtectedPath — zones privées', () => {
 
 describe('signInPathFor — la redirection garde la langue', () => {
   it('conserve la langue du chemin demandé', () => {
-    expect(signInPathFor('/fr/admin')).toBe('/fr/connexion');
-    expect(signInPathFor('/en/espace-membre')).toBe('/en/connexion');
-    expect(signInPathFor('/en/espaces/abc123')).toBe('/en/connexion');
+    expect(signInPathFor('/fr/admin')).toMatch(/^\/fr\/connexion\?/);
+    expect(signInPathFor('/en/espace-membre')).toMatch(/^\/en\/connexion\?/);
+    expect(signInPathFor('/en/espaces/abc123')).toMatch(/^\/en\/connexion\?/);
   });
 
   it('retombe sur la langue par défaut sans préfixe', () => {
-    expect(signInPathFor('/admin')).toBe('/fr/connexion');
-    expect(signInPathFor('/notifications')).toBe('/fr/connexion');
+    expect(signInPathFor('/admin')).toMatch(/^\/fr\/connexion\?/);
+    expect(signInPathFor('/notifications')).toMatch(/^\/fr\/connexion\?/);
   });
 
   it('ignore un préfixe qui n’est pas une langue connue', () => {
     // `/de/...` is not one of the project's languages: we do not build a URL
     // in a language that does not exist.
-    expect(signInPathFor('/de/admin')).toBe('/fr/connexion');
+    expect(signInPathFor('/de/admin')).toMatch(/^\/fr\/connexion\?/);
+  });
+});
+
+// LOST DEEP LINK (QA FON-007). A signed-out visitor who opened
+// /fr/espace-membre/messages (or an e-mail link to /fr/admin/kohop/<id>) was
+// sent to /fr/connexion with no return path, then always to /espace-membre.
+// The sign-in path now carries the requested page in `suite`, WITHOUT its
+// locale prefix: the localized router adds the current one back.
+describe('signInPathFor — la page demandée suit la connexion', () => {
+  it('ajoute le chemin demandé, sans la langue, dans `suite`', () => {
+    expect(signInPathFor('/fr/espace-membre/messages')).toBe(
+      '/fr/connexion?suite=%2Fespace-membre%2Fmessages',
+    );
+    expect(signInPathFor('/en/admin/kohop/abc123')).toBe(
+      '/en/connexion?suite=%2Fadmin%2Fkohop%2Fabc123',
+    );
+  });
+
+  it('garde la requête de la page demandée', () => {
+    expect(signInPathFor('/fr/admin/utilisateurs', '?q=diallo&page=2')).toBe(
+      '/fr/connexion?suite=%2Fadmin%2Futilisateurs%3Fq%3Ddiallo%26page%3D2',
+    );
+  });
+
+  it('chemin sans préfixe : langue par défaut, chemin conservé', () => {
+    expect(signInPathFor('/notifications')).toBe(
+      '/fr/connexion?suite=%2Fnotifications',
+    );
+  });
+});
+
+describe('safeNextPath — pas de redirection ouverte', () => {
+  it('accepte un chemin relatif du site et retire la langue', () => {
+    expect(safeNextPath('/espace-membre/messages')).toBe(
+      '/espace-membre/messages',
+    );
+    expect(safeNextPath('/fr/admin/kohop/abc?x=1#y')).toBe(
+      '/admin/kohop/abc?x=1#y',
+    );
+  });
+
+  it('refuse les URL absolues et sans protocole', () => {
+    for (const raw of [
+      'https://evil.example/',
+      'http:evil.example',
+      'javascript:alert(1)',
+      'data:text/html,<script>alert(1)</script>',
+      '//evil.example',
+      '///evil.example',
+      '/\\evil.example',
+      '\\\\evil.example',
+      '/.//evil.example',
+      '/fr//evil.example',
+      '/\t/evil.example',
+      '/\n/evil.example',
+      ' /espace-membre',
+      'espace-membre',
+      '',
+      null,
+      undefined,
+    ]) {
+      expect(safeNextPath(raw), JSON.stringify(raw)).toBeNull();
+    }
+  });
+
+  it('refuse les pages de connexion (pas de boucle)', () => {
+    expect(safeNextPath('/connexion')).toBeNull();
+    expect(safeNextPath('/fr/connexion-otp')).toBeNull();
+    expect(safeNextPath('/connexion/deux-facteurs')).toBeNull();
+    expect(safeNextPath('/mot-de-passe-oublie')).toBeNull();
+  });
+
+  it('refuse un chemin démesuré', () => {
+    expect(safeNextPath(`/${'a'.repeat(3000)}`)).toBeNull();
   });
 });

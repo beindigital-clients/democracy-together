@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { resolveLocale } from '@/i18n/locale';
 import { loadNews } from '@/lib/contenus/load';
 import { PostCard } from '@/components/news/post-card';
 import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 export async function generateMetadata({
   params,

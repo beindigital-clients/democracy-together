@@ -8,6 +8,8 @@ import { callWindowState } from '@convex/lib/programmes';
 import { Link } from '@/i18n/navigation';
 import { CallWindowLine } from '@/components/projects/calls-list';
 import { vocabulary } from '@/i18n/vocabulary';
+import { isMember } from '@/lib/roles';
+import { Button } from '@/components/ui/button';
 import {
   CARD,
   StatusPill,
@@ -23,9 +25,13 @@ export function MyCallApplications() {
   const fmt = useDateFormat();
   const mine = useQuery(api.projectCalls.myCallApplications);
   const calls = useQuery(api.projectCalls.listPublicCalls);
+  const me = useQuery(api.users.current);
   const [now] = useState(() => Date.now());
-  if (mine === undefined || calls === undefined)
+  if (mine === undefined || calls === undefined || me === undefined)
     return <p className="mt-6 text-ink-soft">{t('loading')}</p>;
+  // Applying is for members (INT-018): a visitor-rank account ("friend") was
+  // offered "Candidater", and only read the reason on the page it led to.
+  const canApply = isMember(me?.role);
   const open = calls.filter(
     (c) =>
       callWindowState(c, now) === 'open' &&
@@ -83,18 +89,38 @@ export function MyCallApplications() {
         {open.length === 0 ? (
           <p className="mt-3 text-ink-soft">{t('callsOpenEmpty')}</p>
         ) : (
-          <ul className="mt-4 space-y-2">
-            {open.map((c) => (
-              <li key={c._id}>
-                <Link
-                  href={`/espace-membre/projets/${c.slug}`}
-                  className="inline-flex min-h-11 items-center wrap-anywhere font-medium text-accent-text hover:underline"
-                >
-                  {t('applyTo', { title: c.title })}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            {canApply ? null : (
+              <div className={`${CARD} mt-4`}>
+                <p className="text-[14px] text-ink-soft">{t('gateBody')}</p>
+                <Button asChild className="mt-3 min-h-11">
+                  <Link href="/adhesion">{t('gateJoin')}</Link>
+                </Button>
+              </div>
+            )}
+            <ul className="mt-4 space-y-2">
+              {open.map((c) => (
+                <li key={c._id}>
+                  {canApply ? (
+                    <Link
+                      href={`/espace-membre/projets/${c.slug}`}
+                      className="inline-flex min-h-11 items-center wrap-anywhere font-medium text-accent-text hover:underline"
+                    >
+                      {t('applyTo', { title: c.title })}
+                    </Link>
+                  ) : (
+                    // The call stays readable, on its public page.
+                    <Link
+                      href={`/appels-a-projets/${c.slug}`}
+                      className="inline-flex min-h-11 items-center wrap-anywhere font-medium text-accent-text hover:underline"
+                    >
+                      {c.title}
+                    </Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </>
         )}
       </section>
       {upcoming.length ? (

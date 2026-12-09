@@ -13,7 +13,7 @@ import { cn } from '@/lib/utils';
 // for whoever has to report it, folded, and allowed to wrap anywhere.
 //
 // The codes are those written by convex/aiModeration.ts (`AI_GATEWAY_*`,
-// `DAILY_CAP_REACHED`); any other code gets the generic sentence. Each key is
+// `DAILY_CAP_REACHED`, `INVALID_PDF`); any other code gets the generic sentence. Each key is
 // written in full: the i18n guard rejects keys built at runtime.
 
 type AdminT = ReturnType<typeof useTranslations<'admin'>>;
@@ -34,6 +34,8 @@ function sentence(t: AdminT, error: string): string {
       return t('aiError_unreadable');
     case 'DAILY_CAP_REACHED':
       return t('aiError_dailyCap');
+    case 'INVALID_PDF':
+      return t('aiError_invalidPdf');
     default:
       return t('aiError_generic');
   }

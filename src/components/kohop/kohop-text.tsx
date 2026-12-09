@@ -1,5 +1,10 @@
-import type { ReactNode } from 'react';
-import { parseText, type Block, type Inline } from '@convex/lib/kohopText';
+import { Fragment, type ReactNode } from 'react';
+import {
+  isHttpsUrl,
+  parseText,
+  type Block,
+  type Inline,
+} from '@convex/lib/kohopText';
 import { cn } from '@/lib/utils';
 
 // Rendering of a KOHOP text: React ELEMENTS made from the parsed tree, never
@@ -19,6 +24,13 @@ function renderInline(nodes: readonly Inline[], key = ''): ReactNode[] {
       case 'em':
         return <em key={k}>{renderInline(node.children, `${k}.`)}</em>;
       case 'link':
+        // The parser already refuses non-https addresses; the check is
+        // repeated here so the renderer never trusts the tree (QA SEC-007).
+        if (!isHttpsUrl(node.href)) {
+          return (
+            <Fragment key={k}>{renderInline(node.children, `${k}.`)}</Fragment>
+          );
+        }
         return (
           <a
             key={k}

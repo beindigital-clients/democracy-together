@@ -1,10 +1,11 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/seo';
 
 // robots.txt (F-07): indexing of public pages, exclusion of private zones
 // (back office, member area, auth funnels) and the API. Points to the
 // sitemap.
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 // Truly PRIVATE segments, one per locale (localePrefix 'always').
 //
@@ -33,7 +34,9 @@ export default function robots(): MetadataRoute.Robots {
   ];
   return {
     rules: [{ userAgent: '*', allow: '/', disallow }],
+    // No `host`: `Host:` is a Yandex-only directive that other crawlers
+    // ignore or flag (QA SEO-006). The canonical origin is already in the
+    // sitemap URL and in every page's canonical.
     sitemap: `${SITE}/sitemap.xml`,
-    host: SITE,
   };
 }

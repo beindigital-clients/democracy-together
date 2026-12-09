@@ -523,21 +523,6 @@ export const listRequests = query({
   },
 });
 
-/** How many requests wait for a decision (bounded read). */
-export const pendingCount = query({
-  args: {},
-  returns: v.number(),
-  handler: async (ctx) => {
-    await requireNetworkRole(ctx, 'admin');
-    return (
-      await ctx.db
-        .query('cercleRequests')
-        .withIndex('by_status', (q) => q.eq('status', 'pending'))
-        .take(500)
-    ).length;
-  },
-});
-
 // OPENING A CV IS A WRITE: it is personal data, so who looked at it, and when,
 // is kept in the audit log. A mutation, not a query, for that reason.
 export const openCv = mutation({

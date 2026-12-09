@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { hreflangFor } from '@/lib/seo';
+import { hreflangFor, SITE_URL } from '@/lib/seo';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -15,7 +15,7 @@ import { resolveLocale } from '@/i18n/locale';
 import { getHomeContent } from '@/lib/home-content';
 import { ArrowForward } from '@/components/ui/arrow';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 // Map colours by category (1 = most free … 5).
 const CAT_FILL = [
@@ -43,8 +43,15 @@ export async function generateMetadata({
   params: Promise<{ locale: string }>;
 }): Promise<Metadata> {
   const { locale } = await params;
-  const c = getHomeContent(resolveLocale(locale));
+  const loc = resolveLocale(locale);
+  const c = getHomeContent(loc);
+  const tSeo = await getTranslations({ locale: loc, namespace: 'seo' });
   return {
+    // A title of its own, per language (QA SEO-005): the layout default is
+    // the bare site name, which the five home pages and the 404 shared.
+    // `absolute` skips the "%s · Democracy Together" template, since the
+    // title already starts with the site name.
+    title: { absolute: tSeo('homeTitle') },
     description: c.hero.lead,
     alternates: {
       canonical: `${SITE}/${locale}`,
@@ -162,7 +169,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/bibliotheque"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
             >
               {c.analyses.cta} <ArrowForward />
             </Link>
@@ -327,7 +334,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/evenements"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
             >
               {c.events.cta} <ArrowForward />
             </Link>
@@ -379,22 +386,22 @@ export default async function HomePage({
       {/* ===== Youth hub (saffron universe) ===== */}
       <section
         data-universe="jeunes"
-        className="bg-accent text-accent-contrast"
+        className="bg-accent-band text-accent-band-ink"
       >
         <div className={`${WRAP} py-16 md:py-20`}>
           <Reveal>
-            <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent-contrast/80">
+            <p className="font-mono text-xs uppercase tracking-[0.14em] text-accent-band-ink/80">
               {c.youth.eyebrow}
             </p>
-            <h2 className="mt-3 max-w-[20ch] font-display text-3xl text-accent-contrast md:text-4xl">
+            <h2 className="mt-3 max-w-[20ch] font-display text-3xl text-accent-band-ink md:text-4xl">
               {c.youth.title}
             </h2>
-            <p className="mt-4 max-w-[58ch] leading-relaxed text-accent-contrast/90">
+            <p className="mt-4 max-w-[58ch] leading-relaxed text-accent-band-ink/90">
               {c.youth.body}
             </p>
             <Link
               href="/jeunes"
-              className="mt-6 inline-flex items-center justify-center rounded-sm bg-accent-contrast px-4 py-2.5 text-sm font-medium text-accent transition-opacity hover:opacity-90"
+              className="mt-6 inline-flex items-center justify-center rounded-sm bg-accent-band-action px-4 py-2.5 text-sm font-medium text-accent-band-action-ink transition-opacity hover:opacity-90"
             >
               {c.youth.cta}
             </Link>
@@ -404,15 +411,15 @@ export default async function HomePage({
             {c.youth.steps.map((s) => (
               <RevealItem
                 key={s.n}
-                className="rounded-md border border-accent-contrast/25 bg-accent-contrast/5 p-5"
+                className="rounded-md border border-accent-band-ink/25 bg-accent-band-ink/5 p-5"
               >
-                <p className="font-mono text-sm text-accent-contrast/80">
+                <p className="font-mono text-sm text-accent-band-ink/80">
                   {s.n}
                 </p>
-                <h3 className="mt-2 font-display text-lg text-accent-contrast">
+                <h3 className="mt-2 font-display text-lg text-accent-band-ink">
                   {s.title}
                 </h3>
-                <p className="mt-2 text-sm leading-relaxed text-accent-contrast/85">
+                <p className="mt-2 text-sm leading-relaxed text-accent-band-ink/85">
                   {s.body}
                 </p>
               </RevealItem>

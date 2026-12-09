@@ -39,6 +39,10 @@ export function MessagesApp() {
   const params = useSearchParams();
   const me = useQuery(api.users.current);
   const mine = useQuery(api.social.profiles.getMine);
+  // The same subscription as the list's (Convex shares it): an empty inbox
+  // keeps a single "Nouveau message", in the list (INT-019).
+  const conversations = useQuery(api.social.messages.listConversations);
+  const noConversation = conversations?.length === 0;
   const conversationId = params.get('c') as Id<'conversations'> | null;
   const to = params.get('to');
   const picking = params.get('new') === '1';
@@ -77,16 +81,25 @@ export function MessagesApp() {
             hasProfile={mine?.exists ?? false}
           />
         ) : picking ? (
-          <RecipientPicker myHandle={mine?.handle ?? ''} />
+          <RecipientPicker
+            myHandle={mine?.handle ?? ''}
+            hasProfile={mine?.exists ?? false}
+          />
         ) : (
           <div className="flex h-full flex-col items-center justify-center gap-4 p-8 text-center">
             <span className="inline-flex size-16 items-center justify-center rounded-pill bg-accent-tint text-accent-text">
               <SquarePen aria-hidden="true" className="size-7" />
             </span>
-            <p className="max-w-xs text-ink-soft">{t('select')}</p>
-            <Button asChild className="min-h-11">
-              <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
-            </Button>
+            {noConversation ? (
+              <p className="max-w-xs text-ink-soft">{t('emptyPane')}</p>
+            ) : (
+              <>
+                <p className="max-w-xs text-ink-soft">{t('select')}</p>
+                <Button asChild className="min-h-11">
+                  <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
+                </Button>
+              </>
+            )}
           </div>
         )}
       </div>
@@ -144,15 +157,24 @@ function ConversationList({
         <h2 id="messages-liste" className="flex-1 font-display text-xl">
           {t('conversations')}
         </h2>
-        <Button asChild variant="ghost" size="icon-lg" className="rounded-full">
-          <Link
-            href={`${MESSAGES_BASE}?new=1`}
-            aria-label={t('newMessage')}
-            title={t('newMessage')}
+        {/* The header shortcut only once there is a list: an empty inbox
+            already offers the action in its empty state (INT-019). */}
+        {items && items.length > 0 ? (
+          <Button
+            asChild
+            variant="ghost"
+            size="icon-lg"
+            className="rounded-full"
           >
-            <SquarePen aria-hidden="true" className="size-5" />
-          </Link>
-        </Button>
+            <Link
+              href={`${MESSAGES_BASE}?new=1`}
+              aria-label={t('newMessage')}
+              title={t('newMessage')}
+            >
+              <SquarePen aria-hidden="true" className="size-5" />
+            </Link>
+          </Button>
+        ) : null}
       </div>
       {items && items.length > 0 ? (
         <div className="relative px-3 pb-2">
@@ -182,7 +204,7 @@ function ConversationList({
         ) : items?.length === 0 ? (
           <div className="px-4 py-6 text-sm text-ink-soft">
             <p>{t('empty')}</p>
-            <Button asChild variant="outline" className="mt-3 min-h-11">
+            <Button asChild className="mt-3 min-h-11">
               <Link href={`${MESSAGES_BASE}?new=1`}>{t('newMessage')}</Link>
             </Button>
           </div>
@@ -277,7 +299,13 @@ function ConversationList({
 
 // "New message": find a member by name, then write to them. The search is
 // the people directory's (same visibility rules, same bounded page).
-function RecipientPicker({ myHandle }: { myHandle: string }) {
+function RecipientPicker({
+  myHandle,
+  hasProfile,
+}: {
+  myHandle: string;
+  hasProfile: boolean;
+}) {
   const t = useTranslations('messages');
   const [q, setQ] = useState('');
   const needle = q.trim();
@@ -317,62 +345,75 @@ function RecipientPicker({ myHandle }: { myHandle: string }) {
           </Link>
         </Button>
       </header>
-      <div className="flex items-center gap-2 border-b border-line px-4 py-2">
-        <span aria-hidden="true" className="text-sm text-muted">
-          {t('toLabel')}
-        </span>
-        <Field label={t('toPlaceholder')} labelHidden className="flex-1">
-          {(control) => (
-            <input
-              {...control}
-              type="search"
-              autoFocus
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder={t('toPlaceholder')}
-              className="min-h-11 w-full bg-transparent text-[15px] text-ink placeholder:text-muted"
-            />
-          )}
-        </Field>
-      </div>
-      <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
-        {needle.length < 2 ? (
-          <p className="px-4 py-6 text-sm text-ink-soft">{t('toHint')}</p>
-        ) : found === undefined ? (
-          <p role="status" className="px-4 py-3 text-ink-soft">
-            {t('loading')}
-          </p>
-        ) : people.length === 0 ? (
-          <p className="px-4 py-6 text-sm text-ink-soft">{t('noPeople')}</p>
-        ) : (
-          <ul className="p-2">
-            {people.map((p) => (
-              <li key={p.handle}>
-                <Link
-                  href={`${MESSAGES_BASE}?to=${p.handle}`}
-                  className="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2"
-                >
-                  <PersonAvatar
-                    name={p.displayName}
-                    photoUrl={p.photoUrl}
-                    size={40}
-                  />
-                  <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[15px] text-ink">
-                      {p.displayName}
-                    </span>
-                    {p.jobTitle ? (
-                      <span className="block truncate text-xs text-muted">
-                        {p.jobTitle}
+      {/* Without a profile nobody can be written to (INT-110): say so
+          BEFORE the search, rather than after a recipient was chosen. */}
+      {!hasProfile ? (
+        <div className="flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-6 text-center">
+          <p className="max-w-xs text-ink-soft">{t('profileRequired')}</p>
+          <Button asChild className="min-h-11">
+            <Link href="/espace-membre/profil">{t('profileCta')}</Link>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="flex items-center gap-2 border-b border-line px-4 py-2">
+            <span aria-hidden="true" className="text-sm text-muted">
+              {t('toLabel')}
+            </span>
+            <Field label={t('toPlaceholder')} labelHidden className="flex-1">
+              {(control) => (
+                <input
+                  {...control}
+                  type="search"
+                  autoFocus
+                  value={q}
+                  onChange={(e) => setQ(e.target.value)}
+                  placeholder={t('toPlaceholder')}
+                  className="min-h-11 w-full bg-transparent text-[15px] text-ink placeholder:text-muted"
+                />
+              )}
+            </Field>
+          </div>
+          <div className="min-h-0 flex-1 overflow-y-auto" aria-live="polite">
+            {needle.length < 2 ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">{t('toHint')}</p>
+            ) : found === undefined ? (
+              <p role="status" className="px-4 py-3 text-ink-soft">
+                {t('loading')}
+              </p>
+            ) : people.length === 0 ? (
+              <p className="px-4 py-6 text-sm text-ink-soft">{t('noPeople')}</p>
+            ) : (
+              <ul className="p-2">
+                {people.map((p) => (
+                  <li key={p.handle}>
+                    <Link
+                      href={`${MESSAGES_BASE}?to=${p.handle}`}
+                      className="flex min-h-11 items-center gap-3 rounded-md px-2 py-2 hover:bg-surface-2"
+                    >
+                      <PersonAvatar
+                        name={p.displayName}
+                        photoUrl={p.photoUrl}
+                        size={40}
+                      />
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[15px] text-ink">
+                          {p.displayName}
+                        </span>
+                        {p.jobTitle ? (
+                          <span className="block truncate text-xs text-muted">
+                            {p.jobTitle}
+                          </span>
+                        ) : null}
                       </span>
-                    ) : null}
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </>
+      )}
     </section>
   );
 }

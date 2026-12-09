@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import Image from 'next/image';
+import { Image } from '@/components/ui/image';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
@@ -7,7 +7,10 @@ import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { resolveLocale, intlLocale } from '@/i18n/locale';
 import {
   FEATURED_SLUG,
+  eventFallbackLead,
+  eventVisualCopy,
   getEventsLabels,
+  eventFallbackVisual,
   langLabel,
   monthAbbr,
   type EventData,
@@ -15,13 +18,20 @@ import {
 import { loadEvent } from '@/lib/contenus/load';
 import type { AgendaEvent } from '@/lib/contenus/agenda';
 import { VisioAccess } from '@/components/events/visio-access';
-import { eventJsonLd, jsonLdScript, hreflangFor } from '@/lib/seo';
+import {
+  clampDescription,
+  eventJsonLd,
+  jsonLdScript,
+  hreflangFor,
+  SITE_URL,
+} from '@/lib/seo';
 import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
+import { EventFallbackImage } from '@/components/events/event-fallback-image';
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
+const SITE = SITE_URL;
 
 function longDate(e: EventData, loc: Locale): string {
   return new Intl.DateTimeFormat(intlLocale(loc), {
@@ -55,12 +65,28 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = resolveLocale(locale);
-  const L = getEventsLabels(loc);
   const detail = await loadEvent(slug, loc);
   if (!detail) return {};
+  const { event } = detail;
+  // Without a standfirst, the description is BUILT from the event (title,
+  // date, place) rather than borrowed from the list page: a borrowed
+  // description is the same on every such page (QA SEO-001).
+  const tAgenda = await getTranslations({ locale: loc, namespace: 'agenda' });
+  const description =
+    event.lead ??
+    tAgenda('metaDescription', {
+      title: event.title,
+      date: new Intl.DateTimeFormat(intlLocale(loc), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(Date.UTC(event.y, event.mo - 1, event.d)),
+      place: event.place,
+    });
   return {
-    title: detail.event.title,
-    description: detail.event.lead ?? L.hero.lead,
+    title: event.title,
+    description: clampDescription(description),
     alternates: {
       canonical: `${SITE}/${locale}/evenements/${slug}`,
       languages: hreflangFor(`evenements/${slug}`),
@@ -88,11 +114,17 @@ export default async function EventDetailPage({
   const { event, full } = detail;
 
   const d = L.detail;
+  const fallback = eventFallbackVisual(event.format, L);
   // The RICH content (programme, speakers, ticketing) is hard-coded for the
   // inaugural conference only; any other page is built from its fields.
   const isFeatured = event.slug === FEATURED_SLUG;
   const conf = d.conf;
-  const lead = isFeatured ? conf.lead : (event.lead ?? d.leadFallback);
+  const fallbackLead = eventFallbackLead(d, event.upcoming);
+  const lead = isFeatured ? conf.lead : (event.lead ?? fallbackLead);
+  // Online: the neutral panel's pin and caption (VIS-012). Otherwise the
+  // venue photo, captioned for this event's own place (INT-109).
+  const visual =
+    fallback.src === null ? fallback : eventVisualCopy(d, isFeatured, event);
   const cancelled = event.status === 'cancelled';
   // Registrations open: upcoming, published, not full. Same rule as the
   // server (`requireOpenEvent` + capacity) — the UI merely states it.
@@ -105,9 +137,7 @@ export default async function EventDetailPage({
     .slice(0, 3);
 
   // `Event` record (F-03, P1 no. 4 of the action plan). It reuses the
-  // DISPLAYED standfirst (`lead`), not the list page's one that
-  // `generateMetadata` serves as description: a record must describe the
-  // page it is on.
+  // DISPLAYED standfirst (`lead`): a record must describe the page it is on.
   const fiche = eventJsonLd({
     name: event.title,
     slug: event.slug,
@@ -254,21 +284,19 @@ export default async function EventDetailPage({
                   size="label"
                   className="absolute start-3 top-3 z-10"
                 >
-                  {d.visualPin}
+                  {visual.pin}
                 </Badge>
                 <div className="relative aspect-[4/3]">
                   {/* ILLUSTRATION photo (the same for several pieces of content):
-                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit). */}
-                  <Image
-                    src="/library/paris.jpg"
-                    alt=""
-                    fill
+                    decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit).
+                    An online event gets a neutral panel instead (VIS-012). */}
+                  <EventFallbackImage
+                    src={fallback.src}
                     sizes="(max-width: 1024px) 100vw, 460px"
-                    className="object-cover"
                   />
                 </div>
                 <p className="bg-surface px-3 py-2 text-[12px] text-muted">
-                  {d.visualCap}
+                  {visual.caption}
                 </p>
               </>
             )}
@@ -283,17 +311,16 @@ export default async function EventDetailPage({
           <Reveal as="section" id="presentation">
             <h2 className="font-display text-2xl">{d.sections.day}</h2>
             <div className="mt-4">
-              {(isFeatured
-                ? conf.dayIntro
-                : [event.lead ?? d.leadFallback]
-              ).map((p, i) => (
-                <p
-                  key={i}
-                  className={`mb-4 max-w-[68ch] leading-relaxed text-ink-soft wrap-anywhere ${i === 0 ? 'font-display text-lg text-ink' : ''}`}
-                >
-                  {p}
-                </p>
-              ))}
+              {(isFeatured ? conf.dayIntro : [event.lead ?? fallbackLead]).map(
+                (p, i) => (
+                  <p
+                    key={i}
+                    className={`mb-4 max-w-[68ch] leading-relaxed text-ink-soft wrap-anywhere ${i === 0 ? 'font-display text-lg text-ink' : ''}`}
+                  >
+                    {p}
+                  </p>
+                ),
+              )}
             </div>
           </Reveal>
 
