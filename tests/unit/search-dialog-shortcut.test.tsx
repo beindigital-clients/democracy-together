@@ -60,4 +60,30 @@ describe('recherche ⌘K / Ctrl+K sous 1120 px (INT-007)', () => {
     expect(document.body.style.overflow).toBe('');
     before.remove();
   });
+
+  it('un second ⌘K pendant l’ouverture garde l’élément à qui rendre le focus', () => {
+    renderInHiddenWrapper();
+    const before = document.createElement('button');
+    document.body.appendChild(before);
+    before.focus();
+
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(document.activeElement).toBe(before);
+    before.remove();
+  });
+
+  it('rend au body le blocage de défilement posé avant l’ouverture', () => {
+    renderInHiddenWrapper();
+    // Another scroll lock (e.g. the mobile nav) is already held.
+    document.body.style.overflow = 'hidden';
+
+    fireEvent.keyDown(document, { key: 'k', ctrlKey: true });
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(document.body.style.overflow).toBe('hidden');
+    document.body.style.overflow = '';
+  });
 });

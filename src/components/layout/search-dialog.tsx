@@ -171,6 +171,9 @@ export function SearchDialog() {
   }, []);
 
   const openPalette = useCallback(() => {
+    // A second ⌘K while open must keep the element captured on the first
+    // one: the focus is in the palette, which unmounts on close.
+    if (panelRef.current?.contains(document.activeElement)) return;
     returnFocusRef.current =
       document.activeElement instanceof HTMLElement &&
       document.activeElement !== document.body
@@ -223,11 +226,13 @@ export function SearchDialog() {
       }
     }
     document.addEventListener('keydown', onKey);
+    // Restore whatever lock was there before (e.g. the mobile nav's).
+    const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     inputRef.current?.focus();
     return () => {
       document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
+      document.body.style.overflow = previousOverflow;
     };
   }, [open, close]);
 
