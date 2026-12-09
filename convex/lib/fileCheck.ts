@@ -193,3 +193,19 @@ export function checkFileContent(
   }
   return { ok: true, contentType: kind.contentType };
 }
+
+// A PDF readers can open (QA FON-008): it starts with `%PDF-` and carries the
+// `%%EOF` end-of-file marker in its last PDF_TAIL_BYTES bytes, where readers
+// look for it. A file reduced to its header, or cut short, has no marker.
+// This is a structural sanity check, not a parse: it is cheap enough for the
+// browser before upload and for the AI action before a paid call.
+export const PDF_TAIL_BYTES = 1024;
+
+export function isCompletePdf(head: Uint8Array, tail: Uint8Array): boolean {
+  if (!startsWith(head, PDF)) return false;
+  return containsAscii(
+    tail.subarray(Math.max(0, tail.length - PDF_TAIL_BYTES)),
+    '%%EOF',
+    PDF_TAIL_BYTES,
+  );
+}

@@ -589,7 +589,9 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
     });
     const fileId = await t.run((ctx) =>
       ctx.storage.store(
-        new Blob(['%PDF-1.4 contenu de test'], { type: 'application/pdf' }),
+        new Blob(['%PDF-1.4 contenu de test\n%%EOF'], {
+          type: 'application/pdf',
+        }),
       ),
     );
     const pubId = await t.run((ctx) =>
@@ -632,6 +634,6 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
     );
     // The content is indeed the blob's, encoded — not an empty marker.
     const base64 = piece!.file_data!.split(',')[1];
-    expect(atob(base64)).toBe('%PDF-1.4 contenu de test');
+    expect(atob(base64)).toBe('%PDF-1.4 contenu de test\n%%EOF');
   });
 });

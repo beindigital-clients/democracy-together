@@ -1545,6 +1545,7 @@
     "aiError_rejected": "The AI service rejected the request.",
     "aiError_unreadable": "The AI service returned an unreadable answer.",
     "aiError_dailyCap": "The daily analysis limit has been reached.",
+    "aiError_invalidPdf": "The uploaded PDF is incomplete or damaged: it was not sent for analysis.",
     "aiError_generic": "The automatic analysis failed.",
     "aiErrorDetail": "Technical detail",
     "aiStatsAnalyzed": "Analyses",

@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useMutation, useQuery } from 'convex/react';
 import { useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
+import { PDF_TAIL_BYTES, isCompletePdf } from '@convex/lib/fileCheck';
 import type { Id } from '@convex/_generated/dataModel';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -44,13 +45,19 @@ const CHIP = 'rounded-pill px-4 py-1.5';
 
 // The CONTENT, not the extension: a `.txt` renamed `.pdf`, or an empty file,
 // got past the picker (`accept`) and the server, which can only check the
-// size and declared type (measured on 27/09). A PDF starts with `%PDF-`.
+// size and declared type (measured on 27/09). A PDF starts with `%PDF-` and,
+// to be readable, ends with its `%%EOF` marker: a file reduced to its header
+// was accepted, then failed the AI analysis (QA FON-008).
 async function looksLikePdf(file: File): Promise<boolean> {
   if (file.size < 5) return false;
   try {
-    return (await file.slice(0, 5).text()) === '%PDF-';
+    const [head, tail] = await Promise.all([
+      file.slice(0, 8).arrayBuffer(),
+      file.slice(Math.max(0, file.size - PDF_TAIL_BYTES)).arrayBuffer(),
+    ]);
+    return isCompletePdf(new Uint8Array(head), new Uint8Array(tail));
   } catch {
-    return true; // browser without `Blob.text()`: let the server decide
+    return true; // browser without `Blob.arrayBuffer()`: let the server decide
   }
 }
 const CURRENT_YEAR = new Date().getFullYear();

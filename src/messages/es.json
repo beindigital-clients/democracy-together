@@ -1545,6 +1545,7 @@
     "aiError_rejected": "El servicio de IA rechazó la solicitud.",
     "aiError_unreadable": "El servicio de IA devolvió una respuesta ilegible.",
     "aiError_dailyCap": "Se alcanzó el límite diario de análisis.",
+    "aiError_invalidPdf": "El PDF enviado está incompleto o dañado: no se envió al análisis.",
     "aiError_generic": "El análisis automático falló.",
     "aiErrorDetail": "Detalle técnico",
     "aiStatsAnalyzed": "Análisis",
