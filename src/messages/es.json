@@ -930,7 +930,8 @@
       "lockedSignIn": "Iniciar sesión",
       "lockedBadge": "Reservado a los miembros",
       "noFileNote": "El documento aún no está en línea. Ya puede citar esta publicación.",
-      "fileComing": "Documento disponible próximamente"
+      "fileComing": "Documento disponible próximamente",
+      "copyFailed": "Copia bloqueada, texto seleccionado"
     },
     "pageNumber": "Página {n}"
   },
@@ -4484,7 +4485,8 @@
     "rg5Title": "5. La nota confidencial",
     "rg5Body": "Puede escribir al jefe de revisión lo que no desea publicar: esta nota nunca se publica ni se transmite al autor.",
     "rg6Title": "6. Qué se publica y sus datos",
-    "rg6Body": "Su análisis aparece con su nombre y afiliación si se publica la contribución, y permanece aunque elimine su cuenta. Su nota confidencial se borra."
+    "rg6Body": "Su análisis aparece con su nombre y afiliación si se publica la contribución, y permanece aunque elimine su cuenta. Su nota confidencial se borra.",
+    "copyFailed": "Copia bloqueada, texto seleccionado"
   },
   "cercle": {
     "eyebrow": "Círculo de Amigos",

@@ -7,9 +7,15 @@ import { CopyButton } from './copy-button';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 
 // "Citer cette publication" block (F-34) — client island: APA / BibTeX toggle,
-// copies the citation in the current format, and exports as RIS. The citation
-// strings are built server-side (lib/publications) and passed as props.
-export function CiteBlock({ citations }: { citations: Citations }) {
+// copies the citation in the current format, and downloads it as a RIS file
+// (`risFileName`). The citation strings are built server-side
+// (lib/publications) and passed as props.
+export function CiteBlock({
+  citations,
+}: {
+  citations: Citations;
+  risFileName: string;
+}) {
   const t = useTranslations('library.detail');
   const [fmt, setFmt] = useState<'apa' | 'bibtex'>('apa');
   const text = fmt === 'bibtex' ? citations.bibtex : citations.apa;
@@ -41,14 +47,26 @@ export function CiteBlock({ citations }: { citations: Citations }) {
         </ToggleGroup>
       </div>
       <div className="p-5">
-        <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">
+        <pre
+          id="cite-text"
+          className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink"
+        >
           {text}
         </pre>
         <div className="mt-4 flex flex-wrap gap-3">
-          <CopyButton text={text} copiedLabel={t('citeCopied')}>
+          <CopyButton
+            text={text}
+            copiedLabel={t('citeCopied')}
+            failedLabel={t('copyFailed')}
+            selectTargetId="cite-text"
+          >
             {t('citeCopy')}
           </CopyButton>
-          <CopyButton text={citations.ris} copiedLabel={t('risCopied')}>
+          <CopyButton
+            text={citations.ris}
+            copiedLabel={t('risCopied')}
+            failedLabel={t('copyFailed')}
+          >
             {t('citeExportRis')}
           </CopyButton>
         </div>

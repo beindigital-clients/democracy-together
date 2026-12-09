@@ -930,7 +930,8 @@
       "lockedSignIn": "Sign in",
       "lockedBadge": "Members only",
       "noFileNote": "The document is not online yet. You can already cite this publication.",
-      "fileComing": "Document coming soon"
+      "fileComing": "Document coming soon",
+      "copyFailed": "Copy blocked, text selected"
     },
     "pageNumber": "Page {n}"
   },
@@ -4484,7 +4485,8 @@
     "rg5Title": "5. The confidential note",
     "rg5Body": "You can write to the review chief what you do not wish to publish: this note is never published nor sent to the author.",
     "rg6Title": "6. What is published, and your data",
-    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased."
+    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased.",
+    "copyFailed": "Copy blocked, text selected"
   },
   "cercle": {
     "eyebrow": "Circle of Friends",
