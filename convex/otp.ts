@@ -132,6 +132,21 @@ export const enforceSendRate = internalMutation({
       key: `otpSend:${email.trim().toLowerCase()}`,
       ...RATE_LIMITS.otpSend,
     });
+    // A NEW CODE, A NEW BUDGET (QA SEC-008). Convex Auth counts wrong codes
+    // per address (`authRateLimits`, identifier = the address as sent), and
+    // anyone who knows the address could empty that budget: the member's
+    // right code was then refused for about an hour. The code being issued
+    // replaces the previous one, so the failures recorded against the old
+    // code are cleared with it. Brute force stays bounded: each code still
+    // allows MAX_FAILED_SIGN_IN_ATTEMPTS_PER_HOUR wrong guesses, and new codes
+    // are capped above (RATE_LIMITS.otpSend per address), each one e-mailed
+    // to the real owner. Password sign-in keeps its own counter, keyed on the
+    // account: it is not touched. Only reached once the send is allowed.
+    const failures = await ctx.db
+      .query('authRateLimits')
+      .withIndex('identifier', (q) => q.eq('identifier', email))
+      .unique();
+    if (failures) await ctx.db.delete(failures._id);
   },
 });
 

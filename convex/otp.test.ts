@@ -296,6 +296,61 @@ describe('Codes OTP — stockage en clair, réservé au développement', () => {
   );
 });
 
+// QA SEC-008: the failure counter of code sign-in (`authRateLimits`, keyed on
+// the address) could be emptied by anyone who knows the address — seven
+// wrong codes, and the member's right code was refused for about an hour. A
+// NEW code now comes with a new budget: sending one clears the address's
+// failure counter. Brute force stays bounded: each code still allows only
+// MAX_FAILED_SIGN_IN_ATTEMPTS_PER_HOUR wrong guesses, a new code replaces the
+// previous one, and new codes are capped per address (RATE_LIMITS.otpSend).
+describe('Codes OTP — un nouveau code rouvre le compteur d’échecs', () => {
+  const compteur = (t: TestConvex<typeof schema>) =>
+    t.run((ctx) => ctx.db.query('authRateLimits').collect());
+
+  it('l’envoi d’un code efface le compteur épuisé de CETTE adresse seulement', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      for (const identifier of ['membre@example.org', 'autre@example.org']) {
+        await ctx.db.insert('authRateLimits', {
+          identifier,
+          attemptsLeft: 0,
+          lastAttemptTime: Date.now(),
+        });
+      }
+    });
+
+    await envoiDe(emailOtpSignIn)(
+      { identifier: 'membre@example.org', token: '123456' },
+      ctxDe(t),
+    );
+
+    expect((await compteur(t)).map((r) => r.identifier)).toEqual([
+      'autre@example.org',
+    ]);
+  });
+
+  it('un envoi refusé par le plafond ne rouvre rien', async () => {
+    const t = convexTest(schema, modules);
+    const email = 'membre@example.org';
+    for (let i = 0; i < RATE_LIMITS.otpSend.max; i++) {
+      await t.mutation(internal.otp.enforceSendRate, { email });
+    }
+    await t.run((ctx) =>
+      ctx.db.insert('authRateLimits', {
+        identifier: email,
+        attemptsLeft: 0,
+        lastAttemptTime: Date.now(),
+      }),
+    );
+
+    await expect(
+      envoiDe(emailOtpSignIn)({ identifier: email, token: '123456' }, ctxDe(t)),
+    ).rejects.toMatchObject({ data: 'RATE_LIMITED' });
+
+    expect(await compteur(t)).toHaveLength(1);
+  });
+});
+
 // QA QC-003: with no email provider the code used to be written in clear to
 // the Convex logs, which anyone with dashboard access reads. Only the explicit
 // dev flag may print it.
