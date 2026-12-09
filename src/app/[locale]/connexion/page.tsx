@@ -4,7 +4,10 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
-import { useRedirectAfterAuth } from '@/components/auth/redirect-after-auth';
+import {
+  useKeepNextParam,
+  useRedirectAfterAuth,
+} from '@/components/auth/redirect-after-auth';
 import { AuthCard, SubmitButton } from '@/components/auth/form';
 import { FormError, TextField, useFormFields } from '@/components/ui/field';
 import { PasswordField } from '@/components/auth/password-field';
@@ -20,6 +23,7 @@ export default function ConnexionPage() {
   const tAccounts = useTranslations('accounts');
   const { signIn } = useAuthActions();
   const redirectAfterAuth = useRedirectAfterAuth();
+  const otpHref = useKeepNextParam('/connexion-otp');
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const { values, field, validate } = useFormFields({
@@ -113,7 +117,7 @@ export default function ConnexionPage() {
       </form>
 
       <Button asChild variant="outline" className="mt-4 w-full">
-        <Link href="/connexion-otp">{t('signInWithCode')}</Link>
+        <Link href={otpHref}>{t('signInWithCode')}</Link>
       </Button>
 
       <p className="mt-6 text-sm text-ink-soft">

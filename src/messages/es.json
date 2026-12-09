@@ -745,12 +745,12 @@
     "dimension": "Subdimensión del barómetro"
   },
   "replays": {
-    "metaTitle": "Repeticiones de los seminarios web",
-    "metaDescription": "Las repeticiones de los seminarios web y talleres pasados de Democracy Together: el programa de cada encuentro de la red, del más reciente al más antiguo.",
+    "metaTitle": "Grabaciones de los seminarios web",
+    "metaDescription": "Las grabaciones de los seminarios web y talleres pasados de Democracy Together: el programa de cada encuentro de la red, del más reciente al más antiguo.",
     "eyebrow": "Centro de conocimiento",
-    "title": "Repeticiones de los seminarios web",
+    "title": "Grabaciones de los seminarios web",
     "lead": "Los encuentros ya celebrados por la red. Cada grabación se publica después del evento: aquí encontrará el título, la fecha y la duración, a la espera del vídeo.",
-    "empty": "Por ahora no hay ningún encuentro pasado. Las repeticiones aparecerán aquí en cuanto se haya celebrado un evento.",
+    "empty": "Por ahora no hay ningún encuentro pasado. Las grabaciones aparecerán aquí en cuanto se haya celebrado un evento.",
     "soon": "Grabación disponible próximamente",
     "durationLabel": "{count, plural, one {# min} other {# min}}",
     "viewEvent": "Ver el evento",
@@ -759,9 +759,9 @@
     "filterLang": "Idioma",
     "all": "Todos",
     "reset": "Restablecer los filtros",
-    "emptyFiltered": "Ningún replay coincide con estos filtros.",
-    "count": "{count, plural, =0 {Ningún replay} one {# replay} other {# replays}}",
-    "filtersLabel": "Filtrar los replays",
+    "emptyFiltered": "Ninguna grabación coincide con estos filtros.",
+    "count": "{count, plural, =0 {Ninguna grabación} one {# grabación} other {# grabaciones}}",
+    "filtersLabel": "Filtrar las grabaciones",
     "watch": "Ver el vídeo",
     "playerTitle": "Reproductor de vídeo: {title}"
   },
@@ -907,7 +907,6 @@
       "copied": "Copiado",
       "doiCopied": "DOI copiado",
       "citeCopied": "Cita copiada",
-      "risCopied": "Formato RIS copiado",
       "metadata": "Metadatos",
       "metaType": "Tipo",
       "metaPublished": "Publicación",
@@ -930,7 +929,8 @@
       "lockedSignIn": "Iniciar sesión",
       "lockedBadge": "Reservado a los miembros",
       "noFileNote": "El documento aún no está en línea. Ya puede citar esta publicación.",
-      "fileComing": "Documento disponible próximamente"
+      "fileComing": "Documento disponible próximamente",
+      "copyFailed": "Copia bloqueada, texto seleccionado"
     },
     "pageNumber": "Página {n}"
   },
@@ -970,7 +970,7 @@
     "homeLabel": "Democracy Together — inicio",
     "about": "Sobre nosotros",
     "news": "Actualidad",
-    "network": "Miembros",
+    "network": "La red",
     "analyses": "Biblioteca",
     "barometer": "Barómetro",
     "events": "Eventos",
@@ -1076,7 +1076,7 @@
     "accountNetwork": "Mi red",
     "accountPublications": "Mis textos",
     "accountSecurity": "Seguridad de la cuenta",
-    "accountPayments": "Adhesión y pagos",
+    "accountPayments": "Cuotas y donaciones",
     "accountAdmin": "Administración",
     "accountViewProfile": "Ver mi perfil",
     "accountEditProfile": "Editar mi perfil",
@@ -1965,7 +1965,7 @@
     "col2d": "Temáticas",
     "col2e": "Tribuna",
     "col2f": "Directorio de expertos",
-    "col2g": "Repeticiones",
+    "col2g": "Grabaciones",
     "col3Title": "Implicarse",
     "col3a": "Adherirse",
     "col3b": "Hacer una donación",
@@ -2401,7 +2401,7 @@
     "navLearning": "Itinerarios y certificados",
     "navProjects": "Convocatorias de proyectos",
     "navEvaluations": "Evaluaciones",
-    "navPayments": "Adhesión y pagos",
+    "navPayments": "Cuotas y donaciones",
     "navOrganization": "Mi organización",
     "navSecurity": "Seguridad",
     "navPassword": "Contraseña",
@@ -4483,7 +4483,8 @@
     "rg5Title": "5. La nota confidencial",
     "rg5Body": "Puede escribir al jefe de revisión lo que no desea publicar: esta nota nunca se publica ni se transmite al autor.",
     "rg6Title": "6. Qué se publica y sus datos",
-    "rg6Body": "Su análisis aparece con su nombre y afiliación si se publica la contribución, y permanece aunque elimine su cuenta. Su nota confidencial se borra."
+    "rg6Body": "Su análisis aparece con su nombre y afiliación si se publica la contribución, y permanece aunque elimine su cuenta. Su nota confidencial se borra.",
+    "copyFailed": "Copia bloqueada, texto seleccionado"
   },
   "cercle": {
     "eyebrow": "Círculo de Amigos",

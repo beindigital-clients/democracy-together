@@ -387,7 +387,7 @@ export default async function PublicationPage({
               </Reveal>
             ) : null}
 
-            <CiteBlock citations={citations} />
+            <CiteBlock citations={citations} risFileName={`${slug}.ris`} />
 
             {/* Authors */}
             <div className="mt-12 flex flex-wrap gap-6 border-t border-line pt-8">
@@ -491,7 +491,10 @@ export default async function PublicationPage({
                 </div>
               )}
               <div className="mt-4 flex items-center gap-2 rounded-sm border border-line bg-surface-2 px-2.5 py-2 font-mono text-xs text-ink-soft">
-                <span className="overflow-hidden text-ellipsis whitespace-nowrap">
+                <span
+                  id="permalink-text"
+                  className="overflow-hidden text-ellipsis whitespace-nowrap"
+                >
                   {doiRegistered
                     ? `doi.org/${pub.doi}`
                     : permalink.replace(/^https?:\/\//, '')}
@@ -501,6 +504,8 @@ export default async function PublicationPage({
                     doiRegistered ? `https://doi.org/${pub.doi}` : permalink
                   }
                   copiedLabel={td('copied')}
+                  failedLabel={td('copyFailed')}
+                  selectTargetId="permalink-text"
                   size="xs"
                   className="ms-auto"
                 >

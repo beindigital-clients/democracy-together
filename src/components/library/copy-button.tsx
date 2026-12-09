@@ -5,12 +5,19 @@ import { Button } from '@/components/ui/button';
 
 // "Copy to clipboard" button (shadcn `Button`, whose `variant` and `size`
 // the caller picks) with inline visual feedback (the label becomes "Copié"
-// for ~1.4 s). aria-live announces success to screen readers. Degrades
-// gracefully if the clipboard is unavailable.
+// for ~1.4 s). aria-live announces the outcome to screen readers.
+//
+// When the browser refuses the clipboard (permission denied, insecure
+// context), the button used to stay silent and the reader believed the text
+// was copied (QA INT-020). It now shows `failedLabel` and, when
+// `selectTargetId` names the element that displays the text, selects that
+// text so the reader can copy it by hand (Ctrl+C / ⌘+C).
 export function CopyButton({
   text,
   children,
   copiedLabel,
+  failedLabel,
+  selectTargetId,
   className,
   variant = 'outline',
   size,
@@ -18,21 +25,38 @@ export function CopyButton({
   text: string;
   children: ReactNode;
   copiedLabel: string;
+  failedLabel: string;
+  selectTargetId?: string;
   className?: string;
   variant?: ComponentProps<typeof Button>['variant'];
   size?: ComponentProps<typeof Button>['size'];
 }) {
-  const [copied, setCopied] = useState(false);
+  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle');
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function show(next: 'copied' | 'failed', ms: number) {
+    setState(next);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), ms);
+  }
+
+  function selectFallback() {
+    if (!selectTargetId) return;
+    const target = document.getElementById(selectTargetId);
+    const selection = window.getSelection();
+    if (!target || !selection) return;
+    selection.removeAllRanges();
+    selection.selectAllChildren(target);
+  }
 
   async function onClick() {
     try {
+      if (!navigator.clipboard) throw new Error('clipboard unavailable');
       await navigator.clipboard.writeText(text);
-      setCopied(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setCopied(false), 1400);
+      show('copied', 1400);
     } catch {
-      // clipboard unavailable: break nothing.
+      selectFallback();
+      show('failed', 4000);
     }
   }
 
@@ -45,7 +69,11 @@ export function CopyButton({
       className={className}
       aria-live="polite"
     >
-      {copied ? copiedLabel : children}
+      {state === 'copied'
+        ? copiedLabel
+        : state === 'failed'
+          ? failedLabel
+          : children}
     </Button>
   );
 }

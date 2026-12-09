@@ -907,7 +907,6 @@
       "copied": "Copied",
       "doiCopied": "DOI copied",
       "citeCopied": "Citation copied",
-      "risCopied": "RIS copied",
       "metadata": "Metadata",
       "metaType": "Type",
       "metaPublished": "Published",
@@ -930,7 +929,8 @@
       "lockedSignIn": "Sign in",
       "lockedBadge": "Members only",
       "noFileNote": "The document is not online yet. You can already cite this publication.",
-      "fileComing": "Document coming soon"
+      "fileComing": "Document coming soon",
+      "copyFailed": "Copy blocked, text selected"
     },
     "pageNumber": "Page {n}"
   },
@@ -970,7 +970,7 @@
     "homeLabel": "Democracy Together — home",
     "about": "About",
     "news": "News",
-    "network": "Members",
+    "network": "The network",
     "analyses": "Library",
     "barometer": "Barometer",
     "events": "Events",
@@ -1076,7 +1076,7 @@
     "accountNetwork": "My network",
     "accountPublications": "My texts",
     "accountSecurity": "Account security",
-    "accountPayments": "Membership and payments",
+    "accountPayments": "Fees and donations",
     "accountAdmin": "Administration",
     "accountViewProfile": "View my profile",
     "accountEditProfile": "Edit my profile",
@@ -2401,7 +2401,7 @@
     "navLearning": "Learning paths and certificates",
     "navProjects": "Calls for projects",
     "navEvaluations": "Evaluations",
-    "navPayments": "Membership and payments",
+    "navPayments": "Fees and donations",
     "navOrganization": "My organisation",
     "navSecurity": "Security",
     "navPassword": "Password",
@@ -4483,7 +4483,8 @@
     "rg5Title": "5. The confidential note",
     "rg5Body": "You can write to the review chief what you do not wish to publish: this note is never published nor sent to the author.",
     "rg6Title": "6. What is published, and your data",
-    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased."
+    "rg6Body": "Your analysis appears with your name and affiliation if the contribution is published, and stays there even if you delete your account. Your confidential note is erased.",
+    "copyFailed": "Copy blocked, text selected"
   },
   "cercle": {
     "eyebrow": "Circle of Friends",

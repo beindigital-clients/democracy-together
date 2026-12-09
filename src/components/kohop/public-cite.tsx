@@ -18,6 +18,7 @@ export function PublicCite({
     copied: string;
     ris: string;
     risCopied: string;
+    copyFailed: string;
   };
 }) {
   const [fmt, setFmt] = useState<'apa' | 'bibtex'>('apa');
@@ -46,14 +47,26 @@ export function PublicCite({
         </ToggleGroup>
       </div>
       <div className="p-5">
-        <pre className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink">
+        <pre
+          id="kohop-cite-text"
+          className="whitespace-pre-wrap break-words font-mono text-xs leading-relaxed text-ink"
+        >
           {text}
         </pre>
         <div className="mt-4 flex flex-wrap gap-3">
-          <CopyButton text={text} copiedLabel={labels.copied}>
+          <CopyButton
+            text={text}
+            copiedLabel={labels.copied}
+            failedLabel={labels.copyFailed}
+            selectTargetId="kohop-cite-text"
+          >
             {labels.copy}
           </CopyButton>
-          <CopyButton text={citations.ris} copiedLabel={labels.risCopied}>
+          <CopyButton
+            text={citations.ris}
+            copiedLabel={labels.risCopied}
+            failedLabel={labels.copyFailed}
+          >
             {labels.ris}
           </CopyButton>
         </div>

@@ -907,7 +907,6 @@
       "copied": "Copiado",
       "doiCopied": "DOI copiado",
       "citeCopied": "Citação copiada",
-      "risCopied": "Formato RIS copiado",
       "metadata": "Metadados",
       "metaType": "Tipo",
       "metaPublished": "Publicação",
@@ -930,7 +929,8 @@
       "lockedSignIn": "Iniciar sessão",
       "lockedBadge": "Reservado aos membros",
       "noFileNote": "O documento ainda não está disponível online. Já pode citar esta publicação.",
-      "fileComing": "Documento disponível em breve"
+      "fileComing": "Documento disponível em breve",
+      "copyFailed": "Cópia bloqueada, texto selecionado"
     },
     "pageNumber": "Página {n}"
   },
@@ -970,7 +970,7 @@
     "homeLabel": "Democracy Together — início",
     "about": "Sobre nós",
     "news": "Atualidade",
-    "network": "Membros",
+    "network": "A rede",
     "analyses": "Biblioteca",
     "barometer": "Barómetro",
     "events": "Eventos",
@@ -1076,7 +1076,7 @@
     "accountNetwork": "A minha rede",
     "accountPublications": "Os meus textos",
     "accountSecurity": "Segurança da conta",
-    "accountPayments": "Adesão e pagamentos",
+    "accountPayments": "Quotas e donativos",
     "accountAdmin": "Administração",
     "accountViewProfile": "Ver o meu perfil",
     "accountEditProfile": "Editar o meu perfil",
@@ -2401,7 +2401,7 @@
     "navLearning": "Percursos e certificados",
     "navProjects": "Concursos de projetos",
     "navEvaluations": "Avaliações",
-    "navPayments": "Adesão e pagamentos",
+    "navPayments": "Quotas e donativos",
     "navOrganization": "A minha organização",
     "navSecurity": "Segurança",
     "navPassword": "Palavra-passe",
@@ -4483,7 +4483,8 @@
     "rg5Title": "5. A nota confidencial",
     "rg5Body": "Pode escrever ao chefe de revisão o que não deseja publicar: esta nota nunca é publicada nem transmitida ao autor.",
     "rg6Title": "6. O que é publicado e os seus dados",
-    "rg6Body": "A sua análise aparece com o seu nome e afiliação se a contribuição for publicada, e permanece mesmo que elimine a conta. A sua nota confidencial é apagada."
+    "rg6Body": "A sua análise aparece com o seu nome e afiliação se a contribuição for publicada, e permanece mesmo que elimine a conta. A sua nota confidencial é apagada.",
+    "copyFailed": "Cópia bloqueada, texto selecionado"
   },
   "cercle": {
     "eyebrow": "Círculo de Amigos",

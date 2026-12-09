@@ -117,14 +117,21 @@ type DetailLabels = {
   back: string;
   badges: (e: EventData) => string[];
   eyebrow: string;
+  // Standfirst of an event without one: upcoming, then past. Neither speaks
+  // of registration — the page's form (or its absence) does (QA INT-109).
   leadFallback: string;
+  leadFallbackPast: string;
   factDate: string;
   factPlace: string;
   factFormat: string;
   register: string;
   seeProgramme: string;
+  // Pin and caption of the Paris conference's illustration...
   visualPin: string;
   visualCap: string;
+  // ...and the caption of the same picture on any other event, which must
+  // not claim the event takes place in Paris (QA INT-109).
+  visualCapGeneric: string;
   sections: { day: string; programme: string; speakers: string; infos: string };
   // Badge for a speaker who is a founder of the network — visible text, hence translated
   // here rather than picked by a locale ternary in the JSX (issue #34).
@@ -355,7 +362,8 @@ const fr: Labels = {
     ],
     eyebrow: 'Democracy Together',
     leadFallback:
-      'Rencontre du réseau Democracy Together. Programme détaillé et inscription à venir.',
+      'Rencontre du réseau Democracy Together. Programme détaillé à venir.',
+    leadFallbackPast: 'Rencontre du réseau Democracy Together.',
     factDate: 'Date',
     factPlace: 'Lieu',
     factFormat: 'Format',
@@ -364,6 +372,7 @@ const fr: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       "Image d'illustration. Lieu de la conférence : Paris, siège du réseau.",
+    visualCapGeneric: "Image d'illustration.",
     sections: {
       day: 'La journée',
       programme: 'Programme détaillé',
@@ -674,7 +683,8 @@ const en: Labels = {
     ],
     eyebrow: 'Democracy Together',
     leadFallback:
-      'A Democracy Together network gathering. Detailed programme and registration coming soon.',
+      'A Democracy Together network gathering. Detailed programme coming soon.',
+    leadFallbackPast: 'A Democracy Together network gathering.',
     factDate: 'Date',
     factPlace: 'Venue',
     factFormat: 'Format',
@@ -683,6 +693,7 @@ const en: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       "Illustrative image. Conference venue: Paris, the network's seat.",
+    visualCapGeneric: 'Illustrative image.',
     sections: {
       day: 'The day',
       programme: 'Detailed programme',
@@ -947,15 +958,15 @@ const es: Labels = {
     emptyReset: 'Restablecer los filtros',
   },
   replays: {
-    eyebrow: 'Repeticiones',
-    title: 'Repeticiones de los eventos pasados',
+    eyebrow: 'Grabaciones',
+    title: 'Grabaciones de los eventos pasados',
     cta: 'Ver todos los recursos',
-    watch: '▶ Ver la repetición',
+    watch: '▶ Ver la grabación',
     durationLabel: (m) =>
       m >= 60
         ? `duración ${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
         : `duración ${m} min`,
-    note: 'Datos de ilustración. Las repeticiones y duraciones son ficticias.',
+    note: 'Datos de ilustración. Las grabaciones y duraciones son ficticias.',
   },
   types: {
     sommet: 'Cumbre',
@@ -988,7 +999,8 @@ const es: Labels = {
     ],
     eyebrow: 'Democracy Together',
     leadFallback:
-      'Encuentro de la red Democracy Together. Programa detallado e inscripción próximamente.',
+      'Encuentro de la red Democracy Together. Programa detallado próximamente.',
+    leadFallbackPast: 'Encuentro de la red Democracy Together.',
     factDate: 'Fecha',
     factPlace: 'Lugar',
     factFormat: 'Formato',
@@ -997,6 +1009,7 @@ const es: Labels = {
     visualPin: 'París · 2026',
     visualCap:
       'Imagen de ilustración. Sede de la conferencia: París, sede de la red.',
+    visualCapGeneric: 'Imagen de ilustración.',
     sections: {
       day: 'La jornada',
       programme: 'Programa detallado',
@@ -1005,12 +1018,12 @@ const es: Labels = {
     },
     founderBadge: 'Fundador',
     related: 'Otras citas',
-    resources: 'Repeticiones y recursos',
+    resources: 'Grabaciones y recursos',
     replay: {
       title: 'Retransmisión',
-      available: 'Repetición disponible',
+      available: 'Grabación disponible',
       soon: 'Grabación disponible próximamente.',
-      seeAll: 'Ver todas las repeticiones',
+      seeAll: 'Ver todas las grabaciones',
       visioTitle: 'Videoconferencia',
       visioLink: 'Enlace de videoconferencia',
       visioSent:
@@ -1203,7 +1216,7 @@ const es: Labels = {
       ],
       resources: [
         {
-          title: 'Repeticiones de los plenarios',
+          title: 'Grabaciones de los plenarios',
           body: 'Disponibles unos días después del evento, en acceso abierto.',
         },
         {
@@ -1310,7 +1323,8 @@ const pt: Labels = {
     ],
     eyebrow: 'Democracy Together',
     leadFallback:
-      'Encontro da rede Democracy Together. Programa detalhado e inscrição em breve.',
+      'Encontro da rede Democracy Together. Programa detalhado em breve.',
+    leadFallbackPast: 'Encontro da rede Democracy Together.',
     factDate: 'Data',
     factPlace: 'Local',
     factFormat: 'Formato',
@@ -1319,6 +1333,7 @@ const pt: Labels = {
     visualPin: 'Paris · 2026',
     visualCap:
       'Imagem de ilustração. Local da conferência: Paris, sede da rede.',
+    visualCapGeneric: 'Imagem de ilustração.',
     sections: {
       day: 'O dia',
       programme: 'Programa detalhado',
@@ -1631,8 +1646,8 @@ const ar: Labels = {
       e.langs.map((l) => l.toUpperCase()).join(' / '),
     ],
     eyebrow: 'Democracy Together',
-    leadFallback:
-      'لقاء لشبكة Democracy Together. البرنامج المفصّل والتسجيل قريباً.',
+    leadFallback: 'لقاء لشبكة Democracy Together. البرنامج المفصّل قريباً.',
+    leadFallbackPast: 'لقاء لشبكة Democracy Together.',
     factDate: 'التاريخ',
     factPlace: 'المكان',
     factFormat: 'الصيغة',
@@ -1640,6 +1655,7 @@ const ar: Labels = {
     seeProgramme: 'الاطلاع على البرنامج',
     visualPin: 'باريس · 2026',
     visualCap: 'صورة توضيحية. مكان انعقاد المؤتمر: باريس، مقر الشبكة.',
+    visualCapGeneric: 'صورة توضيحية.',
     sections: {
       day: 'برنامج اليوم',
       programme: 'البرنامج المفصّل',
@@ -1878,6 +1894,25 @@ export function langLabel(L: Labels, lang: string, locale: Locale): string {
   } catch {
     return lang.toUpperCase();
   }
+}
+
+// Pin and caption of the illustration shown when an event has no picture of
+// its own (QA INT-109). The picture is of Paris: only the Paris conference may
+// say so. Any other event shows its own place and year, and a plain caption.
+export function eventVisualCopy(
+  d: Labels['detail'],
+  featured: boolean,
+  e: { place: string; y: number },
+): { pin: string; caption: string } {
+  return featured
+    ? { pin: d.visualPin, caption: d.visualCap }
+    : { pin: `${e.place} · ${e.y}`, caption: d.visualCapGeneric };
+}
+
+// Standfirst of an event that has none (QA INT-109): a past event no longer
+// announces a programme "to come".
+export function eventFallbackLead(d: Labels['detail'], upcoming: boolean) {
+  return upcoming ? d.leadFallback : d.leadFallbackPast;
 }
 
 export function getEventsLabels(locale: Locale): Labels {

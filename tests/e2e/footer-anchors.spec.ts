@@ -199,7 +199,7 @@ for (const locale of ['fr', 'en'] as const) {
           (el.textContent ?? '').trim() || el.getAttribute('aria-label') || '',
       })),
     );
-    // The footer renders 22 links; the threshold only says we did
+    // The footer renders 23 links; the threshold only says we did
     // look at something, so that a selector gone silent does not pass for
     // a healthy footer.
     expect(liens.length).toBeGreaterThan(15);

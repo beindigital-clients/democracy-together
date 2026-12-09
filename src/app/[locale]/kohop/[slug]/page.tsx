@@ -327,6 +327,7 @@ export default async function KohopArticlePage({
               copied: t('citeCopied'),
               ris: t('citeRis'),
               risCopied: t('risCopied'),
+              copyFailed: t('copyFailed'),
             }}
           />
           <section

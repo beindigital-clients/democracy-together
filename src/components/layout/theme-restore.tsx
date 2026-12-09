@@ -2,6 +2,7 @@
 
 import { useLayoutEffect } from 'react';
 import { applyInitialTheme } from '@/lib/theme';
+import { readConsent } from '@/lib/consent';
 
 // Puts `data-theme` back on <html> when React wiped it (QA VIS-001).
 //
@@ -19,6 +20,20 @@ export function ThemeRestore() {
     if (!document.documentElement.hasAttribute('data-theme')) {
       applyInitialTheme();
     }
+  }, []);
+  return null;
+}
+
+// Same loss, same cure for the cookie choice (VIS-001 follow-up): the head
+// script's <html data-consent> hides the server-rendered cookie banner before
+// paint. Stripped by the client render, the banner flashed on those 404s for a
+// visitor who had already chosen. Only READS the stored choice.
+export function ConsentRestore() {
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    if (root.hasAttribute('data-consent')) return;
+    const choice = readConsent();
+    if (choice) root.setAttribute('data-consent', choice);
   }, []);
   return null;
 }

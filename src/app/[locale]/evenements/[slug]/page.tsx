@@ -7,6 +7,8 @@ import { Reveal, RevealGroup, RevealItem } from '@/components/motion/reveal';
 import { resolveLocale, intlLocale } from '@/i18n/locale';
 import {
   FEATURED_SLUG,
+  eventFallbackLead,
+  eventVisualCopy,
   getEventsLabels,
   langLabel,
   monthAbbr,
@@ -114,7 +116,9 @@ export default async function EventDetailPage({
   // inaugural conference only; any other page is built from its fields.
   const isFeatured = event.slug === FEATURED_SLUG;
   const conf = d.conf;
-  const lead = isFeatured ? conf.lead : (event.lead ?? d.leadFallback);
+  const fallbackLead = eventFallbackLead(d, event.upcoming);
+  const lead = isFeatured ? conf.lead : (event.lead ?? fallbackLead);
+  const visual = eventVisualCopy(d, isFeatured, event);
   const cancelled = event.status === 'cancelled';
   // Registrations open: upcoming, published, not full. Same rule as the
   // server (`requireOpenEvent` + capacity) — the UI merely states it.
@@ -274,7 +278,7 @@ export default async function EventDetailPage({
                   size="label"
                   className="absolute start-3 top-3 z-10"
                 >
-                  {d.visualPin}
+                  {visual.pin}
                 </Badge>
                 <div className="relative aspect-[4/3]">
                   {/* ILLUSTRATION photo (the same for several pieces of content):
@@ -288,7 +292,7 @@ export default async function EventDetailPage({
                   />
                 </div>
                 <p className="bg-surface px-3 py-2 text-[12px] text-muted">
-                  {d.visualCap}
+                  {visual.caption}
                 </p>
               </>
             )}
@@ -303,17 +307,16 @@ export default async function EventDetailPage({
           <Reveal as="section" id="presentation">
             <h2 className="font-display text-2xl">{d.sections.day}</h2>
             <div className="mt-4">
-              {(isFeatured
-                ? conf.dayIntro
-                : [event.lead ?? d.leadFallback]
-              ).map((p, i) => (
-                <p
-                  key={i}
-                  className={`mb-4 max-w-[68ch] leading-relaxed text-ink-soft wrap-anywhere ${i === 0 ? 'font-display text-lg text-ink' : ''}`}
-                >
-                  {p}
-                </p>
-              ))}
+              {(isFeatured ? conf.dayIntro : [event.lead ?? fallbackLead]).map(
+                (p, i) => (
+                  <p
+                    key={i}
+                    className={`mb-4 max-w-[68ch] leading-relaxed text-ink-soft wrap-anywhere ${i === 0 ? 'font-display text-lg text-ink' : ''}`}
+                  >
+                    {p}
+                  </p>
+                ),
+              )}
             </div>
           </Reveal>
 

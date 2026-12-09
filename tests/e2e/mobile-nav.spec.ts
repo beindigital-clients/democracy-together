@@ -13,11 +13,11 @@ const TOGGLE = 'button[aria-controls="mobile-nav"]';
 test('menu mobile : ouvre, navigue, se ferme (F-05)', async ({ page }) => {
   await page.goto('/fr');
   const toggle = page.locator(TOGGLE);
-  // "Membres" nav link (-> /le-reseau). exact:true so as not to match a
-  // possible CTA containing "membre".
-  const reseau = page.getByRole('link', { name: 'Membres', exact: true });
+  // "Le réseau" nav link (-> /le-reseau, QA INT-005). exact:true so as not
+  // to match a longer link containing "réseau".
+  const reseau = page.getByRole('link', { name: 'Le réseau', exact: true });
 
-  // closed: button present, no accessible "Membres" nav link
+  // closed: button present, no accessible "Le réseau" nav link
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
   await expect(reseau).toHaveCount(0);
 
