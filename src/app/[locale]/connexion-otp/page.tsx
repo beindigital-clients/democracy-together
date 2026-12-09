@@ -35,7 +35,10 @@ export default function OtpSignInPage() {
   const [pending, setPending] = useState(false);
   // The address survives moving to the code step — and a failed send:
   // retyping it after a server refusal was the first thing to avoid.
-  const { values, field, validate } = useFormFields({ email: '', code: '' });
+  const { values, field, setValue, validate } = useFormFields({
+    email: '',
+    code: '',
+  });
   // Sent as accounts store it (lowercase): an address typed with a capital
   // letter found no account, and the code never came.
   const email = normalizeEmail(values.email);
@@ -107,6 +110,16 @@ export default function OtpSignInPage() {
     }
   }
 
+  // Back to the address step (QA INT-011): a mistyped address could only be
+  // fixed by reloading the page. The address stays filled in; the code typed
+  // for it no longer means anything.
+  function onChangeEmail() {
+    setError(null);
+    setNotice(null);
+    setValue('code', '');
+    setStep('email');
+  }
+
   async function onCode(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -121,13 +134,15 @@ export default function OtpSignInPage() {
     } catch (err) {
       // Suspended account: refused AFTER the code is verified, so nothing is
       // revealed to someone who does not own it (convex/lib/signIn.ts).
-      setError(
-        isAccountSuspended(err)
-          ? tAccounts('suspendedSignIn')
-          : isTooManyAttempts(err)
-            ? t('errorTooManyAttempts')
-            : t('errorCode'),
-      );
+      if (isAccountSuspended(err)) {
+        setError(tAccounts('suspendedSignIn'));
+      } else if (isTooManyAttempts(err)) {
+        setError(t('errorTooManyAttempts'));
+      } else {
+        // A wrong or expired code is the CODE field's error (QA INT-011):
+        // marked invalid, described by the message, and focused again.
+        validate({ code: () => t('errorCode') });
+      }
       setPending(false);
     }
   }
@@ -148,16 +163,26 @@ export default function OtpSignInPage() {
           <FormError>{error}</FormError>
           <SubmitButton pending={pending}>{t('otpVerifyCta')}</SubmitButton>
         </form>
-        <Button
-          type="button"
-          variant="link"
-          size="inline"
-          onClick={onResend}
-          disabled={pending}
-          className="mt-4"
-        >
-          {t('resendCode')}
-        </Button>
+        <div className="mt-4 flex flex-wrap gap-x-6 gap-y-2">
+          <Button
+            type="button"
+            variant="link"
+            size="inline"
+            onClick={onResend}
+            disabled={pending}
+          >
+            {t('resendCode')}
+          </Button>
+          <Button
+            type="button"
+            variant="link"
+            size="inline"
+            onClick={onChangeEmail}
+            disabled={pending}
+          >
+            {t('changeEmail')}
+          </Button>
+        </div>
         <p className="mt-6 text-sm text-ink-soft">{t('codeHelp')}</p>
         <p className="mt-3 text-sm text-ink-soft">
           {t('noAccount')}{' '}
