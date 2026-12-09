@@ -23,9 +23,27 @@ function Certificate({
   enrollmentId: Id<'learningEnrollments'>;
 }) {
   const t = useTranslations('toolbox');
+  const te = useTranslations('errors');
   const fmt = useDateFormat();
   const cert = useQuery(api.toolbox.getCertificate, { enrollmentId });
   if (cert === undefined) return <AuthGateLoading />;
+  // Malformed identifier in the URL (QA FON-001): "not found", not the
+  // error screen.
+  if (cert === null)
+    return (
+      <div className="max-w-3xl">
+        <h1 className="font-display text-[clamp(28px,4vw,40px)] text-ink">
+          {te('notFoundTitle')}
+        </h1>
+        <p className="mt-4 text-ink-soft">{te('notFoundBody')}</p>
+        <Link
+          href="/espace-membre/parcours"
+          className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent-text hover:underline"
+        >
+          <ArrowBack /> {t('backToLearning')}
+        </Link>
+      </div>
+    );
   return (
     <div className="max-w-3xl">
       <div className="flex flex-wrap items-center gap-3 print:hidden">

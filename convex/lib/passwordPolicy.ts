@@ -31,7 +31,9 @@ export const PASSWORD_MIN_LENGTH = 12;
 // password (key: the account) and one-time code (key:
 // the e-mail): someone who exhausts their credit typing a wrong password
 // keeps code sign-in, they are not locked out. On the six-digit code
-// side, 5 attempts per hour make random guessing pointless.
+// side, 5 attempts per code make random guessing pointless; a new code
+// clears the address's counter (QA SEC-008, convex/otp.ts enforceSendRate),
+// and new codes are themselves capped per address (RATE_LIMITS.otpSend).
 export const MAX_FAILED_SIGN_IN_ATTEMPTS_PER_HOUR = 5;
 
 // The most common passwords, lowercased. List deliberately short

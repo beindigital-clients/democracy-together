@@ -80,6 +80,18 @@ async function liveFile(
   return file;
 }
 
+// Who may change a document's content or take it down: a manager any
+// document, a contributor only the ones they uploaded (QA SEC-004 — a new
+// version replaces what every reader downloads, so it follows the deletion
+// rule).
+function canChangeFile(
+  guest: Doc<'cloudGuests'>,
+  file: Doc<'cloudFiles'>,
+): boolean {
+  if (guest.role === 'manager') return true;
+  return guest.role === 'contributor' && file.createdBy === guest._id;
+}
+
 async function siblingFolders(
   ctx: QueryCtx | MutationCtx,
   parentId: Id<'cloudFolders'> | undefined,
@@ -155,7 +167,6 @@ export const listFolder = query({
       ctx,
       files.map((f) => f.createdBy),
     );
-    const isManager = caller.guest.role === 'manager';
     return {
       path: path.map((f) => ({ _id: f._id, name: f.name })),
       folders: folders
@@ -170,10 +181,8 @@ export const listFolder = query({
           currentVersion: f.currentVersion,
           updatedAt: f.updatedAt,
           uploadedBy: emails.get(f.createdBy) ?? '',
-          canDelete: isManager
-            ? true
-            : caller.guest.role === 'contributor' &&
-              f.createdBy === caller.guest._id,
+          canDelete: canChangeFile(caller.guest, f),
+          canVersion: canChangeFile(caller.guest, f),
         }))
         .sort((a, b) => a.name.localeCompare(b.name)),
     };
@@ -524,7 +533,7 @@ export const uploadContext = internalQuery({
     now: v.number(),
   },
   handler: async (ctx, args): Promise<UploadCheck> => {
-    await requireCloudGuest(ctx, args.token, 'contributor');
+    const caller = await requireCloudGuest(ctx, args.token, 'contributor');
     const meta = await ctx.db.system.get(args.storageId);
     if (!meta) return { ok: false, code: 'INVALID_FILE', discardable: false };
     const used = await ctx.db
@@ -544,6 +553,7 @@ export const uploadContext = internalQuery({
     try {
       if (args.fileId) {
         const file = await liveFile(ctx, args.fileId);
+        if (!canChangeFile(caller.guest, file)) return refuse('FORBIDDEN');
         if (file.versionCount >= L.maxVersionsPerFile) {
           return refuse('TOO_MANY_VERSIONS');
         }
@@ -654,6 +664,9 @@ export const recordFile = internalMutation({
     let label: string;
     if (args.fileId) {
       const file = await liveFile(ctx, args.fileId);
+      if (!canChangeFile(caller.guest, file)) {
+        throw new ConvexError('FORBIDDEN');
+      }
       if (file.versionCount >= L.maxVersionsPerFile) {
         throw new ConvexError('TOO_MANY_VERSIONS');
       }
@@ -767,10 +780,7 @@ export const deleteFile = mutation({
     const caller = await requireCloudGuest(ctx, token, 'contributor');
     const file = await liveFile(ctx, fileId);
     // A contributor takes down their own uploads; a manager, anyone's.
-    if (
-      caller.guest.role !== 'manager' &&
-      file.createdBy !== caller.guest._id
-    ) {
+    if (!canChangeFile(caller.guest, file)) {
       throw new ConvexError('FORBIDDEN');
     }
     await ctx.db.patch(fileId, {

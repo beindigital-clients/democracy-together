@@ -887,9 +887,9 @@ describe('Chef de revue — recevabilité', () => {
 
   it('le dossier montre au chef de revue les liens trouvés, l’e-mail et le lien déclaré', async () => {
     const { chief, id } = await submitted();
-    const file = await chief.as.query(api.kohopChief.dossier, {
+    const file = (await chief.as.query(api.kohopChief.dossier, {
       contributionId: id,
-    });
+    }))!;
     expect(file.author.email).toBe('auteur@pilote.org');
     expect(file.reviewers).toHaveLength(3);
     expect(file.reviewers[0].email).toBeTruthy();

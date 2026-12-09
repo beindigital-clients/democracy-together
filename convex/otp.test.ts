@@ -296,6 +296,102 @@ describe('Codes OTP — stockage en clair, réservé au développement', () => {
   );
 });
 
+// QA SEC-008: the failure counter of code sign-in (`authRateLimits`, keyed on
+// the address) could be emptied by anyone who knows the address — seven
+// wrong codes, and the member's right code was refused for about an hour. A
+// NEW code now comes with a new budget: sending one clears the address's
+// failure counter. Brute force stays bounded: each code still allows only
+// MAX_FAILED_SIGN_IN_ATTEMPTS_PER_HOUR wrong guesses, a new code replaces the
+// previous one, and new codes are capped per address (RATE_LIMITS.otpSend).
+describe('Codes OTP — un nouveau code rouvre le compteur d’échecs', () => {
+  const compteur = (t: TestConvex<typeof schema>) =>
+    t.run((ctx) => ctx.db.query('authRateLimits').collect());
+
+  it('l’envoi d’un code efface le compteur épuisé de CETTE adresse seulement', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      for (const identifier of ['membre@example.org', 'autre@example.org']) {
+        await ctx.db.insert('authRateLimits', {
+          identifier,
+          attemptsLeft: 0,
+          lastAttemptTime: Date.now(),
+        });
+      }
+    });
+
+    await envoiDe(emailOtpSignIn)(
+      { identifier: 'membre@example.org', token: '123456' },
+      ctxDe(t),
+    );
+
+    expect((await compteur(t)).map((r) => r.identifier)).toEqual([
+      'autre@example.org',
+    ]);
+  });
+
+  it('un envoi refusé par le plafond ne rouvre rien', async () => {
+    const t = convexTest(schema, modules);
+    const email = 'membre@example.org';
+    for (let i = 0; i < RATE_LIMITS.otpSend.max; i++) {
+      await t.mutation(internal.otp.enforceSendRate, { email });
+    }
+    await t.run((ctx) =>
+      ctx.db.insert('authRateLimits', {
+        identifier: email,
+        attemptsLeft: 0,
+        lastAttemptTime: Date.now(),
+      }),
+    );
+
+    await expect(
+      envoiDe(emailOtpSignIn)({ identifier: email, token: '123456' }, ctxDe(t)),
+    ).rejects.toMatchObject({ data: 'RATE_LIMITED' });
+
+    expect(await compteur(t)).toHaveLength(1);
+  });
+});
+
+// QA QC-003: with no email provider the code used to be written in clear to
+// the Convex logs, which anyone with dashboard access reads. Only the explicit
+// dev flag may print it.
+describe('Codes OTP — journaux sans fournisseur d’e-mail', () => {
+  const journalise = (spy: ReturnType<typeof vi.spyOn>) =>
+    spy.mock.calls.map((c: unknown[]) => c.map(String).join(' ')).join('\n');
+
+  it.each(PROVIDERS)(
+    '%s : sans AUTH_DEV_OTP, le code n’apparaît jamais dans les journaux',
+    async (_nom, provider) => {
+      const t = convexTest(schema, modules);
+      const spies = [
+        vi.spyOn(console, 'log').mockImplementation(() => {}),
+        vi.spyOn(console, 'info').mockImplementation(() => {}),
+        vi.spyOn(console, 'warn').mockImplementation(() => {}),
+        vi.spyOn(console, 'error').mockImplementation(() => {}),
+      ];
+
+      await envoiDe(provider)(
+        { identifier: 'membre@example.org', token: '482913' },
+        ctxDe(t),
+      );
+
+      for (const spy of spies) expect(journalise(spy)).not.toContain('482913');
+    },
+  );
+
+  it('sous AUTH_DEV_OTP, le code reste lisible dans les journaux de dev', async () => {
+    process.env.AUTH_DEV_OTP = 'true';
+    const t = convexTest(schema, modules);
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    await envoiDe(emailOtpSignIn)(
+      { identifier: 'membre@example.org', token: '482913' },
+      ctxDe(t),
+    );
+
+    expect(journalise(spy)).toContain('482913');
+  });
+});
+
 describe('Codes OTP — relecture du dernier code (oracle de test)', () => {
   it('rend le DERNIER code émis pour une adresse', async () => {
     process.env.AUTH_DEV_OTP = 'true';
@@ -390,7 +486,8 @@ describe('Codes OTP — envoi réel', () => {
     // not call it in that case, otherwise no sign-in would be possible
     // on a brand-new dev deployment.
     const t = convexTest(schema, modules);
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    // Without AUTH_DEV_OTP the notice carries no code (QA QC-003).
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 

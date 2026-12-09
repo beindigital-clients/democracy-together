@@ -74,6 +74,10 @@ describe('Modération IA — erreur d’analyse lisible (VIS-017)', () => {
         'Le service d’IA a renvoyé une réponse illisible.',
       ],
       ['DAILY_CAP_REACHED', 'Le plafond quotidien d’analyses est atteint.'],
+      [
+        'INVALID_PDF',
+        'Le PDF déposé est incomplet ou endommagé : il n’a pas été envoyé à l’analyse.',
+      ],
       ['SOMETHING_ELSE', 'L’analyse automatique a échoué.'],
     ];
     for (const [code, sentence] of cases) {

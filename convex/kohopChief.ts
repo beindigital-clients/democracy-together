@@ -127,9 +127,17 @@ export const queue = query({
  * sources, the declared relationships and the reviewers' e-mails are shown.
  */
 export const dossier = query({
-  args: { contributionId: v.id('kohopContributions') },
-  handler: async (ctx, { contributionId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { contributionId: v.string() },
+  handler: async (ctx, args) => {
     await requireReviewChief(ctx);
+    const contributionId = ctx.db.normalizeId(
+      'kohopContributions',
+      args.contributionId,
+    );
+    if (!contributionId) return null;
     const file = await loadFile(ctx, contributionId);
     const author = await ctx.db.get(file.authorUserId);
     const org = file.organizationId

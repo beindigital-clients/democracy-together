@@ -127,6 +127,9 @@ jobs:
           # refused by the server without AUTH_DEV_OTP and when a production
           # key is present (convex/lib/payments/config.ts).
           npx convex env set --preview-name "$CONVEX_PREVIEW_NAME" PAYMENTS_FAKE_PROVIDER 1
+          # Its webhook secret has no built-in default (QA SEC-003): a fresh
+          # random one per preview.
+          npx convex env set --preview-name "$CONVEX_PREVIEW_NAME" PAYMENTS_FAKE_WEBHOOK_SECRET "$(openssl rand -hex 32)"
 
       - name: Vérifier les clés Convex Auth de la préversion
         run: |

@@ -20,12 +20,19 @@ import { useRecaptcha } from '@/lib/recaptcha';
 import { isEmail } from '@/lib/validation';
 import { isCaptchaFailed, isRateLimited } from '@/lib/errors';
 import { ConvexError } from 'convex/values';
+import { FIELD_MAX } from '@convex/lib/validation';
 
 // Second "pending" application for the same address (convex/organizations.ts
 // -> ConvexError('DUPLICATE_APPLICATION'), batch 3 of 27/09): the
 // back-office queue was filling up with duplicates, and the applicant knew nothing of it.
 function isDuplicateApplication(error: unknown): boolean {
   return error instanceof ConvexError && error.data === 'DUPLICATE_APPLICATION';
+}
+
+// Presentation over FIELD_MAX.body (QA FON-005): the server throws a plain
+// Error('INVALID_MESSAGE'), which reaches the client inside the message text.
+function isMessageTooLong(error: unknown): boolean {
+  return error instanceof Error && /\bINVALID_MESSAGE\b/.test(error.message);
 }
 import { vocabulary } from '@/i18n/vocabulary';
 import { resolveLocale } from '@/i18n/locale';
@@ -75,6 +82,8 @@ export function MembershipForm() {
     message: '',
   });
 
+  const tooLongMessage = t('errMessageTooLong', { max: FIELD_MAX.body });
+
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError(null);
@@ -84,6 +93,8 @@ export function MembershipForm() {
         organizationName: (v) => (v.trim().length < 2 ? t('errName') : null),
         contactEmail: (v) => (isEmail(v) ? null : t('errEmail')),
         country: (v) => (v.trim().length < 2 ? t('errCountry') : null),
+        message: (v) =>
+          v.trim().length > FIELD_MAX.body ? tooLongMessage : null,
       })
     ) {
       return;
@@ -106,6 +117,13 @@ export function MembershipForm() {
       });
       setStatus('success');
     } catch (err) {
+      setStatus('idle');
+      // The rule, on its field — not an invitation to retry a request the
+      // server will always refuse.
+      if (isMessageTooLong(err)) {
+        validate({ message: () => tooLongMessage });
+        return;
+      }
       setError(
         isCaptchaFailed(err)
           ? t('captchaFailed')
@@ -234,6 +252,15 @@ export function MembershipForm() {
           <TextareaField
             label={t('message')}
             rows={5}
+            maxLength={FIELD_MAX.body}
+            hint={
+              <span className="wrap-anywhere">
+                {t('charCount', {
+                  count: values.message.length,
+                  max: FIELD_MAX.body,
+                })}
+              </span>
+            }
             placeholder={t('messagePlaceholder')}
             {...field('message')}
           />

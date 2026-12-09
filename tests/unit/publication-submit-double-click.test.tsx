@@ -67,7 +67,7 @@ const { PublicationSubmitForm } =
 
 const s = fr.library.submit;
 
-function fillForm({ mount = true } = {}) {
+function fillForm({ mount = true, content = '%PDF-1.7 test\n%%EOF' } = {}) {
   if (mount) {
     render(
       <NextIntlClientProvider locale="fr" messages={fr} timeZone="UTC">
@@ -81,7 +81,7 @@ function fillForm({ mount = true } = {}) {
   fireEvent.change(screen.getByLabelText(s.fieldAbstract, { exact: false }), {
     target: { value: 'Une enquête comparée sur la confiance publique.' },
   });
-  const pdf = new File(['%PDF-1.7 test'], 'note.pdf', {
+  const pdf = new File([content], 'note.pdf', {
     type: 'application/pdf',
   });
   fireEvent.change(screen.getByLabelText(s.fieldFile, { exact: false }), {
@@ -154,5 +154,18 @@ describe('publication submission failures release the form (FON-002)', () => {
     fireEvent.click(screen.getByRole('button', { name: s.submit }));
     await waitFor(() => expect(screen.getByText(s.successTitle)).toBeTruthy());
     expect(calls.keys[1]).not.toBe(calls.keys[0]);
+  });
+});
+
+// QA FON-008: a file reduced to its `%PDF-1.4` header was accepted, and the
+// AI analysis failed on it afterwards. The form refuses it at deposit time.
+describe('publication submission refuses an incomplete PDF (FON-008)', () => {
+  it('names the file error and uploads nothing', async () => {
+    Object.assign(calls, { submit: 0, upload: 0, keys: [] });
+    fillForm({ content: '%PDF-1.4' });
+    fireEvent.click(screen.getByRole('button', { name: s.submit }));
+    await waitFor(() => expect(screen.getByText(s.errorFileType)).toBeTruthy());
+    expect(calls.upload).toBe(0);
+    expect(calls.submit).toBe(0);
   });
 });

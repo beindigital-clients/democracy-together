@@ -377,18 +377,29 @@ export const setStepDone = mutation({
 });
 
 export const getCertificate = query({
-  args: { enrollmentId: v.id('learningEnrollments') },
-  returns: v.object({
-    holderName: v.string(),
-    pathTitle: v.string(),
-    pathSlug: v.string(),
-    level: levelValidator,
-    steps: v.number(),
-    completedAt: v.number(),
-    code: v.string(),
-  }),
-  handler: async (ctx, { enrollmentId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { enrollmentId: v.string() },
+  returns: v.union(
+    v.null(),
+    v.object({
+      holderName: v.string(),
+      pathTitle: v.string(),
+      pathSlug: v.string(),
+      level: levelValidator,
+      steps: v.number(),
+      completedAt: v.number(),
+      code: v.string(),
+    }),
+  ),
+  handler: async (ctx, args) => {
     const user = await requireUser(ctx);
+    const enrollmentId = ctx.db.normalizeId(
+      'learningEnrollments',
+      args.enrollmentId,
+    );
+    if (!enrollmentId) return null;
     const e = await ctx.db.get(enrollmentId);
     // Another member's certificate responds like a nonexistent
     // certificate: the identifier reveals neither its holder nor their progress.

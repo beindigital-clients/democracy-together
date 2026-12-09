@@ -17,7 +17,6 @@ import { Button } from '@/components/ui/button';
 import { FormError } from '@/components/ui/field';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
-  canContribute,
   formatDateTime,
   isManager,
   journalLabel,
@@ -122,7 +121,7 @@ function PanelBody({
           <Download aria-hidden="true" />
           Télécharger
         </Button>
-        {canContribute(role) ? (
+        {file.canVersion ? (
           <Button
             type="button"
             variant="outline"
