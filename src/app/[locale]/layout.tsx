@@ -20,7 +20,10 @@ import { MotionProvider } from '@/components/motion/motion-provider';
 import { CookieConsent } from '@/components/legal/cookie-consent';
 import { CONSENT_INIT_SCRIPT } from '@/lib/consent';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
-import { ThemeRestore } from '@/components/layout/theme-restore';
+import {
+  ConsentRestore,
+  ThemeRestore,
+} from '@/components/layout/theme-restore';
 import { AudienceBeacon } from '@/components/analytics/audience-beacon';
 import {
   SITE_NAME,
@@ -160,8 +163,10 @@ export default async function LocaleLayout({
         </head>
         <body className="flex min-h-dvh flex-col">
           {/* The head script does not survive a client-rendered <html>
-              (404 thrown from a dynamic page): this puts the theme back. */}
+              (404 thrown from a dynamic page): these put the theme and the
+              cookie choice back. */}
           <ThemeRestore />
+          <ConsentRestore />
           <IntlClientProvider
             locale={locale}
             messages={messages}
