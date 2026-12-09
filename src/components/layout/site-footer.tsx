@@ -71,12 +71,14 @@ export function SiteFooter() {
               <h2 className="font-mono text-xs uppercase tracking-[0.12em] text-muted">
                 {col.title}
               </h2>
-              <ul className="mt-3 space-y-2">
+              {/* Touch targets (QA VIS-010): 44 px high on mobile, where
+                  the links were 18 px; 28 px from `md`, spacing included. */}
+              <ul className="mt-2 md:mt-3 md:space-y-1">
                 {col.links.map(([href, label]) => (
                   <li key={label}>
                     <Link
                       href={href}
-                      className="text-sm text-ink-soft transition-colors hover:text-ink"
+                      className="inline-flex min-h-11 items-center text-sm text-ink-soft transition-colors hover:text-ink md:min-h-7"
                     >
                       {label}
                     </Link>
@@ -92,16 +94,28 @@ export function SiteFooter() {
             © <CopyrightYear serverYear={year} /> {t('legalRights')}
           </p>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="/contact" className="hover:text-ink">
+            <Link
+              href="/contact"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('contact')}
             </Link>
-            <Link href="/mentions-legales" className="hover:text-ink">
+            <Link
+              href="/mentions-legales"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalNotice')}
             </Link>
-            <Link href="/confidentialite" className="hover:text-ink">
+            <Link
+              href="/confidentialite"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalPrivacy')}
             </Link>
-            <Link href="/accessibilite" className="hover:text-ink">
+            <Link
+              href="/accessibilite"
+              className="inline-flex min-h-11 items-center hover:text-ink md:min-h-6"
+            >
               {t('legalA11y')}
             </Link>
             {/* Theme toggle: moved here from the desktop bar (space);

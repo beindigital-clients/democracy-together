@@ -162,7 +162,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/bibliotheque"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
             >
               {c.analyses.cta} <ArrowForward />
             </Link>
@@ -327,7 +327,7 @@ export default async function HomePage({
             </h2>
             <Link
               href="/evenements"
-              className="font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
+              className="inline-flex min-h-11 items-center gap-1 font-mono text-xs uppercase tracking-[0.1em] text-accent-text hover:underline"
             >
               {c.events.cta} <ArrowForward />
             </Link>
