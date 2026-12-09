@@ -124,9 +124,7 @@ export default async function EventDetailPage({
   // Online: the neutral panel's pin and caption (VIS-012). Otherwise the
   // venue photo, captioned for this event's own place (INT-109).
   const visual =
-    event.format === 'en-ligne'
-      ? fallback
-      : eventVisualCopy(d, isFeatured, event);
+    fallback.src === null ? fallback : eventVisualCopy(d, isFeatured, event);
   const cancelled = event.status === 'cancelled';
   // Registrations open: upcoming, published, not full. Same rule as the
   // server (`requireOpenEvent` + capacity) — the UI merely states it.

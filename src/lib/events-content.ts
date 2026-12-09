@@ -1929,26 +1929,23 @@ export function getEventsLabels(locale: Locale): Labels {
 
 /**
  * The visual of an event that has no image of its own. In person or hybrid:
- * the venue photo with its pin and caption. ONLINE: no photo at all — the
- * Louvre with "PARIS · 2026" and "Lieu de la conférence : Paris" on a
- * webinar was a venue the event does not have (QA VIS-012) — but a neutral
- * panel, the format as the pin, and a caption that names no place.
+ * the venue photo only — the page captions it for the event's own place
+ * (`eventVisualCopy`). ONLINE: no photo at all — the Louvre with
+ * "PARIS · 2026" and "Lieu de la conférence : Paris" on a webinar was a venue
+ * the event does not have (QA VIS-012) — but a neutral panel, the format as
+ * the pin, and a caption that names no place.
  */
 export function eventFallbackVisual(
   format: EventFormat,
   L: Labels,
-): { src: string | null; pin: string; caption: string } {
+): { src: null; pin: string; caption: string } | { src: string } {
   if (format === 'en-ligne')
     return {
       src: null,
       pin: L.formats['en-ligne'],
       caption: L.detail.visualCapOnline,
     };
-  return {
-    src: '/library/paris.jpg',
-    pin: L.detail.visualPin,
-    caption: L.detail.visualCap,
-  };
+  return { src: '/library/paris.jpg' };
 }
 
 // --- List filters (URL-driven, like the library) ---

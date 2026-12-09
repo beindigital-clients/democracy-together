@@ -25,10 +25,11 @@ describe('Événement — image de repli (VIS-012)', () => {
     it(`${loc} : un événement en présentiel garde l’image du lieu`, () => {
       const L = getEventsLabels(loc);
       for (const format of ['presentiel', 'hybride'] as const) {
-        const v = eventFallbackVisual(format, L);
-        expect(v.src).toBe('/library/paris.jpg');
-        expect(v.pin).toBe(L.detail.visualPin);
-        expect(v.caption).toBe(L.detail.visualCap);
+        // Only the photo: the page captions it for the event's own place
+        // (`eventVisualCopy`), so no pin or caption is computed here.
+        expect(eventFallbackVisual(format, L)).toEqual({
+          src: '/library/paris.jpg',
+        });
       }
     });
   }
