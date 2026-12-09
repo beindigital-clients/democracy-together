@@ -12,6 +12,7 @@ import { useRecaptcha } from '@/lib/recaptcha';
 import { isEmail } from '@/lib/validation';
 import { isCaptchaFailed, isRateLimited } from '@/lib/errors';
 import { StatusMessage } from '@/components/a11y/status-message';
+import { useAccountPrefill } from '@/hooks/use-account-prefill';
 
 // Event registration form (F-53) — client island, on the detail page.
 // Idempotent server-side (re-registering = success without duplicate). The
@@ -38,11 +39,13 @@ export function EventRegisterForm({
   const [error, setError] = useState<string | null>(null);
   // The values live in state, not in the DOM: a server refusal (rate limit,
   // reCAPTCHA) leaves what was typed intact.
-  const { values, field, validate } = useFormFields({
+  const { values, field, validate, setValue } = useFormFields({
     name: '',
     email: '',
     organization: '',
   });
+  // Signed in: the account's name and address are filled in (QA INT-017).
+  useAccountPrefill(values, setValue, { name: 'name', email: 'email' });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();

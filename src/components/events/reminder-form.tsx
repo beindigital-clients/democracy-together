@@ -11,6 +11,7 @@ import { useRecaptcha } from '@/lib/recaptcha';
 import { isEmail } from '@/lib/validation';
 import { isCaptchaFailed, isRateLimited } from '@/lib/errors';
 import { StatusMessage } from '@/components/a11y/status-message';
+import { useAccountPrefill } from '@/hooks/use-account-prefill';
 
 // Event reminder (F-55) — client island, on the detail page of an UPCOMING
 // event. The visitor (without an account) leaves their e-mail; a daily cron
@@ -29,7 +30,9 @@ export function ReminderForm({ eventSlug }: { eventSlug: string }) {
   const executeRecaptcha = useRecaptcha();
   const [status, setStatus] = useState<'idle' | 'pending' | 'success'>('idle');
   const [error, setError] = useState<string | null>(null);
-  const { values, field, validate } = useFormFields({ email: '' });
+  const { values, field, validate, setValue } = useFormFields({ email: '' });
+  // Signed in: the account's address is filled in (QA INT-017).
+  useAccountPrefill(values, setValue, { email: 'email' });
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
