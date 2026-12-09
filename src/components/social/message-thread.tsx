@@ -194,6 +194,10 @@ export function MessageThread({
   const scroller = useRef<HTMLDivElement>(null);
   const topSentinel = useRef<HTMLDivElement>(null);
   const [atBottom, setAtBottom] = useState(true);
+  // Same value for the layout effects below: they must read where the reader
+  // IS when a message arrives, without re-running each time they scroll
+  // (re-running on scroll would count a message twice on the "down" button).
+  const atBottomRef = useRef(true);
   const [newBelow, setNewBelow] = useState(0);
   const anchor = useRef<{ height: number; top: number } | null>(null);
 
@@ -208,6 +212,7 @@ export function MessageThread({
     const el = scroller.current;
     if (!el) return;
     const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_PX;
+    atBottomRef.current = bottom;
     setAtBottom(bottom);
     if (bottom) setNewBelow(0);
   }, []);
@@ -246,8 +251,11 @@ export function MessageThread({
 
   // A new message BELOW: follow it if the reader is at the bottom or if it
   // is mine, otherwise count it on the "down" button.
+  // `newestFromMe` only changes together with `newestId`: listing it does not
+  // add a run.
   const newest = results[0];
   const newestId = newest?._id;
+  const newestFromMe = newest?.fromMe ?? false;
   const firstPaint = useRef(true);
   useLayoutEffect(() => {
     if (!newestId) return;
@@ -256,15 +264,14 @@ export function MessageThread({
       scrollToBottom();
       return;
     }
-    if (atBottom || newest?.fromMe) scrollToBottom();
+    if (atBottomRef.current || newestFromMe) scrollToBottom();
     else setNewBelow((n) => n + 1);
-    // `atBottom` and `newest` are read at the time the id changes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [newestId, scrollToBottom]);
+  }, [newestId, newestFromMe, scrollToBottom]);
 
+  // The typing indicator or an optimistic message grows the thread: stay
+  // pinned to the bottom if the reader was there.
   useLayoutEffect(() => {
-    if (atBottom) scrollToBottom();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (atBottomRef.current) scrollToBottom();
   }, [typingShown, pending.length, scrollToBottom]);
 
   const ordered = useMemo(() => [...results].reverse(), [results]);
