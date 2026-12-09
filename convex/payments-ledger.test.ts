@@ -35,6 +35,7 @@ beforeEach(() => {
   for (const k of PAYMENT_ENV) vi.stubEnv(k, undefined);
   vi.stubEnv('PAYMENTS_FAKE_PROVIDER', '1');
   vi.stubEnv('AUTH_DEV_OTP', 'true');
+  vi.stubEnv('PAYMENTS_FAKE_WEBHOOK_SECRET', 'fake-webhook-secret-for-tests');
   vi.spyOn(console, 'log').mockImplementation(() => {});
 });
 
