@@ -121,10 +121,17 @@ export async function originalityGate(
 
 /** The reports of the version being decided — review chief only. */
 export const reports = query({
-  args: { contributionId: v.id('kohopContributions') },
-  handler: async (ctx, { contributionId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { contributionId: v.string() },
+  handler: async (ctx, args) => {
     await requireReviewChief(ctx);
-    const file = await ctx.db.get(contributionId);
+    const contributionId = ctx.db.normalizeId(
+      'kohopContributions',
+      args.contributionId,
+    );
+    const file = contributionId ? await ctx.db.get(contributionId) : null;
     if (!file) return null;
     const version = decidedVersion(file);
     const out = [];

@@ -22,16 +22,23 @@ import {
 } from '@/components/programmes/shared';
 import { Checkbox } from '@/components/ui/checkbox';
 
-type Pair = FunctionReturnType<typeof api.mentoring.getPair>;
+type Pair = NonNullable<FunctionReturnType<typeof api.mentoring.getPair>>;
 
 // Follow-up of a pair (F-59): goals, sessions, milestones, status, review. Its
 // two members write; the coordinator reads (without the session notes) and
 // can pause or close it.
 export function PairDetail({ pairId }: { pairId: Id<'mentorPairs'> }) {
   const t = useTranslations('mentorship');
+  const te = useTranslations('errors');
   const pair = useQuery(api.mentoring.getPair, { pairId });
   if (pair === undefined)
     return <p className="mt-6 text-ink-soft">{t('loading')}</p>;
+  // Malformed identifier in the URL (QA FON-001): "not found", not the
+  // error screen.
+  if (pair === null)
+    return (
+      <MemberPageHeader title={te('notFoundTitle')} lead={te('notFoundBody')} />
+    );
   const member = pair.viewer !== 'coordinator';
   const open = pair.status === 'active' || pair.status === 'paused';
   return (

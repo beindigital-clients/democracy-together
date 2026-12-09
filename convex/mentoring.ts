@@ -389,35 +389,43 @@ const milestoneValidator = v.object({
 });
 
 export const getPair = query({
-  args: { pairId: v.id('mentorPairs') },
-  returns: v.object({
-    _id: v.id('mentorPairs'),
-    viewer: v.union(
-      v.literal('mentor'),
-      v.literal('mentore'),
-      v.literal('coordinator'),
-    ),
-    status: pairStatusValidator,
-    mentorName: v.string(),
-    menteeName: v.string(),
-    // The other person's address is only given to members of an ACCEPTED pair:
-    // acceptance is what constitutes consent to be contacted.
-    counterpartEmail: v.union(v.string(), v.null()),
-    mentorAccepted: v.boolean(),
-    menteeAccepted: v.boolean(),
-    score: v.number(),
-    scoreReasons: reasonValidator,
-    goals: v.union(v.string(), v.null()),
-    proposedAt: v.number(),
-    startedAt: v.union(v.number(), v.null()),
-    endedAt: v.union(v.number(), v.null()),
-    lastSessionAt: v.union(v.number(), v.null()),
-    mentorReview: v.union(v.string(), v.null()),
-    menteeReview: v.union(v.string(), v.null()),
-    sessions: v.array(sessionValidator),
-    milestones: v.array(milestoneValidator),
-  }),
-  handler: async (ctx, { pairId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { pairId: v.string() },
+  returns: v.union(
+    v.null(),
+    v.object({
+      _id: v.id('mentorPairs'),
+      viewer: v.union(
+        v.literal('mentor'),
+        v.literal('mentore'),
+        v.literal('coordinator'),
+      ),
+      status: pairStatusValidator,
+      mentorName: v.string(),
+      menteeName: v.string(),
+      // The other person's address is only given to members of an ACCEPTED pair:
+      // acceptance is what constitutes consent to be contacted.
+      counterpartEmail: v.union(v.string(), v.null()),
+      mentorAccepted: v.boolean(),
+      menteeAccepted: v.boolean(),
+      score: v.number(),
+      scoreReasons: reasonValidator,
+      goals: v.union(v.string(), v.null()),
+      proposedAt: v.number(),
+      startedAt: v.union(v.number(), v.null()),
+      endedAt: v.union(v.number(), v.null()),
+      lastSessionAt: v.union(v.number(), v.null()),
+      mentorReview: v.union(v.string(), v.null()),
+      menteeReview: v.union(v.string(), v.null()),
+      sessions: v.array(sessionValidator),
+      milestones: v.array(milestoneValidator),
+    }),
+  ),
+  handler: async (ctx, args) => {
+    const pairId = ctx.db.normalizeId('mentorPairs', args.pairId);
+    if (!pairId) return null;
     const { pair, side } = await pairAccess(ctx, pairId);
     const mentor = await ctx.db.get(pair.mentorProfileId);
     const mentee = await ctx.db.get(pair.menteeProfileId);

@@ -400,11 +400,19 @@ export const listMine = query({
 });
 
 export const getMine = query({
-  args: { contributionId: v.id('kohopContributions') },
-  handler: async (ctx, { contributionId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { contributionId: v.string() },
+  handler: async (ctx, args) => {
     // Someone else's file, or none: `null` — the screen shows "not found"
     // instead of an error page, and nothing says which of the two it is.
     const user = await requireKohopAuthor(ctx);
+    const contributionId = ctx.db.normalizeId(
+      'kohopContributions',
+      args.contributionId,
+    );
+    if (!contributionId) return null;
     const contribution = await ctx.db.get(contributionId);
     if (!contribution || contribution.authorUserId !== user._id) return null;
     const version = await versionOf(

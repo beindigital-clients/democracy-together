@@ -371,9 +371,9 @@ describe('Proposer une personne extérieure', () => {
       contributionId: id,
       ...COMMIT,
     });
-    const d = await w.chief.as.query(api.kohopChief.dossier, {
+    const d = (await w.chief.as.query(api.kohopChief.dossier, {
       contributionId: id,
-    });
+    }))!;
     const row = d.reviewers.find((r) => r.source === 'external');
     expect(row?.email).toBe(EXTERNAL.email);
     expect(row?.publicUrl).toBe(EXTERNAL.publicUrl);

@@ -64,8 +64,13 @@ export const mine = query({
 
 /** One assignment. `null` when it is not mine (never an error page). */
 export const assignment = query({
-  args: { reviewerId: v.id('kohopReviewers') },
-  handler: async (ctx, { reviewerId }) => {
+  // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
+  // FON-001). A malformed one, or one from another table, must read as
+  // "not found", not fail argument validation (same rule as getWorkspace).
+  args: { reviewerId: v.string() },
+  handler: async (ctx, args) => {
+    const reviewerId = ctx.db.normalizeId('kohopReviewers', args.reviewerId);
+    if (!reviewerId) return null;
     let found;
     try {
       found = await requireOwnAssignment(ctx, reviewerId);

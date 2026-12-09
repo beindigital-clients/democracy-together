@@ -347,7 +347,7 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
       durationMinutes: 45,
       notes: 'Notes privées : doutes sur le terrain.',
     });
-    const pair = await mentorA.as.query(api.mentoring.getPair, { pairId });
+    const pair = (await mentorA.as.query(api.mentoring.getPair, { pairId }))!;
     expect(pair.status).toBe('active');
     expect(pair.sessions[0].notes).toBe(
       'Notes privées : doutes sur le terrain.',
@@ -380,9 +380,11 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
     });
 
     expect(
-      (await mentee.as.query(api.mentoring.getPair, { pairId })).viewer,
+      (await mentee.as.query(api.mentoring.getPair, { pairId }))!.viewer,
     ).toBe('mentore');
-    const seenByCoord = await coord.as.query(api.mentoring.getPair, { pairId });
+    const seenByCoord = (await coord.as.query(api.mentoring.getPair, {
+      pairId,
+    }))!;
     expect(seenByCoord.viewer).toBe('coordinator');
     expect(seenByCoord.sessions).toHaveLength(1);
     expect(seenByCoord.sessions[0].notes).toBeNull();
@@ -457,7 +459,7 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
       pairId,
       review: 'Un accompagnement précieux, la note est publiée.',
     });
-    const pair = await coord.as.query(api.mentoring.getPair, { pairId });
+    const pair = (await coord.as.query(api.mentoring.getPair, { pairId }))!;
     expect(pair.status).toBe('ended');
     expect(pair.goals).toBe('Publier une note d’ici juin.');
     expect(pair.milestones[0].doneAt).not.toBeNull();
@@ -491,7 +493,7 @@ describe('Mentorat — appariement et binômes (F-59)', () => {
       goals: '  Dix lettres  ',
     });
     expect(
-      (await coord.as.query(api.mentoring.getPair, { pairId })).goals,
+      (await coord.as.query(api.mentoring.getPair, { pairId }))!.goals,
     ).toBe('Dix lettres');
   });
 
@@ -1311,9 +1313,9 @@ describe('Boîte à outils et parcours (F-56, F-57)', () => {
       stepId: s2,
       done: true,
     });
-    const cert = await alice.as.query(api.toolbox.getCertificate, {
+    const cert = (await alice.as.query(api.toolbox.getCertificate, {
       enrollmentId,
-    });
+    }))!;
     expect(cert).toMatchObject({
       holderName: 'Alice',
       pathTitle: 'Organiser une consultation',

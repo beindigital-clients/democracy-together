@@ -468,9 +468,18 @@ export const setTyping = mutation({
 // Until when the OTHER participant is shown as typing (`null`: not typing).
 // The screen compares `until` with its own clock.
 export const typingState = query({
-  args: { conversationId: v.id('conversations') },
+  args: {
+    // `v.string()`: the identifier comes from the URL (`?c=`, QA FON-001);
+    // a malformed one reads as no conversation instead of failing validation.
+    conversationId: v.string(),
+  },
   returns: v.union(v.object({ until: v.number() }), v.null()),
-  handler: async (ctx, { conversationId }) => {
+  handler: async (ctx, args) => {
+    const conversationId = ctx.db.normalizeId(
+      'conversations',
+      args.conversationId,
+    );
+    if (!conversationId) return null;
     const viewer = await loadViewer(ctx);
     if (!viewer) return null;
     const { mine, other } = await myMembership(
@@ -640,7 +649,9 @@ const legacyMessageValidator = v.object({
 
 export const getConversation = query({
   args: {
-    conversationId: v.id('conversations'),
+    // `v.string()`: the identifier comes from the URL (`?c=`, QA FON-001);
+    // a malformed one reads as no conversation instead of failing validation.
+    conversationId: v.string(),
     headerOnly: v.optional(v.boolean()),
   },
   returns: v.union(
@@ -668,7 +679,13 @@ export const getConversation = query({
     }),
     v.null(),
   ),
-  handler: async (ctx, { conversationId, headerOnly }) => {
+  handler: async (ctx, args) => {
+    const { headerOnly } = args;
+    const conversationId = ctx.db.normalizeId(
+      'conversations',
+      args.conversationId,
+    );
+    if (!conversationId) return null;
     const viewer = await loadViewer(ctx);
     if (!viewer) return null;
     const { mine, other } = await myMembership(
@@ -743,12 +760,20 @@ const messageValidator = v.object({
 // messages removed from my copy are skipped after the read.
 export const listMessages = query({
   args: {
-    conversationId: v.id('conversations'),
+    // `v.string()`: the identifier comes from the URL (`?c=`, QA FON-001);
+    // a malformed one reads as no conversation instead of failing validation.
+    conversationId: v.string(),
     paginationOpts: paginationOptsValidator,
   },
   returns: paginationResultValidator(messageValidator),
-  handler: async (ctx, { conversationId, paginationOpts }) => {
+  handler: async (ctx, args) => {
+    const { paginationOpts } = args;
     const empty = { page: [], isDone: true, continueCursor: '' };
+    const conversationId = ctx.db.normalizeId(
+      'conversations',
+      args.conversationId,
+    );
+    if (!conversationId) return empty;
     const viewer = await loadViewer(ctx);
     if (!viewer) return empty;
     const { mine, other } = await myMembership(
