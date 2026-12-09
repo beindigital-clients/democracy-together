@@ -79,6 +79,20 @@ describe('kohopText — Markdown contraint', () => {
     expect(parseText(source).errors.map((e) => e.code)).toContain(code);
   });
 
+  // QA SEC-007: a refused link must not survive as a link node — a text saved
+  // without validateBody (draft, production fix) would otherwise reach the
+  // renderer with its `javascript:` address.
+  it.each([
+    '[x](javascript:alert(1))',
+    '[x](http://exemple.org)',
+    '[x](/page)',
+  ])('ne garde pas %s comme lien : texte brut', (source) => {
+    const { blocks, errors } = parseText(source);
+    expect(errors.map((e) => e.code)).toContain('link_scheme');
+    expect(JSON.stringify(blocks)).not.toContain('"link"');
+    expect(toPlainText(source)).toContain(source.slice(0, 4));
+  });
+
   it('signale la ligne de l’erreur', () => {
     const { errors } = parseText('Bonjour\n\nUn <b>mot</b>\n');
     expect(errors[0]).toEqual({ line: 3, code: 'html' });
