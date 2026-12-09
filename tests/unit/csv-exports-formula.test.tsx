@@ -20,11 +20,16 @@ import fr from '@/messages/fr.json';
 
 afterEach(cleanup);
 
-const convex = vi.hoisted(() => ({
-  queries: new Map<string, unknown>(),
-  page: { results: [] as unknown[], status: 'Exhausted' as const },
-  mutation: () => Promise.resolve(),
-}));
+type Mutation = (...args: unknown[]) => Promise<unknown>;
+
+const convex = vi.hoisted(() => {
+  const mutation: Mutation = () => Promise.resolve(null);
+  return {
+    queries: new Map<string, unknown>(),
+    page: { results: [] as unknown[], status: 'Exhausted' as const },
+    mutation,
+  };
+});
 
 vi.mock('convex/react', async () => {
   const { getFunctionName } = await import('convex/server');
