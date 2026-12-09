@@ -5,6 +5,7 @@ import { useAction, useQuery } from 'convex/react';
 import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import {
+  CURRENCIES,
   CURRENCY_EXPONENT,
   DONATION_BOUNDS,
   SUGGESTED_DONATIONS,
@@ -46,14 +47,19 @@ const CHIP = 'min-h-11 justify-center rounded-pill px-4 py-2';
 
 // Stand-in while the payment options load (QA PERF-001). A one-line
 // "Chargement…" was replaced by the full form, which pushed the side column
-// down (mobile CLS 0.394). The form is rendered right away with the most
-// common shape (one currency, no simulator notice), inert and busy, so the
-// page already has its final height; nothing can be submitted until the
-// real options arrive.
+// down (mobile CLS 0.394). The form is rendered right away, inert and busy,
+// so the page already has its final height; nothing can be submitted until
+// the real options arrive. Its shape is the production one: any configured
+// provider serves EVERY currency (`providerForCurrency`), so the currency
+// row is shown; the simulator notice never is, since the fake provider is
+// refused on production.
 const LOADING_OPTIONS = {
-  currencies: [{ currency: 'EUR' as Currency, recurringMode: 'native' }],
+  currencies: CURRENCIES.map((currency) => ({
+    currency,
+    recurringMode: 'native' as const,
+  })),
   simulated: false,
-} as const;
+};
 
 export function DonationForm() {
   const t = useTranslations('payments');

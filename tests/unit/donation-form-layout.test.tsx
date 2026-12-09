@@ -57,6 +57,20 @@ describe('donation form while payment options load (PERF-001)', () => {
     expect(form.querySelector('button[type="submit"]')).not.toBeNull();
   });
 
+  // Any configured provider serves BOTH currencies
+  // (convex/lib/payments/config.ts `providerForCurrency`): whenever the
+  // form is usable at all, it shows the currency row. The stand-in must
+  // reserve it too, or the row pushes everything down on arrival.
+  it('reserves the currency row the loaded form will show', () => {
+    convex.queries.clear();
+    renderForm();
+    const form = screen.getByRole('form', {
+      name: fr.payments.formLabel,
+      hidden: true,
+    });
+    expect(form.textContent).toContain(fr.payments.currencyLabel);
+  });
+
   it('cannot be used or submitted until the options arrive', () => {
     convex.queries.clear();
     renderForm();
