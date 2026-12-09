@@ -281,6 +281,79 @@ export function articleJsonLd(input: ArticleJsonLdInput) {
   };
 }
 
+export type PublicationJsonLdInput = {
+  headline: string;
+  slug: string;
+  /** URL prefix of the page. */
+  locale: string;
+  /** Library publication type, as stored. */
+  type: 'rapport' | 'policy-brief' | 'working-paper' | 'note' | 'dataset';
+  description: string;
+  /** Publication instant (ms). */
+  publishedAt: number;
+  /** Languages of the publication, the writing language first. */
+  inLanguage: string[];
+  /** Author names, as the page shows them. */
+  authors: string[];
+  access: 'open' | 'members';
+};
+
+/**
+ * Entry for a library publication page (QA SEO-002). A report is a
+ * schema.org `Report`; the other types (policy brief, working paper, note,
+ * dataset page) are `Article`s.
+ *
+ * As for `articleJsonLd`, the entry only declares what the page shows: the
+ * authors it names, its date, whether it is free to read. The stored DOI is
+ * NOT declared — it is not registered yet (audit A-2), and the page itself
+ * hides it.
+ */
+export function publicationJsonLd(input: PublicationJsonLdInput) {
+  const url = `${SITE_URL}/${input.locale}/bibliotheque/${input.slug}`;
+  return {
+    '@context': 'https://schema.org',
+    '@type': input.type === 'rapport' ? 'Report' : 'Article',
+    headline: input.headline,
+    description: input.description,
+    datePublished: new Date(input.publishedAt).toISOString(),
+    ...(input.inLanguage.length ? { inLanguage: input.inLanguage } : {}),
+    author: input.authors.map((name) => ({ '@type': 'Person', name })),
+    isAccessibleForFree: input.access === 'open',
+    mainEntityOfPage: { '@type': 'WebPage', '@id': url },
+    url,
+    publisher: { '@id': ORGANIZATION_ID },
+  };
+}
+
+/**
+ * `openGraph` block of an article page (og:type `article`).
+ *
+ * Next merges metadata SHALLOWLY: a page that sets `openGraph` replaces the
+ * layout's whole block. So the block repeats what the layout sets (site
+ * name, locales) and states the page's own title, description and address,
+ * which Next no longer derives once the page owns the block.
+ */
+export function articleOpenGraph(input: {
+  locale: string;
+  title: string;
+  description: string;
+  url: string;
+  publishedTime: string;
+  authors: string[];
+}) {
+  return {
+    type: 'article' as const,
+    siteName: SITE_NAME,
+    locale: openGraphLocale(input.locale),
+    alternateLocale: alternateOpenGraphLocales(input.locale),
+    title: input.title,
+    description: input.description,
+    url: input.url,
+    publishedTime: input.publishedTime,
+    authors: input.authors,
+  };
+}
+
 export type ScholarlyArticleJsonLdInput = {
   headline: string;
   slug: string;
