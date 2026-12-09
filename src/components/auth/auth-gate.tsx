@@ -14,6 +14,7 @@ import { api } from '@convex/_generated/api';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useConnu } from '@/hooks/use-connu';
 import { cn } from '@/lib/utils';
+import { NEXT_PARAM, safeNextPath } from '@/lib/protected-routes';
 
 // Client-side authentication guard, factored out (audit § 5.9: the pattern
 // was copied in 6 files, with 6 nearly identical `Loading` components
@@ -63,6 +64,9 @@ export function AuthGateLoading({ className }: { className?: string }) {
 // blocked on the browser side). As long as the connection is not
 // established, we stay on the loading guard — which, after eight seconds,
 // says the service is slow.
+//
+// The current page rides along in `?suite=`, as with the server-side gate
+// (QA FON-007): signing in leads back to it.
 function RedirectToSignIn({ className }: { className?: string }) {
   const router = useRouter();
   const convex = useConvex();
@@ -70,7 +74,14 @@ function RedirectToSignIn({ className }: { className?: string }) {
     let id: ReturnType<typeof setTimeout>;
     const tick = () => {
       if (convex.connectionState().isWebSocketConnected) {
-        router.replace('/connexion');
+        const next = safeNextPath(
+          `${window.location.pathname}${window.location.search}`,
+        );
+        router.replace(
+          next
+            ? `/connexion?${NEXT_PARAM}=${encodeURIComponent(next)}`
+            : '/connexion',
+        );
       } else {
         id = setTimeout(tick, 1500);
       }

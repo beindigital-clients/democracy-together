@@ -40,9 +40,11 @@ export default convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
     isProtectedPath(request.nextUrl.pathname) &&
     !(await convexAuth.isAuthenticated())
   ) {
+    // The requested page rides along (`?suite=`) so that signing in leads
+    // back to it (QA FON-007); `signInPathFor` keeps only a safe relative path.
     return nextjsMiddlewareRedirect(
       request,
-      signInPathFor(request.nextUrl.pathname),
+      signInPathFor(request.nextUrl.pathname, request.nextUrl.search),
     );
   }
 

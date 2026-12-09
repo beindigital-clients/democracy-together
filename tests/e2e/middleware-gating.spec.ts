@@ -108,6 +108,19 @@ test.describe('Gating serveur — visiteur non connecté', () => {
     expect(en.headers()['location']).toContain('/en/connexion');
   });
 
+  // QA FON-007: the requested page rides along, without its locale prefix,
+  // so that signing in leads back to it.
+  test('la redirection emporte la page demandée dans `suite`', async ({
+    request,
+  }) => {
+    const res = await request.get('/fr/espace-membre/messages', {
+      maxRedirects: 0,
+    });
+    const location = new URL(res.headers()['location'], 'http://x.invalid');
+    expect(location.pathname).toBe('/fr/connexion');
+    expect(location.searchParams.get('suite')).toBe('/espace-membre/messages');
+  });
+
   // Control: the guard must not spill over onto the public site, otherwise
   // it would lock the entire platform without anything saying so.
   for (const url of PUBLIQUES) {

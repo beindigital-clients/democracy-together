@@ -7,7 +7,10 @@ import { useLocale, useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import { Link } from '@/i18n/navigation';
 import { resolveLocale } from '@/i18n/locale';
-import { useRedirectAfterAuth } from '@/components/auth/redirect-after-auth';
+import {
+  useKeepNextParam,
+  useRedirectAfterAuth,
+} from '@/components/auth/redirect-after-auth';
 import { AuthCard, SubmitButton } from '@/components/auth/form';
 import { FormError, TextField, useFormFields } from '@/components/ui/field';
 import { OtpField } from '@/components/auth/otp-field';
@@ -25,6 +28,7 @@ export default function OtpSignInPage() {
   const { signIn } = useAuthActions();
   const requestNotice = useMutation(api.accountNotices.requestNotice);
   const redirectAfterAuth = useRedirectAfterAuth();
+  const signInHref = useKeepNextParam('/connexion');
   const [step, setStep] = useState<'email' | 'code'>('email');
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -182,7 +186,7 @@ export default function OtpSignInPage() {
         <SubmitButton pending={pending}>{t('otpCta')}</SubmitButton>
       </form>
       <Link
-        href="/connexion"
+        href={signInHref}
         className="mt-6 block text-sm text-accent-text hover:underline"
       >
         {t('backToSignIn')}

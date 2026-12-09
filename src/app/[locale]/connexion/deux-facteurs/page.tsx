@@ -12,6 +12,7 @@ import { FormError, TextField } from '@/components/ui/field';
 import { errorCode } from '@/lib/account-errors';
 import { vocabulary } from '@/i18n/vocabulary';
 import { Button } from '@/components/ui/button';
+import { NEXT_PARAM, safeNextPath } from '@/lib/protected-routes';
 
 // SECOND-FACTOR ENTRY AFTER SIGN-IN (accounts workstream, 2FA).
 //
@@ -22,13 +23,11 @@ import { Button } from '@/components/ui/button';
 
 const ERRORS = ['INVALID_CODE', 'REPLAYED', 'NOT_ENABLED', 'RATE_LIMITED'];
 
-// Return path: an INTERNAL path only (no `//host`), otherwise this
-// parameter would become an open redirect.
+// Return path: an INTERNAL path only, otherwise this parameter would become
+// an open redirect. The shared check also refuses `/\host`, which the old
+// `//` test let through and browsers read as `//host` (QA FON-007).
 function safeNext(raw: string | null): string {
-  if (!raw || !raw.startsWith('/') || raw.startsWith('//')) {
-    return '/espace-membre';
-  }
-  return raw;
+  return safeNextPath(raw) ?? '/espace-membre';
 }
 
 export default function TwoFactorChallengePage() {
@@ -48,7 +47,9 @@ export default function TwoFactorChallengePage() {
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
-    setNext(safeNext(new URLSearchParams(window.location.search).get('suite')));
+    setNext(
+      safeNext(new URLSearchParams(window.location.search).get(NEXT_PARAM)),
+    );
   }, []);
 
   const state = session?.state;
