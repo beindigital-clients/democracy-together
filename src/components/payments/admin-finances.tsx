@@ -30,6 +30,7 @@ import { formatDay, formatMoney, knownPaymentError } from './format';
 import { ReceiptButton } from './member-payments';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Badge } from '@/components/ui/badge';
+import { downloadCsv, toCsv } from '@/lib/csv';
 
 // FINANCIAL TRACKING (F-31) — administrators' screen. Each block reads its
 // own query: a block that fails (permissions, network) does not take the others down.
@@ -50,26 +51,6 @@ function hourNow(): number {
 function firstMonth(now: number): string {
   const d = new Date(now);
   return monthKey(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - 11, 1));
-}
-
-function csvField(value: string): string {
-  return /[",\r\n;]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
-}
-
-function downloadCsv(filename: string, headers: string[], rows: string[][]) {
-  const csv = [headers, ...rows]
-    .map((r) => r.map(csvField).join(','))
-    .join('\r\n');
-  // UTF-8 BOM: Excel then reads accented characters correctly.
-  const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  URL.revokeObjectURL(url);
 }
 
 export function AdminFinances() {
@@ -533,38 +514,40 @@ function ExportBlock({ now }: { now: number }) {
       const { rows, truncated } = await exportTx({ fromMs, toMs });
       downloadCsv(
         `paiements-${from}-${to}.csv`,
-        [
-          'date',
-          'type',
-          'recurrent',
-          'montant',
-          'devise',
-          'statut',
-          'prestataire',
-          'reference_prestataire',
-          'recu',
-          'payeur',
-          'email',
-          'rembourse_le',
-          'motif_remboursement',
-        ],
-        rows.map((r) => [
-          new Date(r.paidAt).toISOString(),
-          r.kind,
-          r.recurring ? 'oui' : 'non',
-          // Amount in major units, decimal point: readable by a spreadsheet
-          // as well as by accounting software.
-          toMajorString(r.amountMinor, r.currency),
-          r.currency,
-          r.status,
-          r.provider,
-          r.providerPaymentId,
-          r.receiptNumber ?? '',
-          r.name ?? '',
-          r.email,
-          r.refundedAt ? new Date(r.refundedAt).toISOString() : '',
-          r.refundReason ?? '',
-        ]),
+        toCsv(
+          [
+            'date',
+            'type',
+            'recurrent',
+            'montant',
+            'devise',
+            'statut',
+            'prestataire',
+            'reference_prestataire',
+            'recu',
+            'payeur',
+            'email',
+            'rembourse_le',
+            'motif_remboursement',
+          ],
+          rows.map((r) => [
+            new Date(r.paidAt).toISOString(),
+            r.kind,
+            r.recurring ? 'oui' : 'non',
+            // Amount in major units, decimal point: readable by a spreadsheet
+            // as well as by accounting software.
+            toMajorString(r.amountMinor, r.currency),
+            r.currency,
+            r.status,
+            r.provider,
+            r.providerPaymentId,
+            r.receiptNumber ?? '',
+            r.name ?? '',
+            r.email,
+            r.refundedAt ? new Date(r.refundedAt).toISOString() : '',
+            r.refundReason ?? '',
+          ]),
+        ),
       );
       notify(
         truncated
