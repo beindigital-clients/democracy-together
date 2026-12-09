@@ -29,7 +29,7 @@ import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
-import { MonitorPlay } from 'lucide-react';
+import { EventFallbackImage } from '@/components/events/event-fallback-image';
 
 const SITE = SITE_URL;
 
@@ -292,22 +292,10 @@ export default async function EventDetailPage({
                   {/* ILLUSTRATION photo (the same for several pieces of content):
                     decorative, ignored by assistive technologies (RGAA 1.2, 27/09 audit).
                     An online event gets a neutral panel instead (VIS-012). */}
-                  {fallback.src ? (
-                    <Image
-                      src={fallback.src}
-                      alt=""
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 460px"
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div
-                      aria-hidden="true"
-                      className="absolute inset-0 grid place-items-center bg-accent-tint text-accent-text"
-                    >
-                      <MonitorPlay className="size-16" strokeWidth={1.25} />
-                    </div>
-                  )}
+                  <EventFallbackImage
+                    src={fallback.src}
+                    sizes="(max-width: 1024px) 100vw, 460px"
+                  />
                 </div>
                 <p className="bg-surface px-3 py-2 text-[12px] text-muted">
                   {visual.caption}

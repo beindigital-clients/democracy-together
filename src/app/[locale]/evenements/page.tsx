@@ -21,12 +21,14 @@ import {
   toggleEventHref,
   hasActiveEventFilters,
   monthAbbr,
+  eventFallbackVisual,
 } from '@/lib/events-content';
 import { loadAgenda } from '@/lib/contenus/load';
 import { featuredEvent, type AgendaEvent } from '@/lib/contenus/agenda';
 import { ArrowForward } from '@/components/ui/arrow';
 import type { Locale } from '@/i18n/routing';
 import { Badge } from '@/components/ui/badge';
+import { EventFallbackImage } from '@/components/events/event-fallback-image';
 
 const SITE = SITE_URL;
 
@@ -211,14 +213,11 @@ export default async function EventsPage({
                   className="object-cover"
                 />
               ) : (
-                <Image
-                  src="/library/paris.jpg"
-                  // Decorative illustration (RGAA 1.2, 27/09 audit): the
-                  // neighbouring heading would name it twice.
-                  alt=""
-                  fill
+                // The same illustration as the detail page: the venue photo,
+                // or a neutral panel for an online event (VIS-012).
+                <EventFallbackImage
+                  src={eventFallbackVisual(featured.format, L).src}
                   sizes="(max-width: 768px) 100vw, 620px"
-                  className="object-cover"
                 />
               )}
               <Badge
