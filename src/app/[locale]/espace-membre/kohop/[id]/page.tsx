@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import type { Id } from '@convex/_generated/dataModel';
 import { KOHOP_BOUNDS } from '@convex/lib/kohop';
-import { AuthGateLoading } from '@/components/auth/auth-gate';
+import { AuthGate, AuthGateLoading } from '@/components/auth/auth-gate';
 import { MemberPageHeader } from '@/components/member/page-header';
 import { Link } from '@/i18n/navigation';
 import { Button } from '@/components/ui/button';
@@ -26,7 +26,7 @@ import {
 } from '@/components/kohop/reviewer-picker';
 import { useKohopDates, useKohopError } from '@/components/kohop/use-kohop';
 
-export default function KohopAuthorFile() {
+function KohopAuthorFile() {
   const t = useTranslations('kohop');
   const dates = useKohopDates();
   const errorMessage = useKohopError();
@@ -245,5 +245,16 @@ export default function KohopAuthorFile() {
         </ol>
       </section>
     </div>
+  );
+}
+
+// Behind the shared guard, like every other private screen: a session whose
+// second factor is pending is sent to the code entry instead of reaching a
+// query the server refuses with TWO_FACTOR_REQUIRED (QA INT-101).
+export default function KohopAuthorFileRoute() {
+  return (
+    <AuthGate>
+      <KohopAuthorFile />
+    </AuthGate>
   );
 }
