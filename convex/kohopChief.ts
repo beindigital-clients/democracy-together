@@ -11,9 +11,14 @@ import {
   KOHOP_BOUNDS,
   KOHOP_DELAYS_MS,
   KOHOP_RECUSAL_REASONS,
+  KOHOP_EVENTS,
   KOHOP_STAGES,
   kohopAccessMode,
+  kohopDecisionKind,
+  kohopEventKind,
+  kohopLinkType,
   kohopReasonCode,
+  kohopRecommendation,
   eventsFor,
   positiveCount,
   presumptionOfAcceptance,
@@ -27,6 +32,7 @@ import {
 } from './lib/kohopAccess';
 import { inviteReviewer, replaceTitular } from './lib/kohopReviewing';
 import { latestReport } from './kohopOriginality';
+import { kohopCoAuthor, kohopLink, kohopTables } from './lib/tables/kohop';
 
 // KOHOP — the REVIEW CHIEF's side. Every function passes `requireReviewChief`
 // (the administrator included); a moderator or an editor without the function
@@ -126,11 +132,135 @@ export const queue = query({
  * The full file. This is the ONLY place where the link findings, their
  * sources, the declared relationships and the reviewers' e-mails are shown.
  */
+const CONTRIBUTION = kohopTables.kohopContributions.validator.fields;
+const REVIEWER = kohopTables.kohopReviewers.validator.fields;
+const LINK_CHECK = kohopTables.kohopLinkChecks.validator.fields;
+const VERSION = kohopTables.kohopVersions.validator.fields;
+const nullableString = v.union(v.string(), v.null());
+const nullableNumber = v.union(v.number(), v.null());
+
+const dossierValidator = v.object({
+  _id: v.id('kohopContributions'),
+  stage: CONTRIBUTION.stage,
+  lang: CONTRIBUTION.lang,
+  title: v.string(),
+  reviewedVersion: nullableNumber,
+  acceptedVersion: nullableNumber,
+  slug: nullableString,
+  scheduledFor: nullableNumber,
+  reviews: v.array(
+    v.object({
+      _id: v.id('kohopReviews'),
+      recommendation: kohopRecommendation,
+      analysis: v.string(),
+      noteToEditor: nullableString,
+      displayName: v.string(),
+      affiliation: nullableString,
+      version: v.number(),
+      submittedAt: v.number(),
+    }),
+  ),
+  positiveReviews: v.number(),
+  presumption: v.boolean(),
+  fields: CONTRIBUTION.fields,
+  keywords: v.array(v.string()),
+  coAuthors: v.array(kohopCoAuthor),
+  priorWorks: v.array(v.string()),
+  originalityDeclaration: v.string(),
+  charterVersion: nullableString,
+  charterAcceptedAt: nullableNumber,
+  licence: v.string(),
+  currentVersion: v.number(),
+  submittedVersion: nullableNumber,
+  submittedAt: nullableNumber,
+  revisionDueAt: nullableNumber,
+  proofDueAt: nullableNumber,
+  returnedDueAt: nullableNumber,
+  author: v.object({
+    _id: v.id('users'),
+    name: nullableString,
+    email: nullableString,
+    organization: v.union(
+      v.object({ name: v.string(), slug: v.string() }),
+      v.null(),
+    ),
+  }),
+  versions: v.array(
+    v.object({
+      version: v.number(),
+      kind: VERSION.kind,
+      title: v.string(),
+      standfirst: v.string(),
+      body: v.string(),
+      links: v.array(kohopLink),
+      wordCount: v.number(),
+      response: nullableString,
+      createdAt: v.number(),
+    }),
+  ),
+  reviewers: v.array(
+    v.object({
+      _id: v.id('kohopReviewers'),
+      slot: REVIEWER.slot,
+      source: REVIEWER.source,
+      name: v.string(),
+      email: nullableString,
+      affiliation: nullableString,
+      publicUrl: nullableString,
+      rationale: nullableString,
+      declaredRelationship: nullableString,
+      status: REVIEWER.status,
+      recusal: v.union(
+        v.object({
+          reason: v.union(...KOHOP_RECUSAL_REASONS.map((r) => v.literal(r))),
+          note: nullableString,
+          at: v.number(),
+        }),
+        v.null(),
+      ),
+      dueAt: nullableNumber,
+      linkChecks: v.array(
+        v.object({
+          level: LINK_CHECK.level,
+          origin: LINK_CHECK.origin,
+          failed: v.boolean(),
+          error: nullableString,
+          model: nullableString,
+          synthesis: nullableString,
+          synthesisError: nullableString,
+          checkedAt: v.number(),
+          findings: v.array(
+            v.object({
+              type: kohopLinkType,
+              detail: v.string(),
+              source: nullableString,
+              url: nullableString,
+            }),
+          ),
+        }),
+      ),
+    }),
+  ),
+  events: v.array(
+    v.object({ kind: kohopEventKind, at: v.number(), actor: nullableString }),
+  ),
+  decisions: v.array(
+    v.object({
+      kind: kohopDecisionKind,
+      reasonCode: v.union(kohopReasonCode, v.null()),
+      reason: v.string(),
+      at: v.number(),
+    }),
+  ),
+  chiefActions: v.array(v.union(...KOHOP_EVENTS.map((e) => v.literal(e)))),
+});
+
 export const dossier = query({
   // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
   // FON-001). A malformed one, or one from another table, must read as
   // "not found", not fail argument validation (same rule as getWorkspace).
   args: { contributionId: v.string() },
+  returns: v.union(dossierValidator, v.null()),
   handler: async (ctx, args) => {
     await requireReviewChief(ctx);
     const contributionId = ctx.db.normalizeId(

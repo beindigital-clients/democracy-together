@@ -17,9 +17,14 @@ import {
   KOHOP_ACTIVE_REVIEWER_STATUSES,
   KOHOP_BOUNDS,
   KOHOP_CHARTER_VERSION,
+  KOHOP_EVENTS,
   KOHOP_LICENCE,
   eventsFor,
+  kohopDecisionKind,
+  kohopEventKind,
   kohopLang,
+  kohopReasonCode,
+  kohopRecommendation,
   normalizeFields,
   type KohopEvent,
 } from './lib/kohop';
@@ -40,6 +45,7 @@ import {
   isDeclaredRelationship,
   linkLevel,
 } from './lib/kohopLinks';
+import { kohopCoAuthor, kohopLink, kohopTables } from './lib/tables/kohop';
 
 // KOHOP — the AUTHOR's side: draft, designation of the reviewers, submission,
 // withdrawal. Every guard is here, server-side; the screens only reflect what
@@ -399,11 +405,90 @@ export const listMine = query({
   },
 });
 
+const CONTRIBUTION = kohopTables.kohopContributions.validator.fields;
+const REVIEWER = kohopTables.kohopReviewers.validator.fields;
+const nullableString = v.union(v.string(), v.null());
+const nullableNumber = v.union(v.number(), v.null());
+
+const myContributionValidator = v.object({
+  _id: v.id('kohopContributions'),
+  stage: CONTRIBUTION.stage,
+  lang: CONTRIBUTION.lang,
+  title: v.string(),
+  fields: CONTRIBUTION.fields,
+  keywords: v.array(v.string()),
+  coAuthors: v.array(kohopCoAuthor),
+  priorWorks: v.array(v.string()),
+  originalityDeclaration: v.string(),
+  originalityDeclaredAt: nullableNumber,
+  charterAcceptedAt: nullableNumber,
+  licence: v.string(),
+  slug: nullableString,
+  currentVersion: v.number(),
+  submittedVersion: nullableNumber,
+  submittedAt: nullableNumber,
+  revisionDueAt: nullableNumber,
+  proofDueAt: nullableNumber,
+  returnedDueAt: nullableNumber,
+  version: v.union(
+    v.object({
+      version: v.number(),
+      standfirst: v.string(),
+      body: v.string(),
+      links: v.array(kohopLink),
+      wordCount: v.number(),
+    }),
+    v.null(),
+  ),
+  reviewers: v.array(
+    v.object({
+      _id: v.id('kohopReviewers'),
+      slot: REVIEWER.slot,
+      source: REVIEWER.source,
+      name: v.string(),
+      affiliation: nullableString,
+      status: REVIEWER.status,
+      dueAt: nullableNumber,
+    }),
+  ),
+  events: v.array(v.object({ kind: kohopEventKind, at: v.number() })),
+  lastDecision: v.union(
+    v.object({
+      kind: kohopDecisionKind,
+      reasonCode: v.union(kohopReasonCode, v.null()),
+      reason: v.string(),
+      at: v.number(),
+    }),
+    v.null(),
+  ),
+  authorActions: v.array(v.union(...KOHOP_EVENTS.map((e) => v.literal(e)))),
+  reviews: v.array(
+    v.object({
+      recommendation: kohopRecommendation,
+      analysis: v.string(),
+      displayName: v.string(),
+      affiliation: nullableString,
+      submittedAt: v.number(),
+    }),
+  ),
+  reviewedBody: nullableString,
+  acceptedBody: nullableString,
+  publishedAt: nullableNumber,
+  scheduledFor: nullableNumber,
+  reviewedVersion: nullableNumber,
+  response: v.string(),
+  revisionExtendedAt: nullableNumber,
+  revisable: v.boolean(),
+  editable: v.boolean(),
+  charterVersion: v.string(),
+});
+
 export const getMine = query({
   // `v.string()`, not `v.id(...)`: the identifier comes from the URL (QA
   // FON-001). A malformed one, or one from another table, must read as
   // "not found", not fail argument validation (same rule as getWorkspace).
   args: { contributionId: v.string() },
+  returns: v.union(myContributionValidator, v.null()),
   handler: async (ctx, args) => {
     // Someone else's file, or none: `null` — the screen shows "not found"
     // instead of an error page, and nothing says which of the two it is.
