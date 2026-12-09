@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { useMutation, useQuery } from 'convex/react';
+import { useAction, useMutation, useQuery } from 'convex/react';
+import { ConvexError } from 'convex/values';
 import { useTranslations } from 'next-intl';
 import { api } from '@convex/_generated/api';
 import { PDF_TAIL_BYTES, isCompletePdf } from '@convex/lib/fileCheck';
@@ -60,6 +61,12 @@ async function looksLikePdf(file: File): Promise<boolean> {
     return true; // browser without `Blob.arrayBuffer()`: let the server decide
   }
 }
+// The server's file refusal. A ConvexError carries its code in `data`, which
+// survives production, where the message is masked (QA FON-008).
+function isInvalidFile(err: unknown): boolean {
+  if (err instanceof ConvexError) return err.data === 'INVALID_FILE';
+  return err instanceof Error && /INVALID_FILE/.test(err.message);
+}
 const CURRENT_YEAR = new Date().getFullYear();
 
 // Idempotency key of ONE submission (QA FON-002), drawn when the form opens
@@ -85,7 +92,8 @@ export function PublicationSubmitForm() {
   const t = useTranslations('library');
   const me = useQuery(api.users.current);
   const generateUploadUrl = useMutation(api.publications.generateUploadUrl);
-  const submit = useMutation(api.publications.submitPublication);
+  // An action: the server reads the PDF's bytes before recording it (FON-008).
+  const submit = useAction(api.publications.submitPublication);
 
   const [type, setType] = useState<string>(PUB_TYPES[0]);
   const [theme, setTheme] = useState<string>(PUB_THEMES[0]);
@@ -286,7 +294,7 @@ export function PublicationSubmitForm() {
           ? t('submit.rateLimited')
           : err instanceof Error && err.message === UPLOAD_FAILED
             ? t('submit.errorFile')
-            : err instanceof Error && /INVALID_FILE/.test(err.message)
+            : isInvalidFile(err)
               ? t('submit.errorFileType')
               : t('submit.errorGeneric'),
       );

@@ -1,6 +1,7 @@
 // @vitest-environment edge-runtime
 import { describe, it, expect } from 'vitest';
 import { convexTest, type TestConvex } from 'convex-test';
+import { ConvexError } from 'convex/values';
 import type { WithoutSystemFields } from 'convex/server';
 import schema from './schema';
 import { api } from './_generated/api';
@@ -404,7 +405,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
 
     // anonymous refused (requireUser)
     await expect(
-      t.mutation(api.publications.submitPublication, SUBMIT),
+      t.action(api.publications.submitPublication, SUBMIT),
     ).rejects.toThrow();
 
     const memberId = await t.run((ctx) =>
@@ -412,7 +413,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
     );
     const asMember = t.withIdentity({ subject: `${memberId}|s` });
 
-    const { slug } = await asMember.mutation(
+    const { slug } = await asMember.action(
       api.publications.submitPublication,
       SUBMIT,
     );
@@ -439,25 +440,25 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
     const asMember = t.withIdentity({ subject: `${memberId}|s` });
 
     await expect(
-      asMember.mutation(api.publications.submitPublication, {
+      asMember.action(api.publications.submitPublication, {
         ...SUBMIT,
         title: 'x',
       }),
     ).rejects.toThrow();
     await expect(
-      asMember.mutation(api.publications.submitPublication, {
+      asMember.action(api.publications.submitPublication, {
         ...SUBMIT,
         abstract: 'court',
       }),
     ).rejects.toThrow();
     await expect(
-      asMember.mutation(api.publications.submitPublication, {
+      asMember.action(api.publications.submitPublication, {
         ...SUBMIT,
         authors: [{ name: '' }],
       }),
     ).rejects.toThrow();
     await expect(
-      asMember.mutation(api.publications.submitPublication, {
+      asMember.action(api.publications.submitPublication, {
         ...SUBMIT,
         year: 1800,
       }),
@@ -470,14 +471,8 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       ctx.db.insert('users', { role: 'membre', email: 'm@test.org' }),
     );
     const asMember = t.withIdentity({ subject: `${memberId}|s` });
-    const a = await asMember.mutation(
-      api.publications.submitPublication,
-      SUBMIT,
-    );
-    const b = await asMember.mutation(
-      api.publications.submitPublication,
-      SUBMIT,
-    );
+    const a = await asMember.action(api.publications.submitPublication, SUBMIT);
+    const b = await asMember.action(api.publications.submitPublication, SUBMIT);
     expect(a.slug).not.toBe(b.slug);
   });
 
@@ -517,7 +512,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
     function storePdf(t: TestConvex<typeof schema>, text: string) {
       return t.run((ctx) =>
         ctx.storage.store(
-          new Blob([`%PDF-1.7 ${text}`], { type: 'application/pdf' }),
+          new Blob([`%PDF-1.7 ${text}\n%%EOF`], { type: 'application/pdf' }),
         ),
       );
     }
@@ -527,8 +522,8 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       const fileId = await storePdf(t, 'v1');
       const click = { ...SUBMIT, fileId, submissionKey: 'form-open-1' };
       const [a, b] = await Promise.all([
-        as.mutation(api.publications.submitPublication, click),
-        as.mutation(api.publications.submitPublication, click),
+        as.action(api.publications.submitPublication, click),
+        as.action(api.publications.submitPublication, click),
       ]);
       expect(b).toEqual(a);
       expect(await pendingOf(t)).toHaveLength(1);
@@ -540,13 +535,13 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
 
     it('a corrected PDF resent under the same title is a new submission', async () => {
       const { t, as } = await withAi();
-      const first = await as.mutation(api.publications.submitPublication, {
+      const first = await as.action(api.publications.submitPublication, {
         ...SUBMIT,
         fileId: await storePdf(t, 'v1'),
         submissionKey: 'form-open-1',
       });
       const fixedFile = await storePdf(t, 'v2');
-      const second = await as.mutation(api.publications.submitPublication, {
+      const second = await as.action(api.publications.submitPublication, {
         ...SUBMIT,
         fileId: fixedFile,
         submissionKey: 'form-open-2',
@@ -563,17 +558,17 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
         ctx.db.insert('users', { role: 'membre', email: 'o@test.org' }),
       );
       const click = { ...SUBMIT, submissionKey: 'same-key' };
-      await as.mutation(api.publications.submitPublication, click);
+      await as.action(api.publications.submitPublication, click);
       await t
         .withIdentity({ subject: `${otherId}|s` })
-        .mutation(api.publications.submitPublication, click);
+        .action(api.publications.submitPublication, click);
       expect(await pendingOf(t)).toHaveLength(2);
     });
 
     it('rejects an oversized key', async () => {
       const { as } = await withAi();
       await expect(
-        as.mutation(api.publications.submitPublication, {
+        as.action(api.publications.submitPublication, {
           ...SUBMIT,
           submissionKey: 'k'.repeat(101),
         }),
@@ -590,7 +585,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
       ctx.db.insert('users', { role: 'membre', email: 'other@test.org' }),
     );
     const me = t.withIdentity({ subject: `${meId}|s` });
-    const { slug } = await me.mutation(
+    const { slug } = await me.action(
       api.publications.submitPublication,
       SUBMIT,
     );
@@ -617,7 +612,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
     await expect(
       t
         .withIdentity({ subject: `${visitorId}|s` })
-        .mutation(api.publications.submitPublication, SUBMIT),
+        .action(api.publications.submitPublication, SUBMIT),
     ).rejects.toThrow();
 
     // account without an explicit role (= visitor by default) -> refused too
@@ -627,7 +622,7 @@ describe('Dépôt de publication (F-32) — soumission membre', () => {
     await expect(
       t
         .withIdentity({ subject: `${noRoleId}|s` })
-        .mutation(api.publications.submitPublication, SUBMIT),
+        .action(api.publications.submitPublication, SUBMIT),
     ).rejects.toThrow();
   });
 });
@@ -647,7 +642,7 @@ describe('Modération de publication (F-32 / F-26)', () => {
     );
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, SUBMIT);
+      .action(api.publications.submitPublication, SUBMIT);
     return { t, memberId, modId, id };
   }
 
@@ -735,7 +730,7 @@ describe('Modération de publication — machine à états (issue #9)', () => {
     );
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, SUBMIT);
+      .action(api.publications.submitPublication, SUBMIT);
     return { t, asMod: t.withIdentity({ subject: `${modId}|s` }), id };
   }
 
@@ -954,10 +949,12 @@ describe('Dépôt de publication (F-32) — validation serveur du fichier', () =
     const { t, as } = await asMember();
     const fileId = await t.run((ctx) =>
       ctx.storage.store(
-        new Blob(['%PDF-1.4 contenu de test'], { type: 'application/pdf' }),
+        new Blob(['%PDF-1.4 contenu de test\n%%EOF'], {
+          type: 'application/pdf',
+        }),
       ),
     );
-    const { slug } = await as.mutation(api.publications.submitPublication, {
+    const { slug } = await as.action(api.publications.submitPublication, {
       ...SUBMIT,
       fileId,
       fileName: 'rapport.pdf',
@@ -977,12 +974,41 @@ describe('Dépôt de publication (F-32) — validation serveur du fichier', () =
       ctx.storage.store(new Blob([], { type: 'application/pdf' })),
     );
     await expect(
-      as.mutation(api.publications.submitPublication, {
+      as.action(api.publications.submitPublication, {
         ...SUBMIT,
         fileId,
         fileName: 'vide.pdf',
       }),
     ).rejects.toThrow('INVALID_FILE');
+    const all = await t.run((ctx) => ctx.db.query('publications').collect());
+    expect(all).toHaveLength(0);
+  });
+
+  // QA FON-008: a PDF reduced to its header (or cut short) passed the
+  // deposit — only the browser form and the AI review refused it. The
+  // server now reads the bytes at deposit time.
+  it('rejette un PDF réduit à son en-tête ou tronqué (FON-008)', async () => {
+    const { t, as } = await asMember();
+    for (const content of [
+      '%PDF-1.7',
+      '%PDF-1.7\n1 0 obj\n<< /Type /Catalog',
+    ]) {
+      const fileId = await t.run((ctx) =>
+        ctx.storage.store(new Blob([content], { type: 'application/pdf' })),
+      );
+      const err = await as
+        .action(api.publications.submitPublication, {
+          ...SUBMIT,
+          fileId,
+          fileName: 'rapport.pdf',
+        })
+        .then(
+          () => null,
+          (e: unknown) => e,
+        );
+      expect(err).toBeInstanceOf(ConvexError);
+      expect((err as ConvexError<string>).data).toBe('INVALID_FILE');
+    }
     const all = await t.run((ctx) => ctx.db.query('publications').collect());
     expect(all).toHaveLength(0);
   });
@@ -993,7 +1019,7 @@ describe('Dépôt de publication (F-32) — validation serveur du fichier', () =
       ctx.storage.store(new Blob([new Uint8Array(20 * 1024 * 1024 + 1)])),
     );
     await expect(
-      as.mutation(api.publications.submitPublication, {
+      as.action(api.publications.submitPublication, {
         ...SUBMIT,
         fileId,
         fileName: 'rapport.pdf',

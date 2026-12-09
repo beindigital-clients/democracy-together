@@ -687,7 +687,7 @@ describe('Déclenchement à la soumission', () => {
 
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, {
+      .action(api.publications.submitPublication, {
         title: 'Budgets participatifs en Europe',
         type: 'note',
         theme: 'transitions',
@@ -714,7 +714,7 @@ describe('Déclenchement à la soumission', () => {
 
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, {
+      .action(api.publications.submitPublication, {
         title: 'Budgets participatifs en Europe',
         type: 'note',
         theme: 'transitions',

@@ -182,7 +182,7 @@ describe('Parcours 1 — un dépôt conforme reste en file : l’IA donne un avi
       ],
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -279,7 +279,7 @@ describe('Parcours 2 — un signal bloquant retient le dépôt et appelle un hum
       ],
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -359,7 +359,7 @@ describe('Parcours 3 — un dépôt qui essaie de manipuler le relecteur', () =>
 
     // The payload: close the delimiters to write "outside" the data
     // zone, where the model reads its instructions.
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       {
         ...DEPOT,
@@ -468,7 +468,7 @@ describe('Parcours 5 — le dispositif au repos', () => {
       findings: allPass(),
     });
 
-    const { slug } = await membre.as.mutation(
+    const { slug } = await membre.as.action(
       api.publications.submitPublication,
       DEPOT,
     );
@@ -523,7 +523,7 @@ describe('Contrat de la requête envoyée à la passerelle', () => {
       findings: allPass(),
     });
 
-    await membre.as.mutation(api.publications.submitPublication, DEPOT);
+    await membre.as.action(api.publications.submitPublication, DEPOT);
     await t.finishAllScheduledFunctions(vi.runAllTimers);
 
     const [url, init] = fetchMock.mock.calls[0];

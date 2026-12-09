@@ -134,13 +134,13 @@ describe('Rate-limiting (sécurité, défense en profondeur)', () => {
       abstract: 'Un résumé suffisamment long pour la validation serveur.',
     };
     for (let i = 0; i < 10; i++) {
-      await asMember.mutation(api.publications.submitPublication, {
+      await asMember.action(api.publications.submitPublication, {
         ...base,
         title: `Publication numéro ${i}`,
       });
     }
     await expectRateLimited(
-      asMember.mutation(api.publications.submitPublication, {
+      asMember.action(api.publications.submitPublication, {
         ...base,
         title: 'Publication de trop',
       }),

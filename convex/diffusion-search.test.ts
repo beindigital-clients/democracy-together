@@ -113,7 +113,7 @@ describe('Recherche — insensible aux accents, via l’index', () => {
   it('un dépôt de membre est indexé à l’écriture… mais n’est JAMAIS trouvé avant publication', async () => {
     const t = convexTest(schema, modules);
     const m = await member(t);
-    await m.mutation(api.publications.submitPublication, {
+    await m.action(api.publications.submitPublication, {
       title: 'Écologie électorale et démocratie locale',
       type: 'note',
       theme: 'participation',

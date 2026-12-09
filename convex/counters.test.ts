@@ -92,7 +92,7 @@ describe('Compteurs — tenue à l’écriture (issue #8)', () => {
 
     const { id } = await t
       .withIdentity({ subject: `${memberId}|s` })
-      .mutation(api.publications.submitPublication, {
+      .action(api.publications.submitPublication, {
         title: 'Une soumission de test',
         type: 'rapport',
         theme: 'transitions',
