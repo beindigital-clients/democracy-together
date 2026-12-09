@@ -178,7 +178,8 @@
     "reopenDone": "أُعيد «{title}» إلى الدراسة. تم إشعار صاحب المشروع.",
     "reopenedOn": "أُعيد إلى الدراسة في {date}: كان قد {previous, select, selected {اختير} waitlisted {وُضع في قائمة الانتظار} other {لم يُختر}}.",
     "previousDecisionNote": "ملاحظة القرار السابق:",
-    "callTitleField": "عنوان الدعوة"
+    "callTitleField": "عنوان الدعوة",
+    "errWindowOrder": "يجب أن يأتي الإغلاق بعد الافتتاح."
   },
   "youthApply": {
     "sectionTitle": "الانضمام إلى فضاء الشباب",
@@ -1765,7 +1766,8 @@
     "toProcessWaiting": "{count, plural, =0 {لا شيء معلّق} one {واحد معلّق} two {اثنان معلّقان} few {# معلّقة} many {# معلّقاً} other {# معلّق}}",
     "toProcessOpen": "فتح القائمة",
     "toProcessLoading": "جارٍ التحميل…",
-    "accessDeniedBodyChief": "هذه الشاشة مخصصة لرؤساء المراجعة في مجلة KOHOP. للوصول إليها، اطلبوا هذه الصفة من أحد المديرين."
+    "accessDeniedBodyChief": "هذه الشاشة مخصصة لرؤساء المراجعة في مجلة KOHOP. للوصول إليها، اطلبوا هذه الصفة من أحد المديرين.",
+    "nlSendDisabledNoSubscribers": "يتعذّر الإرسال: لم يؤكّد أي مشترك اشتراكه بعد. يبقى إرسال الاختبار ممكنًا."
   },
   "news": {
     "eyebrow": "المستجدات",
@@ -1890,7 +1892,9 @@
     "adminRetry": "إعادة إرسال الفاشلة",
     "adminRetryStarted": "بدأت إعادة إرسال الرسائل الفاشلة لـ«{subject}».",
     "adminFailures": "أسباب الفشل",
-    "adminLoadMore": "عرض مزيد من المشتركين"
+    "adminLoadMore": "عرض مزيد من المشتركين",
+    "adminVariantSubject": "الموضوع ({lang})",
+    "adminVariantBody": "الرسالة ({lang})"
   },
   "cookies": {
     "ariaLabel": "إدارة ملفات تعريف الارتباط",
@@ -2227,7 +2231,8 @@
     "programme_TOO_MANY_STEPS": "عدد الخطوات كبير جدًا لهذا المسار.",
     "programme_NOT_ENROLLED": "سجّلوا في المسار أولًا.",
     "programme_NOT_COMPLETED": "لم يكتمل المسار بعد.",
-    "programme_RATE_LIMITED": "إجراءات كثيرة في وقت قصير. حاولوا بعد قليل."
+    "programme_RATE_LIMITED": "إجراءات كثيرة في وقت قصير. حاولوا بعد قليل.",
+    "fieldLength": "أدخل ما بين {min, number} و{max, number} حرفًا."
   },
   "site": {
     "skipToContent": "الانتقال إلى المحتوى",
@@ -2736,7 +2741,8 @@
     "seen": "شوهدت",
     "sent": "أُرسلت",
     "replyingToSelf": "ردّ على رسالتكم",
-    "lead": "محادثاتكم الخاصة مع أعضاء الشبكة."
+    "lead": "محادثاتكم الخاصة مع أعضاء الشبكة.",
+    "emptyPane": "ستظهر محادثاتك هنا."
   },
   "payments": {
     "loading": "جارٍ التحميل…",
@@ -3251,7 +3257,17 @@
     "reg_exported": "صُدّرت القائمة ({count} مسجَّلاً).",
     "reg_manage": "إدارة الفعاليات",
     "reg_lang": "اللغة",
-    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})"
+    "reg_unknown": "فعالية أُزيلت من الأجندة ({slug})",
+    "md_typeRefused": "صيغة مرفوضة: اختر صورة PNG أو JPEG أو WebP أو GIF، أو ملف PDF.",
+    "md_pickerEmpty": "لا تحتوي المكتبة الإعلامية على أي صورة بعد.",
+    "md_pickerEmptyLink": "إضافة صورة إلى المكتبة الإعلامية",
+    "md_libraryEmpty": "المكتبة الإعلامية فارغة. أضف أول وسيط بالنموذج أعلاه.",
+    "ev_unpublishTitle": "إلغاء نشر «{title}»؟",
+    "ev_unpublishBody": "تعود الفعالية إلى المسودة: لن تبقى صفحتها العامة متاحة.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {شخص واحد مسجّل} two {شخصان مسجّلان} few {# أشخاص مسجّلون} many {# شخصًا مسجّلًا} other {# شخص مسجّل}}: لن تبقى الصفحة العامة التي يعرفونها متاحة. للإعلان عن تأجيل أو إلغاء، استخدم بدلًا من ذلك «إلغاء الفعالية».",
+    "ev_unpublishCounting": "جارٍ التحقق من التسجيلات…",
+    "ev_endBeforeStart": "يجب أن تأتي النهاية بعد البداية.",
+    "listTooLong": "طويل جدًا: {items, number} مدخلًا على الأكثر، لا يتجاوز كل منها {length, number} حرفًا."
   },
   "accounts": {
     "suspendedSignIn": "هذا الحساب موقوف. إن كنتم تعتقدون أن في الأمر خطأً، تواصلوا مع أمانة Democracy Together.",
@@ -3301,7 +3317,6 @@
     "createDone": "تم إنشاء الحساب وأُرسلت رسالة الترحيب.",
     "createExisting": "كان هذا الحساب موجوداً: أُعيد إرسال رسالة الترحيب ولم يتغير الدور.",
     "createNoEmail": "تنبيه: لم يُضبط أي مزوّد بريد إلكتروني، لن تُرسل الرسالة.",
-    "createError": "فشل الإنشاء. تحققوا من العنوان.",
     "colStatus": "الحالة",
     "colActions": "الإجراءات",
     "statusActive": "نشط",
@@ -3340,7 +3355,9 @@
     "reset2faConfirmBody": "سيُزال جهازه ورموزه الاحتياطية. تحققوا من هويته عبر قناة أخرى قبل المتابعة: هذه هي طريقة استعادة الحساب.",
     "reset2faConfirm": "إعادة التعيين",
     "feedbackReset2fa": "أُعيد تعيين المصادقة الثنائية لـ {name}.",
-    "organizationLead": "انتماؤكم إلى منظمات الشبكة وأعضاؤها وبطاقتها في الدليل."
+    "organizationLead": "انتماؤكم إلى منظمات الشبكة وأعضاؤها وبطاقتها في الدليل.",
+    "createEmailRequired": "أدخل عنوان بريد إلكتروني.",
+    "createEmailInvalid": "عنوان البريد الإلكتروني هذا غير صالح."
   },
   "twoFactor": {
     "loading": "جارٍ التحميل…",

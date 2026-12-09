@@ -31,9 +31,14 @@ import {
   CheckGroup,
   StatusPill,
   statusTone,
+  programmeErrorCode,
   useDateFormat,
   useProgrammeError,
 } from '@/components/programmes/shared';
+import {
+  useFieldErrors,
+  type FieldErrors,
+} from '@/components/admin/field-errors';
 import {
   CallStatePill,
   CallWindowLine,
@@ -45,6 +50,19 @@ import { Checkbox } from '@/components/ui/checkbox';
 type AdminCall = FunctionReturnType<
   typeof api.projectCalls.adminListCalls
 >[number];
+
+// FIELD ERRORS (INT-105): an empty call came back as "Titre invalide." in a
+// banner, after a round trip. The server's bounds (`saveCall`) are checked
+// first, and a refusal code lands under its field.
+type CallField = 'title' | 'summary' | 'fund' | 'opens' | 'closes';
+const TITLE_MIN = 4;
+const SUMMARY_MIN = 20;
+const FIELD_BY_CODE: Partial<Record<string, CallField>> = {
+  INVALID_TITLE: 'title',
+  INVALID_SUMMARY: 'summary',
+  INVALID_FUND: 'fund',
+  INVALID_WINDOW: 'closes',
+};
 
 // Dated calls for projects (F-60) — moderator rank: drafting, publication,
 // evaluators, ranking and decisions.
@@ -480,6 +498,13 @@ function CallEditor({
   const save = useMutation(api.projectCalls.saveCall);
   const notify = useActionFeedback();
   const errorMessage = useProgrammeError();
+  const te = useTranslations('errors');
+  const {
+    errors: fieldErrors,
+    show: showErrors,
+    clear: clearError,
+    rootRef: formRef,
+  } = useFieldErrors<CallField>();
   const [timeZone, setTimeZone] = useState(call?.timeZone ?? 'Africa/Dakar');
   const [title, setTitle] = useState(call?.title ?? '');
   const [summary, setSummary] = useState(call?.summary ?? '');
@@ -502,6 +527,8 @@ function CallEditor({
   function editWindow(field: 'opens' | 'closes', value: string) {
     setWindowEdited(true);
     setWindow((w) => ({ ...w, [field]: value }));
+    clearError('opens');
+    clearError('closes');
   }
   const [amount, setAmount] = useState(call ? String(call.fundAmount) : '');
   const [currency, setCurrency] = useState(call?.fundCurrency ?? 'EUR');
@@ -533,8 +560,23 @@ function CallEditor({
     setError(null);
     const opensAt = zonedInputToUtc(opens, timeZone);
     const closesAt = zonedInputToUtc(closes, timeZone);
-    if (!Number.isFinite(opensAt) || !Number.isFinite(closesAt))
-      return setError(t('errWindow'));
+    const found: FieldErrors<CallField> = {};
+    const titleLength = title.trim().length;
+    const summaryLength = summary.trim().length;
+    if (titleLength < TITLE_MIN || titleLength > PROGRAMME_LIMITS.shortText)
+      found.title = te('fieldLength', {
+        min: TITLE_MIN,
+        max: PROGRAMME_LIMITS.shortText,
+      });
+    if (summaryLength < SUMMARY_MIN || summaryLength > FIELD_MAX.body)
+      found.summary = te('fieldLength', {
+        min: SUMMARY_MIN,
+        max: FIELD_MAX.body,
+      });
+    if (!Number.isFinite(opensAt)) found.opens = t('errWindow');
+    else if (!Number.isFinite(closesAt)) found.closes = t('errWindow');
+    else if (closesAt <= opensAt) found.closes = t('errWindowOrder');
+    if (showErrors(found)) return;
     setPending(true);
     try {
       await save({
@@ -566,7 +608,9 @@ function CallEditor({
       notify(t('callSaved', { title: title.trim() }));
       onDone();
     } catch (err) {
-      setError(errorMessage(err));
+      const field = FIELD_BY_CODE[programmeErrorCode(err)];
+      if (field) showErrors({ [field]: errorMessage(err) });
+      else setError(errorMessage(err));
     } finally {
       setPending(false);
     }
@@ -675,6 +719,7 @@ function CallEditor({
 
   return (
     <form
+      ref={formRef}
       onSubmit={onSubmit}
       noValidate
       className="mt-6 grid gap-4 rounded-md border border-accent-edge bg-surface p-5 sm:grid-cols-2"
@@ -689,8 +734,12 @@ function CallEditor({
         className="sm:col-span-2"
         required
         maxLength={PROGRAMME_LIMITS.shortText}
+        error={fieldErrors.title}
         value={title}
-        onChange={(e) => setTitle(e.target.value)}
+        onChange={(e) => {
+          setTitle(e.target.value);
+          clearError('title');
+        }}
       />
       <TextareaField
         label={t('callSummary')}
@@ -699,8 +748,12 @@ function CallEditor({
         rows={5}
         required
         maxLength={FIELD_MAX.body}
+        error={fieldErrors.summary}
         value={summary}
-        onChange={(e) => setSummary(e.target.value)}
+        onChange={(e) => {
+          setSummary(e.target.value);
+          clearError('summary');
+        }}
       />
       {/* Every IANA zone, the usual ones first: searchable by city. */}
       <ComboboxField
@@ -723,8 +776,12 @@ function CallEditor({
           id="call-fund"
           type="number"
           min={0}
+          error={fieldErrors.fund}
           value={amount}
-          onChange={(e) => setAmount(e.target.value)}
+          onChange={(e) => {
+            setAmount(e.target.value);
+            clearError('fund');
+          }}
         />
         <TextField
           label={t('fundCurrency')}
@@ -740,6 +797,7 @@ function CallEditor({
         type="datetime-local"
         required
         hint={t('inTimeZone', { tz: timeZone })}
+        error={fieldErrors.opens}
         value={opens}
         onChange={(e) => editWindow('opens', e.target.value)}
       />
@@ -749,6 +807,7 @@ function CallEditor({
         type="datetime-local"
         required
         hint={t('inTimeZone', { tz: timeZone })}
+        error={fieldErrors.closes}
         value={closes}
         onChange={(e) => editWindow('closes', e.target.value)}
       />

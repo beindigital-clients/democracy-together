@@ -178,7 +178,8 @@
     "reopenDone": "«{title}» vuelve a estar en estudio. Se ha notificado al solicitante.",
     "reopenedOn": "Devuelto a examen el {date}: había sido {previous, select, selected {seleccionado} waitlisted {puesto en lista de espera} other {no seleccionado}}.",
     "previousDecisionNote": "Nota de la decisión anterior:",
-    "callTitleField": "Título de la convocatoria"
+    "callTitleField": "Título de la convocatoria",
+    "errWindowOrder": "El cierre debe ser posterior a la apertura."
   },
   "youthApply": {
     "sectionTitle": "Unirse al hub joven",
@@ -1765,7 +1766,8 @@
     "toProcessWaiting": "{count, plural, =0 {Nada pendiente} one {# pendiente} other {# pendientes}}",
     "toProcessOpen": "Abrir la cola",
     "toProcessLoading": "Cargando…",
-    "accessDeniedBodyChief": "Esta pantalla está reservada a los jefes de revisión de la Revista KOHOP. Para acceder, solicite esta función a un administrador."
+    "accessDeniedBodyChief": "Esta pantalla está reservada a los jefes de revisión de la Revista KOHOP. Para acceder, solicite esta función a un administrador.",
+    "nlSendDisabledNoSubscribers": "No es posible enviar: ningún suscriptor ha confirmado todavía su suscripción. La prueba sigue siendo posible."
   },
   "news": {
     "eyebrow": "Actualidad",
@@ -1890,7 +1892,9 @@
     "adminRetry": "Reintentar los fallidos",
     "adminRetryStarted": "Reintento de los fallidos de «{subject}» iniciado.",
     "adminFailures": "Motivos de fallo",
-    "adminLoadMore": "Mostrar más suscriptores"
+    "adminLoadMore": "Mostrar más suscriptores",
+    "adminVariantSubject": "Asunto ({lang})",
+    "adminVariantBody": "Mensaje ({lang})"
   },
   "cookies": {
     "ariaLabel": "Gestión de cookies",
@@ -2227,7 +2231,8 @@
     "programme_TOO_MANY_STEPS": "Demasiadas etapas para este itinerario.",
     "programme_NOT_ENROLLED": "Inscríbase primero en el itinerario.",
     "programme_NOT_COMPLETED": "El itinerario aún no está completado.",
-    "programme_RATE_LIMITED": "Demasiadas acciones en poco tiempo. Inténtelo de nuevo en un momento."
+    "programme_RATE_LIMITED": "Demasiadas acciones en poco tiempo. Inténtelo de nuevo en un momento.",
+    "fieldLength": "Introduzca entre {min, number} y {max, number} caracteres."
   },
   "site": {
     "skipToContent": "Ir al contenido",
@@ -2736,7 +2741,8 @@
     "seen": "Visto",
     "sent": "Enviado",
     "replyingToSelf": "Respuesta a su mensaje",
-    "lead": "Sus conversaciones privadas con los miembros de la red."
+    "lead": "Sus conversaciones privadas con los miembros de la red.",
+    "emptyPane": "Sus conversaciones aparecerán aquí."
   },
   "payments": {
     "loading": "Cargando…",
@@ -3251,7 +3257,17 @@
     "reg_exported": "Lista exportada ({count} inscritos).",
     "reg_manage": "Gestionar los eventos",
     "reg_lang": "Idioma",
-    "reg_unknown": "Evento retirado de la agenda ({slug})"
+    "reg_unknown": "Evento retirado de la agenda ({slug})",
+    "md_typeRefused": "Formato no admitido: elija una imagen PNG, JPEG, WebP o GIF, o un PDF.",
+    "md_pickerEmpty": "La mediateca todavía no contiene ninguna imagen.",
+    "md_pickerEmptyLink": "Añadir una imagen a la mediateca",
+    "md_libraryEmpty": "La mediateca está vacía. Añada un primer medio con el formulario de arriba.",
+    "ev_unpublishTitle": "¿Despublicar «{title}»?",
+    "ev_unpublishBody": "El evento vuelve a borrador: su página pública dejará de estar disponible.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# persona está inscrita} other {# personas están inscritas}}: la página pública que conocen dejará de estar disponible. Para anunciar un aplazamiento o una anulación, use mejor «Cancelar el evento».",
+    "ev_unpublishCounting": "Comprobando las inscripciones…",
+    "ev_endBeforeStart": "El final debe ser posterior al inicio.",
+    "listTooLong": "Demasiado largo: {items, number} entradas como máximo, de {length, number} caracteres cada una como máximo."
   },
   "accounts": {
     "suspendedSignIn": "Esta cuenta está suspendida. Si cree que se trata de un error, póngase en contacto con la secretaría de Democracy Together.",
@@ -3301,7 +3317,6 @@
     "createDone": "Cuenta creada, correo de bienvenida enviado.",
     "createExisting": "Esta cuenta ya existía: correo de bienvenida reenviado, rol sin cambios.",
     "createNoEmail": "Atención: no hay ningún proveedor de correo configurado, el correo no se enviará.",
-    "createError": "La creación ha fallado. Compruebe la dirección.",
     "colStatus": "Estado",
     "colActions": "Acciones",
     "statusActive": "Activa",
@@ -3340,7 +3355,9 @@
     "reset2faConfirmBody": "Se retirarán su dispositivo y sus códigos de respaldo. Verifique su identidad por otro canal antes de continuar: es la vía para recuperar una cuenta.",
     "reset2faConfirm": "Restablecer",
     "feedbackReset2fa": "Autenticación en dos pasos de {name} restablecida.",
-    "organizationLead": "Su vinculación con las organizaciones de la red, sus miembros y su ficha en el directorio."
+    "organizationLead": "Su vinculación con las organizaciones de la red, sus miembros y su ficha en el directorio.",
+    "createEmailRequired": "Introduzca una dirección de correo electrónico.",
+    "createEmailInvalid": "Esta dirección de correo electrónico no es válida."
   },
   "twoFactor": {
     "loading": "Cargando…",

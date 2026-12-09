@@ -70,7 +70,12 @@ export function CallApplication({ slug }: { slug: string }) {
         </Link>
       </div>
       {!isMember(me?.role) ? (
-        <p className={`${CARD} mt-6 text-ink-soft`}>{t('gateBody')}</p>
+        <div className={`${CARD} mt-6`}>
+          <p className="text-ink-soft">{t('gateBody')}</p>
+          <Button asChild className="mt-3 min-h-11">
+            <Link href="/adhesion">{t('gateJoin')}</Link>
+          </Button>
+        </div>
       ) : application === undefined ? (
         <p className="mt-6 text-ink-soft">{t('loading')}</p>
       ) : application && application.status !== 'draft' ? (

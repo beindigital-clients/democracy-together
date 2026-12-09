@@ -21,6 +21,49 @@ import { Button } from '@/components/ui/button';
 //
 // Focus goes to the CANCEL button: on a dialog that guards against an
 // accidental gesture, confirming with the Enter key would be that gesture.
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function ancestorsOf(element: HTMLElement | null): HTMLElement[] {
+  const chain: HTMLElement[] = [];
+  let node = element?.parentElement ?? null;
+  while (node && node !== document.body) {
+    chain.push(node);
+    node = node.parentElement;
+  }
+  return chain;
+}
+
+// FOCUS RETURN AFTER THE DIALOG CLOSES (INT-103, pre-launch QA 09/12).
+//
+// The trigger gets focus back when it is still there. But a confirmed action
+// often removes it: the "Suspendre" button of a reason panel that closes on
+// success, the "Retirer" button of a row that leaves the table. Focusing a
+// detached node leaves focus on <body>, and a keyboard user is sent back to
+// the top of the page. Fallback: the first focusable element of the closest
+// ancestor still in the document — the row's next action, or the next row.
+function restoreFocus(trigger: HTMLElement | null, ancestors: HTMLElement[]) {
+  // The confirmed action already moved focus somewhere useful (a field that
+  // opens with `autoFocus`, like the next step of a deletion): keep it.
+  const current = document.activeElement;
+  if (current && current !== document.body && current.isConnected) return;
+  if (trigger && trigger !== document.body && trigger.isConnected) {
+    const disabled = (trigger as HTMLButtonElement).disabled === true;
+    if (!disabled) {
+      trigger.focus?.();
+      return;
+    }
+  }
+  for (const ancestor of ancestors) {
+    if (!ancestor.isConnected) continue;
+    const target = ancestor.querySelector<HTMLElement>(FOCUSABLE);
+    if (target) {
+      target.focus();
+      return;
+    }
+  }
+}
+
 export function ConfirmDialog({
   open,
   title,
@@ -59,11 +102,14 @@ export function ConfirmDialog({
   useEffect(() => {
     if (!open) return;
     const trigger = document.activeElement as HTMLElement | null;
+    // The trigger's ancestors, captured NOW: once the action is confirmed,
+    // the trigger itself is often gone (INT-103).
+    const ancestors = ancestorsOf(trigger);
     document.body.style.overflow = 'hidden';
     panelRef.current?.querySelector('button')?.focus();
     return () => {
       document.body.style.overflow = '';
-      trigger?.focus?.();
+      restoreFocus(trigger, ancestors);
     };
     // `monte` IS PART OF THE DEPENDENCIES, and it is not decorative: with the
     // portal, the first render produces nothing (`document` does not exist yet

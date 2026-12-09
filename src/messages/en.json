@@ -178,7 +178,8 @@
     "reopenDone": "“{title}” is under review again. The applicant has been notified.",
     "reopenedOn": "Put back under review on {date}: it had been {previous, select, selected {selected} waitlisted {put on the waiting list} other {declined}}.",
     "previousDecisionNote": "Note from the previous decision:",
-    "callTitleField": "Call title"
+    "callTitleField": "Call title",
+    "errWindowOrder": "The closing must come after the opening."
   },
   "youthApply": {
     "sectionTitle": "Join the youth hub",
@@ -1765,7 +1766,8 @@
     "toProcessWaiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
     "toProcessOpen": "Open the queue",
     "toProcessLoading": "Loading…",
-    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function."
+    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function.",
+    "nlSendDisabledNoSubscribers": "Sending is impossible: no subscriber has confirmed their subscription yet. You can still send a test."
   },
   "news": {
     "eyebrow": "News",
@@ -1890,7 +1892,9 @@
     "adminRetry": "Retry failures",
     "adminRetryStarted": "Retry of the failures of “{subject}” started.",
     "adminFailures": "Failure reasons",
-    "adminLoadMore": "Show more subscribers"
+    "adminLoadMore": "Show more subscribers",
+    "adminVariantSubject": "Subject ({lang})",
+    "adminVariantBody": "Message ({lang})"
   },
   "cookies": {
     "ariaLabel": "Cookie settings",
@@ -2227,7 +2231,8 @@
     "programme_TOO_MANY_STEPS": "Too many steps for this path.",
     "programme_NOT_ENROLLED": "Enrol in the path first.",
     "programme_NOT_COMPLETED": "The path is not completed yet.",
-    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment."
+    "programme_RATE_LIMITED": "Too many actions in a short time. Try again in a moment.",
+    "fieldLength": "Enter between {min, number} and {max, number} characters."
   },
   "site": {
     "skipToContent": "Skip to content",
@@ -2736,7 +2741,8 @@
     "seen": "Seen",
     "sent": "Sent",
     "replyingToSelf": "Replying to your message",
-    "lead": "Your private conversations with network members."
+    "lead": "Your private conversations with network members.",
+    "emptyPane": "Your conversations will appear here."
   },
   "payments": {
     "loading": "Loading…",
@@ -3251,7 +3257,17 @@
     "reg_exported": "List exported ({count} registrants).",
     "reg_manage": "Manage events",
     "reg_lang": "Language",
-    "reg_unknown": "Event removed from the agenda ({slug})"
+    "reg_unknown": "Event removed from the agenda ({slug})",
+    "md_typeRefused": "Format not accepted: choose a PNG, JPEG, WebP or GIF image, or a PDF.",
+    "md_pickerEmpty": "The media library does not contain any image yet.",
+    "md_pickerEmptyLink": "Add an image to the media library",
+    "md_libraryEmpty": "The media library is empty. Add a first item with the form above.",
+    "ev_unpublishTitle": "Unpublish “{title}”?",
+    "ev_unpublishBody": "The event goes back to draft: its public page will no longer be available.",
+    "ev_unpublishBodyRegistrants": "{count, plural, one {# person is registered} other {# people are registered}}: the public page they know will no longer be available. To announce a postponement or a cancellation, use “Cancel the event” instead.",
+    "ev_unpublishCounting": "Checking registrations…",
+    "ev_endBeforeStart": "The end must come after the start.",
+    "listTooLong": "Too long: at most {items, number} entries, of at most {length, number} characters each."
   },
   "accounts": {
     "suspendedSignIn": "This account is suspended. If you think this is a mistake, contact the Democracy Together secretariat.",
@@ -3301,7 +3317,6 @@
     "createDone": "Account created, welcome email sent.",
     "createExisting": "This account already existed: welcome email sent again, role unchanged.",
     "createNoEmail": "Warning: no email provider is configured, the email will not be sent.",
-    "createError": "Creation failed. Check the address.",
     "colStatus": "Status",
     "colActions": "Actions",
     "statusActive": "Active",
@@ -3340,7 +3355,9 @@
     "reset2faConfirmBody": "Their device and backup codes will be removed. Verify their identity through another channel before continuing: this is how an account is taken back.",
     "reset2faConfirm": "Reset",
     "feedbackReset2fa": "Two-factor authentication reset for {name}.",
-    "organizationLead": "Your affiliation with network organisations, their members and their directory entry."
+    "organizationLead": "Your affiliation with network organisations, their members and their directory entry.",
+    "createEmailRequired": "Enter an email address.",
+    "createEmailInvalid": "This email address is not valid."
   },
   "twoFactor": {
     "loading": "Loading…",
