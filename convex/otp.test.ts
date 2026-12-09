@@ -296,6 +296,47 @@ describe('Codes OTP — stockage en clair, réservé au développement', () => {
   );
 });
 
+// QA QC-003: with no email provider the code used to be written in clear to
+// the Convex logs, which anyone with dashboard access reads. Only the explicit
+// dev flag may print it.
+describe('Codes OTP — journaux sans fournisseur d’e-mail', () => {
+  const journalise = (spy: ReturnType<typeof vi.spyOn>) =>
+    spy.mock.calls.map((c) => c.map(String).join(' ')).join('\n');
+
+  it.each(PROVIDERS)(
+    '%s : sans AUTH_DEV_OTP, le code n’apparaît jamais dans les journaux',
+    async (_nom, provider) => {
+      const t = convexTest(schema, modules);
+      const spies = [
+        vi.spyOn(console, 'log').mockImplementation(() => {}),
+        vi.spyOn(console, 'info').mockImplementation(() => {}),
+        vi.spyOn(console, 'warn').mockImplementation(() => {}),
+        vi.spyOn(console, 'error').mockImplementation(() => {}),
+      ];
+
+      await envoiDe(provider)(
+        { identifier: 'membre@example.org', token: '482913' },
+        ctxDe(t),
+      );
+
+      for (const spy of spies) expect(journalise(spy)).not.toContain('482913');
+    },
+  );
+
+  it('sous AUTH_DEV_OTP, le code reste lisible dans les journaux de dev', async () => {
+    process.env.AUTH_DEV_OTP = 'true';
+    const t = convexTest(schema, modules);
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+    await envoiDe(emailOtpSignIn)(
+      { identifier: 'membre@example.org', token: '482913' },
+      ctxDe(t),
+    );
+
+    expect(journalise(spy)).toContain('482913');
+  });
+});
+
 describe('Codes OTP — relecture du dernier code (oracle de test)', () => {
   it('rend le DERNIER code émis pour une adresse', async () => {
     process.env.AUTH_DEV_OTP = 'true';
@@ -390,7 +431,8 @@ describe('Codes OTP — envoi réel', () => {
     // not call it in that case, otherwise no sign-in would be possible
     // on a brand-new dev deployment.
     const t = convexTest(schema, modules);
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+    // Without AUTH_DEV_OTP the notice carries no code (QA QC-003).
+    const log = vi.spyOn(console, 'warn').mockImplementation(() => {});
     const fetchMock = vi.fn(async () => new Response('{}', { status: 200 }));
     vi.stubGlobal('fetch', fetchMock);
 

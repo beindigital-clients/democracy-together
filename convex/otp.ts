@@ -97,7 +97,17 @@ function otpProvider(id: string, purpose: OtpPurpose) {
           await recipientLocale(ctx, email),
         );
       } else if (!hasProvider) {
-        console.log(`[DEV OTP] ${purpose} -> ${email} : ${code}`);
+        // The plaintext code goes to the logs only under the explicit dev
+        // flag (QA QC-003): Convex logs are readable by anyone with
+        // dashboard access, so a deployment without an email provider must
+        // never print a working sign-in code there.
+        if (process.env.AUTH_DEV_OTP === 'true') {
+          console.log(`[DEV OTP] ${purpose} -> ${email} : ${code}`);
+        } else {
+          console.warn(
+            `[OTP] ${purpose}: no email provider configured, code not delivered`,
+          );
+        }
       }
     },
   });
