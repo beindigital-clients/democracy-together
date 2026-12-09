@@ -130,10 +130,17 @@ function Gate({ children }: { children: ReactNode }) {
 
 // Back-office shell: handles authentication then the role gate
 // (moderator minimum). Child pages are only mounted for staff.
+//
+// `min-h-dvh` in every state (QA PERF-002): while the session and the data
+// load, the shell was one "Chargement…" line and the footer sat mid-screen,
+// then jumped when the content arrived (CLS up to 0.74). Reserving a full
+// viewport keeps the footer below the fold before and after.
 export function AdminShell({ children }: { children: ReactNode }) {
   return (
-    <AuthGate className="max-w-[1100px]">
-      <Gate>{children}</Gate>
-    </AuthGate>
+    <div className="min-h-dvh">
+      <AuthGate className="max-w-[1100px]">
+        <Gate>{children}</Gate>
+      </AuthGate>
+    </div>
   );
 }
