@@ -1991,7 +1991,8 @@
     "fullNotice": "Cet événement est complet : il ne reste plus de place.",
     "filterMonth": "Mois",
     "featuredBadge": "À la une",
-    "factTime": "Horaire"
+    "factTime": "Horaire",
+    "metaDescription": "{title}, le {date} ({place}). Un événement du réseau Democracy Together."
   },
   "calendar": {
     "title": "Calendrier des événements",

@@ -15,7 +15,12 @@ import {
 import { loadEvent } from '@/lib/contenus/load';
 import type { AgendaEvent } from '@/lib/contenus/agenda';
 import { VisioAccess } from '@/components/events/visio-access';
-import { eventJsonLd, jsonLdScript, hreflangFor } from '@/lib/seo';
+import {
+  clampDescription,
+  eventJsonLd,
+  jsonLdScript,
+  hreflangFor,
+} from '@/lib/seo';
 import { EventRegisterForm } from '@/components/events/event-register-form';
 import { ReminderForm } from '@/components/events/reminder-form';
 import type { Locale } from '@/i18n/routing';
@@ -55,12 +60,28 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const loc = resolveLocale(locale);
-  const L = getEventsLabels(loc);
   const detail = await loadEvent(slug, loc);
   if (!detail) return {};
+  const { event } = detail;
+  // Without a standfirst, the description is BUILT from the event (title,
+  // date, place) rather than borrowed from the list page: a borrowed
+  // description is the same on every such page (QA SEO-001).
+  const tAgenda = await getTranslations({ locale: loc, namespace: 'agenda' });
+  const description =
+    event.lead ??
+    tAgenda('metaDescription', {
+      title: event.title,
+      date: new Intl.DateTimeFormat(intlLocale(loc), {
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(Date.UTC(event.y, event.mo - 1, event.d)),
+      place: event.place,
+    });
   return {
-    title: detail.event.title,
-    description: detail.event.lead ?? L.hero.lead,
+    title: event.title,
+    description: clampDescription(description),
     alternates: {
       canonical: `${SITE}/${locale}/evenements/${slug}`,
       languages: hreflangFor(`evenements/${slug}`),
@@ -105,9 +126,7 @@ export default async function EventDetailPage({
     .slice(0, 3);
 
   // `Event` record (F-03, P1 no. 4 of the action plan). It reuses the
-  // DISPLAYED standfirst (`lead`), not the list page's one that
-  // `generateMetadata` serves as description: a record must describe the
-  // page it is on.
+  // DISPLAYED standfirst (`lead`): a record must describe the page it is on.
   const fiche = eventJsonLd({
     name: event.title,
     slug: event.slug,

@@ -1991,7 +1991,8 @@
     "fullNotice": "Este evento está esgotado: já não há lugares disponíveis.",
     "filterMonth": "Mês",
     "featuredBadge": "Em destaque",
-    "factTime": "Horário"
+    "factTime": "Horário",
+    "metaDescription": "{title}, a {date} ({place}). Um evento da rede Democracy Together."
   },
   "calendar": {
     "title": "Calendário de eventos",

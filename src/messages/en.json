@@ -1991,7 +1991,8 @@
     "fullNotice": "This event is fully booked: no places remain.",
     "filterMonth": "Month",
     "featuredBadge": "Featured",
-    "factTime": "Time"
+    "factTime": "Time",
+    "metaDescription": "{title}, on {date} ({place}). An event of the Democracy Together network."
   },
   "calendar": {
     "title": "Events calendar",

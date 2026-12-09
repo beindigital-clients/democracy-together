@@ -1991,7 +1991,8 @@
     "fullNotice": "هذه الفعالية مكتملة: لم تعد هناك أماكن متاحة.",
     "filterMonth": "الشهر",
     "featuredBadge": "في الواجهة",
-    "factTime": "التوقيت"
+    "factTime": "التوقيت",
+    "metaDescription": "{title}، بتاريخ {date} ({place}). فعالية من شبكة Democracy Together."
   },
   "calendar": {
     "title": "روزنامة الفعاليات",

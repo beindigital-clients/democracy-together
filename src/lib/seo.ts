@@ -85,6 +85,27 @@ export function alternatesFor(locale: string, path: string) {
   };
 }
 
+// Search engines cut a meta description at about 160 characters (QA SEO-003).
+export const META_DESCRIPTION_MAX = 160;
+
+/**
+ * Shortens a meta description built from data we do not control (an event
+ * title, a standfirst typed in the back office) to `max` characters. The cut
+ * lands on a word boundary and ends with an ellipsis, so the snippet never
+ * stops in the middle of a word.
+ */
+export function clampDescription(
+  text: string,
+  max: number = META_DESCRIPTION_MAX,
+): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const head = clean.slice(0, max - 1);
+  const space = head.lastIndexOf(' ');
+  const cut = space > max / 2 ? head.slice(0, space) : head;
+  return `${cut.replace(/[\s,;:.·–—-]+$/u, '')}…`;
+}
+
 /**
  * Identifier of the `Organization` node set by the layout, on every page.
  *
