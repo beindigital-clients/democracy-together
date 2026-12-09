@@ -8,8 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { isMember } from '@/lib/roles';
 import { intlLocale } from '@/i18n/locale';
 import { vocabulary } from '@/i18n/vocabulary';
-import { STATUS_BADGE } from '@/components/tribune/my-posts';
-import { Badge } from '@/components/ui/badge';
+import { StatusBadge } from '@/components/ui/status-badge';
 import { Button } from '@/components/ui/button';
 import { MemberPageHeader } from '@/components/member/page-header';
 
@@ -117,12 +116,9 @@ function Contributions() {
                         </span>
                       ) : null}
                     </div>
-                    <Badge
-                      variant={STATUS_BADGE[p.status]}
-                      className="shrink-0"
-                    >
+                    <StatusBadge circuit="tribune" status={p.status}>
                       {vocabulary(t, 'status_', p.status)}
-                    </Badge>
+                    </StatusBadge>
                   </li>
                 ))}
               </ul>
@@ -158,12 +154,9 @@ function Contributions() {
                         </span>
                       ) : null}
                     </div>
-                    <Badge
-                      variant={STATUS_BADGE[c.status]}
-                      className="shrink-0"
-                    >
+                    <StatusBadge circuit="tribune" status={c.status}>
                       {vocabulary(t, 'status_', c.status)}
-                    </Badge>
+                    </StatusBadge>
                   </li>
                 ))}
               </ul>
