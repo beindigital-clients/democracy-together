@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  getThemeSyntheses,
-  getThemeSynthesis,
-  THEME_SLUGS,
-} from './themes-content';
+import { getThemeSyntheses, THEME_SLUGS } from './themes-content';
 import { PUB_THEMES } from './publications';
 
 describe('Synthèses thématiques (F-36)', () => {
@@ -31,13 +27,6 @@ describe('Synthèses thématiques (F-36)', () => {
         expect(s.stance.every((p) => p.length > 40)).toBe(true);
       }
     }
-  });
-
-  it('résout un slug valide, renvoie null sinon', () => {
-    expect(getThemeSynthesis('fr', 'transitions')?.dimension).toBe('D4');
-    expect(getThemeSynthesis('en', 'crises')?.slug).toBe('crises');
-    expect(getThemeSynthesis('fr', 'inexistant')).toBeNull();
-    expect(getThemeSynthesis('fr', '')).toBeNull();
   });
 
   it('aucun terme banni dans le contenu (FR + EN)', () => {

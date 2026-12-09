@@ -23,13 +23,3 @@ export function getPartners(locale: Locale): PartnerCategory[] {
   const table = BY_LOCALE[locale];
   return PARTNER_SLUGS.map((s) => table[s]);
 }
-
-export function getPartner(
-  locale: Locale,
-  slug: string,
-): PartnerCategory | null {
-  const table = BY_LOCALE[locale];
-  return (PARTNER_SLUGS as readonly string[]).includes(slug)
-    ? table[slug as PartnerSlug]
-    : null;
-}

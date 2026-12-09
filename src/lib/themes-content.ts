@@ -30,13 +30,3 @@ export function getThemeSyntheses(locale: Locale): ThemeSynthesis[] {
   const table = BY_LOCALE[locale];
   return THEME_SLUGS.map((s) => table[s]);
 }
-
-export function getThemeSynthesis(
-  locale: Locale,
-  slug: string,
-): ThemeSynthesis | null {
-  const table = BY_LOCALE[locale];
-  return (THEME_SLUGS as readonly string[]).includes(slug)
-    ? table[slug as ThemeSlug]
-    : null;
-}

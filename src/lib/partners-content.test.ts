@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { getPartners, getPartner, PARTNER_SLUGS } from './partners-content';
+import { getPartners, PARTNER_SLUGS } from './partners-content';
 import frMessages from '../messages/fr.json';
 import enMessages from '../messages/en.json';
 
@@ -23,13 +23,6 @@ describe('Partenaires & soutiens (F-14)', () => {
         expect(c.gets.length).toBeGreaterThan(40);
       }
     }
-  });
-
-  it('résout un slug valide, renvoie null sinon', () => {
-    expect(getPartner('fr', 'institutions')?.slug).toBe('institutions');
-    expect(getPartner('en', 'medias')?.kicker).toBeTruthy();
-    expect(getPartner('fr', 'inexistant')).toBeNull();
-    expect(getPartner('fr', '')).toBeNull();
   });
 
   it('parité des clés i18n partners FR/EN', () => {
