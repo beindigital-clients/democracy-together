@@ -1762,7 +1762,8 @@
     "toProcessWaiting": "{count, plural, =0 {Rien en attente} one {# en attente} other {# en attente}}",
     "toProcessOpen": "Ouvrir la file",
     "toProcessLoading": "Chargement…",
-    "accessDeniedBodyChief": "Cet écran est réservé aux chefs de revue de la Revue KOHOP. Pour l'obtenir, demandez cette fonction à un administrateur."
+    "accessDeniedBodyChief": "Cet écran est réservé aux chefs de revue de la Revue KOHOP. Pour l'obtenir, demandez cette fonction à un administrateur.",
+    "nlSendDisabledNoSubscribers": "Envoi impossible : aucun abonné n'a encore confirmé son inscription. Le test reste possible."
   },
   "news": {
     "eyebrow": "Actualités",

@@ -1762,7 +1762,8 @@
     "toProcessWaiting": "{count, plural, =0 {Nothing waiting} one {# waiting} other {# waiting}}",
     "toProcessOpen": "Open the queue",
     "toProcessLoading": "Loading…",
-    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function."
+    "accessDeniedBodyChief": "This screen is reserved for review chiefs of the KOHOP Review. To get it, ask an administrator for this function.",
+    "nlSendDisabledNoSubscribers": "Sending is impossible: no subscriber has confirmed their subscription yet. You can still send a test."
   },
   "news": {
     "eyebrow": "News",

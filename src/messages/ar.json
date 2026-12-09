@@ -1762,7 +1762,8 @@
     "toProcessWaiting": "{count, plural, =0 {لا شيء معلّق} one {واحد معلّق} two {اثنان معلّقان} few {# معلّقة} many {# معلّقاً} other {# معلّق}}",
     "toProcessOpen": "فتح القائمة",
     "toProcessLoading": "جارٍ التحميل…",
-    "accessDeniedBodyChief": "هذه الشاشة مخصصة لرؤساء المراجعة في مجلة KOHOP. للوصول إليها، اطلبوا هذه الصفة من أحد المديرين."
+    "accessDeniedBodyChief": "هذه الشاشة مخصصة لرؤساء المراجعة في مجلة KOHOP. للوصول إليها، اطلبوا هذه الصفة من أحد المديرين.",
+    "nlSendDisabledNoSubscribers": "يتعذّر الإرسال: لم يؤكّد أي مشترك اشتراكه بعد. يبقى إرسال الاختبار ممكنًا."
   },
   "news": {
     "eyebrow": "المستجدات",

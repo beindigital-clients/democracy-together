@@ -1762,7 +1762,8 @@
     "toProcessWaiting": "{count, plural, =0 {Nada pendente} one {# pendente} other {# pendentes}}",
     "toProcessOpen": "Abrir a fila",
     "toProcessLoading": "A carregar…",
-    "accessDeniedBodyChief": "Este ecrã está reservado aos chefes de revisão da Revista KOHOP. Para aceder, peça esta função a um administrador."
+    "accessDeniedBodyChief": "Este ecrã está reservado aos chefes de revisão da Revista KOHOP. Para aceder, peça esta função a um administrador.",
+    "nlSendDisabledNoSubscribers": "Não é possível enviar: nenhum subscritor confirmou ainda a sua inscrição. O teste continua possível."
   },
   "news": {
     "eyebrow": "Atualidade",
