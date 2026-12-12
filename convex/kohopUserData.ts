@@ -5,6 +5,7 @@ import { KOHOP_PUBLIC_STAGES } from './lib/kohop';
 import { replaceTitular } from './lib/kohopReviewing';
 import { versionOf } from './lib/kohopAccess';
 import { dropSource } from './kohopIndex';
+import { drain } from './lib/drain';
 
 // KOHOP — DELETION AND EXPORT OF AN ACCOUNT'S DATA (D-14; GDPR art. 15, 17, 20).
 // Registered in `convex/lib/accountDeletion.ts` (`CHANTIER_USER_DATA_MODULES`).
@@ -48,42 +49,62 @@ export async function deleteSubordinates(
       /* already run */
     }
   }
-  for (const v of await ctx.db
-    .query('kohopVersions')
-    .withIndex('by_contribution_and_version', (q) => q.eq('contributionId', id))
-    .take(100)) {
-    await ctx.db.delete(v._id);
-  }
-  for (const r of await ctx.db
-    .query('kohopReviewers')
-    .withIndex('by_contribution', (q) => q.eq('contributionId', id))
-    .take(100)) {
-    for (const c of await ctx.db
-      .query('kohopLinkChecks')
-      .withIndex('by_reviewer', (q) => q.eq('reviewerId', r._id))
-      .take(100)) {
-      await ctx.db.delete(c._id);
-    }
-    await ctx.db.delete(r._id);
-  }
+  // Drained, not `.take(n)`: a child left behind would point at a deleted
+  // file (lib/drain.ts).
+  await drain(
+    (n) =>
+      ctx.db
+        .query('kohopVersions')
+        .withIndex('by_contribution_and_version', (q) =>
+          q.eq('contributionId', id),
+        )
+        .take(n),
+    (v) => ctx.db.delete(v._id),
+  );
+  await drain(
+    (n) =>
+      ctx.db
+        .query('kohopReviewers')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .take(n),
+    async (r) => {
+      await drain(
+        (m) =>
+          ctx.db
+            .query('kohopLinkChecks')
+            .withIndex('by_reviewer', (q) => q.eq('reviewerId', r._id))
+            .take(m),
+        (c) => ctx.db.delete(c._id),
+      );
+      await ctx.db.delete(r._id);
+    },
+  );
   for (const [table, index] of [
     ['kohopReviews', 'by_contribution'],
     ['kohopDecisions', 'by_contribution'],
     ['kohopEvents', 'by_contribution'],
     ['kohopSuggestions', 'by_contribution'],
+    ['kohopLinkChecks', 'by_contribution'],
   ] as const) {
-    const rows = await ctx.db
-      .query(table)
-      .withIndex(index, (q) => q.eq('contributionId', id))
-      .take(200);
-    for (const row of rows) await ctx.db.delete(row._id);
+    await drain(
+      (n) =>
+        ctx.db
+          .query(table)
+          .withIndex(index, (q) => q.eq('contributionId', id))
+          .take(n),
+      (row) => ctx.db.delete(row._id),
+    );
   }
-  for (const r of await ctx.db
-    .query('originalityReports')
-    .withIndex('by_contribution_and_version', (q) => q.eq('contributionId', id))
-    .take(100)) {
-    await ctx.db.delete(r._id);
-  }
+  await drain(
+    (n) =>
+      ctx.db
+        .query('originalityReports')
+        .withIndex('by_contribution_and_version', (q) =>
+          q.eq('contributionId', id),
+        )
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
   // The text's place in the originality index goes with it.
   await dropSource(ctx, 'kohop', id);
 }

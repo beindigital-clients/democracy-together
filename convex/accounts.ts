@@ -316,7 +316,7 @@ export const reactivateAccount = mutation({
  * more access, no more sign-in) and its sessions deleted; the
  * processing continues in batches in `runAccountDeletion`.
  */
-async function startDeletion(
+export async function startDeletion(
   ctx: MutationCtx,
   target: Doc<'users'>,
   via: 'admin' | 'self',

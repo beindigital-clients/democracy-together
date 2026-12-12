@@ -29,8 +29,8 @@ importers:
         specifier: ^0.41.3
         version: 0.41.3
       '@convex-dev/auth':
-        specifier: ^0.0.95
-        version: 0.0.95(@auth/core@0.41.3)(convex@1.46.0(react@19.2.7))(react@19.2.7)
+        specifier: ^0.0.98
+        version: 0.0.98(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-checkbox':
         specifier: ^1.3.11
         version: 1.3.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -74,8 +74,8 @@ importers:
         specifier: ^1.1.1
         version: 1.1.1(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       convex:
-        specifier: ^1.46.0
-        version: 1.46.0(react@19.2.7)
+        specifier: ^1.51.2
+        version: 1.51.2(react@19.2.7)
       d3-geo:
         specifier: ^3.1.2
         version: 3.1.2
@@ -166,7 +166,7 @@ importers:
         version: 6.1.1(@rolldown/plugin-babel@0.2.3(@babel/core@7.29.7)(@babel/runtime@7.29.14)(rolldown@1.2.19)(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0)))(vite@8.3.8(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.7.0)(tsx@4.22.4)(yaml@2.9.0))
       convex-test:
         specifier: ^0.0.71
-        version: 0.0.71(convex@1.46.0(react@19.2.7))
+        version: 0.0.71(convex@1.51.2(react@19.2.7))
       eslint:
         specifier: ^10.11.0
         version: 10.11.0(jiti@2.7.0)
@@ -338,8 +338,9 @@ packages:
   '@cacheable/utils@2.5.0':
     resolution: {integrity: sha512-buipgOVDkkPXNR5+xBpDw7Zk2n1EvU7qBJCNUcL7rhQ//kfpOXPAvQ511Os0vpLYJ1pZnvudNytkQt2hst3wqA==}
 
-  '@convex-dev/auth@0.0.95':
-    resolution: {integrity: sha512-LgUujfXRm7FcdYpTozjn0MHdVFxaxvZdWVFOQEkrL4AkY+k/8E8B4EFjJOG9S8Pq6QWfLJ8MCObeMJg0hAfKzA==}
+  '@convex-dev/auth@0.0.98':
+    resolution: {integrity: sha512-lcgZ0V7z6bcvqTFsXjFa/ZsZclanmltGBaJMJtcdp+x7VeFv7h3+CWE+JGv402C+71itMBkQXONZxBaMe/7ocQ==}
+    deprecated: 'This version of Convex Auth has known security vulnerabilities: GHSA-jrf4-9rqv-jq54, GHSA-8294-qrgq-r2pw, GHSA-v5f6-vr9p-5pr6, GHSA-2rvq-qw9x-f762, GHSA-m367-7cq4-92jj. Upgrade to 0.0.100 or later. Details: https://github.com/convex/convex-auth/security/advisories'
     hasBin: true
     peerDependencies:
       '@auth/core': ^0.41.1
@@ -2316,9 +2317,9 @@ packages:
     peerDependencies:
       convex: ^1.43.0
 
-  convex@1.46.0:
-    resolution: {integrity: sha512-dhBwDQTZDOhi5SUGAX17EWNehCdNq6/UFrSL0eLZuGfMkdsQbCVWVRZCzbZ5CF+/pgvoGxtApbEoTSipqL4JTw==}
-    engines: {node: '>=20.0.0', npm: '>=7.0.0'}
+  convex@1.51.2:
+    resolution: {integrity: sha512-FHTW+yxQ8NLTMmEup04gx1tQ+RXizHGmXETTT4w5zSAbrYixBIb3mw7rEFokTQSE/xp9JJbzNjJaAisGC9oxNw==}
+    engines: {node: '>=22.0.0', npm: '>=7.0.0'}
     hasBin: true
     peerDependencies:
       '@auth0/auth0-react': ^2.0.1
@@ -3616,12 +3617,12 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@convex-dev/auth@0.0.95(@auth/core@0.41.3)(convex@1.46.0(react@19.2.7))(react@19.2.7)':
+  '@convex-dev/auth@0.0.98(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@auth/core': 0.41.3
       '@oslojs/crypto': 1.0.1
       '@oslojs/encoding': 1.1.0
-      convex: 1.46.0(react@19.2.7)
+      convex: 1.51.2(react@19.2.7)
       cookie: 1.1.1
       is-network-error: 1.3.2
       jose: 5.10.0
@@ -5202,11 +5203,11 @@ snapshots:
 
   convert-source-map@2.0.0: {}
 
-  convex-test@0.0.71(convex@1.46.0(react@19.2.7)):
+  convex-test@0.0.71(convex@1.51.2(react@19.2.7)):
     dependencies:
-      convex: 1.46.0(react@19.2.7)
+      convex: 1.51.2(react@19.2.7)
 
-  convex@1.46.0(react@19.2.7):
+  convex@1.51.2(react@19.2.7):
     dependencies:
       esbuild: 0.27.0
       prettier: 3.9.9

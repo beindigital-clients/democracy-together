@@ -463,8 +463,13 @@ export const purgeExpiredPending = internalMutation({
     const now = Date.now();
     const expired = await ctx.db
       .query('newsletterSubscriptions')
+      // Lower bound: `undefined` sorts before every number in an index, so
+      // without it a pending entry with no deadline would be purged too.
       .withIndex('by_status_and_expiry', (q) =>
-        q.eq('status', 'pending').lt('confirmExpiresAt', now),
+        q
+          .eq('status', 'pending')
+          .gt('confirmExpiresAt', 0)
+          .lt('confirmExpiresAt', now),
       )
       .take(PURGE_BATCH);
     for (const s of expired) await ctx.db.delete(s._id);

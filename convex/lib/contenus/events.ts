@@ -1,6 +1,8 @@
 import { ConvexError } from 'convex/values';
 import type { MutationCtx, QueryCtx } from '../../_generated/server';
 import type { Doc } from '../../_generated/dataModel';
+import { COUNTER, bumpCounter } from '../counters';
+import { drain } from '../drain';
 
 // RULES FOR AN EVENT BEING OPEN — read from the table, never from the call.
 //
@@ -59,4 +61,43 @@ export async function isEventFull(
     .withIndex('by_event_and_email', (q) => q.eq('eventSlug', event.slug))
     .take(event.capacity);
   return regs.length >= event.capacity;
+}
+
+/**
+ * Erases an event with what hangs off it: registrations, reminders, and the
+ * link from its replays (the replays stay, as when a draft is removed). Used
+ * by the E2E cleanup and the QA purge (convex/qaSetup.ts), never by the back
+ * office, which only removes drafts without registrants.
+ */
+export async function deleteContentEventCascade(
+  ctx: MutationCtx,
+  event: Doc<'contentEvents'>,
+): Promise<void> {
+  const registrations = await drain(
+    (n) =>
+      ctx.db
+        .query('eventRegistrations')
+        .withIndex('by_event_and_email', (q) => q.eq('eventSlug', event.slug))
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
+  await bumpCounter(ctx, COUNTER.EVENT_REGISTRATIONS, -registrations);
+  await drain(
+    (n) =>
+      ctx.db
+        .query('eventReminders')
+        .withIndex('by_event_and_email', (q) => q.eq('eventSlug', event.slug))
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
+  // Patched out of the `by_eventId` index, so each page is a new one.
+  await drain(
+    (n) =>
+      ctx.db
+        .query('contentReplays')
+        .withIndex('by_eventId', (q) => q.eq('eventId', event._id))
+        .take(n),
+    (r) => ctx.db.patch(r._id, { eventId: undefined, eventSlug: undefined }),
+  );
+  await ctx.db.delete(event._id);
 }

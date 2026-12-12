@@ -208,6 +208,9 @@ export const AUDIT = {
   KOHOP_ORIGINALITY_CHECKED: 'kohop.originality_checked',
   KOHOP_EXTERNAL_INVITATION: 'kohop.external_invitation',
   KOHOP_DATA_DELETED: 'kohop.data_deleted',
+  // Clean-up of the QA campaign's data on the live backend (convex/qaSetup.ts),
+  // run from the CLI: one entry per batch, with what it removed.
+  QA_DATA_PURGED: 'qa.data_purged',
 } as const;
 
 export type AuditAction = (typeof AUDIT)[keyof typeof AUDIT];

@@ -1,12 +1,94 @@
 import { v } from 'convex/values';
 import { internalMutation } from './_generated/server';
 import type { MutationCtx, QueryCtx } from './_generated/server';
-import type { Id } from './_generated/dataModel';
+import type { Doc, Id } from './_generated/dataModel';
 
 // "Programmes" workstream (F-56 to F-60): an account's personal data —
 // export (right of access) and deletion (right to erasure). INTERNAL
 // functions, without `ctx.auth`: account deletion calls them,
 // after establishing itself who deletes what.
+
+async function deleteStorageQuietly(ctx: MutationCtx, id: Id<'_storage'>) {
+  try {
+    await ctx.storage.delete(id);
+  } catch {
+    // File already gone: deleting the document carries on.
+  }
+}
+
+// CASCADES shared by account deletion, the dev reset below and the QA purge
+// (convex/qaSetup.ts): one place knows what hangs off each row.
+
+/** An application with its attachments (files included) and evaluations. */
+export async function deleteProjectCallApplicationCascade(
+  ctx: MutationCtx,
+  application: Doc<'projectCallApplications'>,
+) {
+  for (const x of await ctx.db
+    .query('projectCallAttachments')
+    .withIndex('by_application', (q) => q.eq('applicationId', application._id))
+    .collect()) {
+    await deleteStorageQuietly(ctx, x.storageId);
+    await ctx.db.delete(x._id);
+  }
+  for (const e of await ctx.db
+    .query('projectEvaluations')
+    .withIndex('by_application', (q) => q.eq('applicationId', application._id))
+    .collect())
+    await ctx.db.delete(e._id);
+  await ctx.db.delete(application._id);
+}
+
+/** A call with its applications and evaluators. */
+export async function deleteProjectCallCascade(
+  ctx: MutationCtx,
+  call: Doc<'projectCalls'>,
+) {
+  for (const a of await ctx.db
+    .query('projectCallApplications')
+    .withIndex('by_call_and_status', (q) => q.eq('callId', call._id))
+    .collect())
+    await deleteProjectCallApplicationCascade(ctx, a);
+  for (const e of await ctx.db
+    .query('projectCallEvaluators')
+    .withIndex('by_call', (q) => q.eq('callId', call._id))
+    .collect())
+    await ctx.db.delete(e._id);
+  await ctx.db.delete(call._id);
+}
+
+/** A learning path with its enrolments, progress and steps. */
+export async function deleteLearningPathCascade(
+  ctx: MutationCtx,
+  path: Doc<'learningPaths'>,
+) {
+  for (const e of await ctx.db
+    .query('learningEnrollments')
+    .withIndex('by_path_and_user', (q) => q.eq('pathId', path._id))
+    .collect()) {
+    for (const r of await ctx.db
+      .query('learningProgress')
+      .withIndex('by_enrollment', (q) => q.eq('enrollmentId', e._id))
+      .collect())
+      await ctx.db.delete(r._id);
+    await ctx.db.delete(e._id);
+  }
+  for (const st of await ctx.db
+    .query('learningPathSteps')
+    .withIndex('by_path_and_order', (q) => q.eq('pathId', path._id))
+    .collect())
+    await ctx.db.delete(st._id);
+  await ctx.db.delete(path._id);
+}
+
+/** A toolbox resource with its file. */
+export async function deleteToolboxResourceCascade(
+  ctx: MutationCtx,
+  resource: Doc<'toolboxResources'>,
+) {
+  if (resource.fileId) await deleteStorageQuietly(ctx, resource.fileId);
+  await ctx.db.delete(resource._id);
+}
 
 async function pairsOf(ctx: QueryCtx, userId: Id<'users'>) {
   const asMentor = await ctx.db
@@ -204,21 +286,8 @@ export async function deleteUserDataProgrammes(
     .collect())
     await ctx.db.delete(p._id);
 
-  for (const a of await applicationsOf(ctx, userId)) {
-    for (const x of await ctx.db
-      .query('projectCallAttachments')
-      .withIndex('by_application', (q) => q.eq('applicationId', a._id))
-      .collect()) {
-      await ctx.storage.delete(x.storageId);
-      await ctx.db.delete(x._id);
-    }
-    for (const e of await ctx.db
-      .query('projectEvaluations')
-      .withIndex('by_application', (q) => q.eq('applicationId', a._id))
-      .collect())
-      await ctx.db.delete(e._id);
-    await ctx.db.delete(a._id);
-  }
+  for (const a of await applicationsOf(ctx, userId))
+    await deleteProjectCallApplicationCascade(ctx, a);
   for (const e of await ctx.db
     .query('projectEvaluations')
     .withIndex('by_evaluator', (q) => q.eq('evaluatorId', userId))
@@ -286,56 +355,16 @@ export const devResetProgrammes = internalMutation({
     // carries the run's marker.
     if (marker && marker.length >= 6) {
       for (const call of await ctx.db.query('projectCalls').collect()) {
-        if (!call.title.includes(marker)) continue;
-        for (const a of await ctx.db
-          .query('projectCallApplications')
-          .withIndex('by_call_and_status', (q) => q.eq('callId', call._id))
-          .collect()) {
-          for (const x of await ctx.db
-            .query('projectCallAttachments')
-            .withIndex('by_application', (q) => q.eq('applicationId', a._id))
-            .collect()) {
-            await ctx.storage.delete(x.storageId);
-            await ctx.db.delete(x._id);
-          }
-          for (const e of await ctx.db
-            .query('projectEvaluations')
-            .withIndex('by_application', (q) => q.eq('applicationId', a._id))
-            .collect())
-            await ctx.db.delete(e._id);
-          await ctx.db.delete(a._id);
-        }
-        for (const e of await ctx.db
-          .query('projectCallEvaluators')
-          .withIndex('by_call', (q) => q.eq('callId', call._id))
-          .collect())
-          await ctx.db.delete(e._id);
-        await ctx.db.delete(call._id);
+        if (call.title.includes(marker))
+          await deleteProjectCallCascade(ctx, call);
       }
       for (const path of await ctx.db.query('learningPaths').collect()) {
-        if (!path.title.includes(marker)) continue;
-        for (const e of await ctx.db
-          .query('learningEnrollments')
-          .withIndex('by_path_and_user', (q) => q.eq('pathId', path._id))
-          .collect()) {
-          for (const r of await ctx.db
-            .query('learningProgress')
-            .withIndex('by_enrollment', (q) => q.eq('enrollmentId', e._id))
-            .collect())
-            await ctx.db.delete(r._id);
-          await ctx.db.delete(e._id);
-        }
-        for (const s of await ctx.db
-          .query('learningPathSteps')
-          .withIndex('by_path_and_order', (q) => q.eq('pathId', path._id))
-          .collect())
-          await ctx.db.delete(s._id);
-        await ctx.db.delete(path._id);
+        if (path.title.includes(marker))
+          await deleteLearningPathCascade(ctx, path);
       }
       for (const r of await ctx.db.query('toolboxResources').collect()) {
-        if (!r.title.includes(marker)) continue;
-        if (r.fileId) await ctx.storage.delete(r.fileId);
-        await ctx.db.delete(r._id);
+        if (r.title.includes(marker))
+          await deleteToolboxResourceCascade(ctx, r);
       }
     }
     return n;

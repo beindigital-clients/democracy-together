@@ -686,10 +686,17 @@ export const purgeExpiredPending = internalMutation({
   args: {},
   returns: v.object({ deleted: v.number() }),
   handler: async (ctx) => {
+    // The lower bound matters: in a Convex index `undefined` sorts before
+    // every number, so `.lt(now)` alone also matched imported contacts whose
+    // invitation was never sent (no deadline yet) and deleted them — the
+    // incident of 2026-12-01. Only a link actually sent and expired qualifies.
     const expired = await ctx.db
       .query('cercleContacts')
       .withIndex('by_status_and_expiry', (q) =>
-        q.eq('status', 'pending').lt('confirmExpiresAt', Date.now()),
+        q
+          .eq('status', 'pending')
+          .gt('confirmExpiresAt', 0)
+          .lt('confirmExpiresAt', Date.now()),
       )
       .take(PURGE_BATCH);
     for (const c of expired) await ctx.db.delete(c._id);

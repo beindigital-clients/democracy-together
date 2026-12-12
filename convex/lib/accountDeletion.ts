@@ -15,6 +15,7 @@ import { deleteUserDataContenus } from './contenus/userData';
 import { deleteUserDataPaiements } from './payments/ledger';
 import { deleteUserDataDiffusion } from '../newsletter';
 import { cercleUserDataModule } from './cercleUserData';
+import { drain } from './drain';
 import {
   COUNTER,
   bumpCounter,
@@ -274,23 +275,28 @@ const organizationsModule: UserDataModule = {
 
 // --- Library -----------------------------------------------------------------
 
-async function deletePublicationCompletely(
+export async function deletePublicationCompletely(
   ctx: MutationCtx,
   pub: Doc<'publications'>,
 ) {
+  // Children are drained, never `.take(n)` then the parent: a row past the
+  // n-th would be left pointing at nothing (lib/drain.ts).
   if (pub.fileId) await deleteStorage(ctx, pub.fileId);
   const views = await ctx.db
     .query('publicationViews')
     .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
     .unique();
   if (views) await ctx.db.delete(views._id);
-  const translations = await ctx.db
-    .query('contentTranslations')
-    .withIndex('by_source', (q) =>
-      q.eq('sourceType', 'publication').eq('sourceId', pub._id),
-    )
-    .take(16);
-  for (const tr of translations) await ctx.db.delete(tr._id);
+  await drain(
+    (n) =>
+      ctx.db
+        .query('contentTranslations')
+        .withIndex('by_source', (q) =>
+          q.eq('sourceType', 'publication').eq('sourceId', pub._id),
+        )
+        .take(n),
+    (tr) => ctx.db.delete(tr._id),
+  );
   const extraction = await ctx.db
     .query('documentExtractions')
     .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
@@ -299,28 +305,42 @@ async function deletePublicationCompletely(
     for (const img of extraction.images ?? []) {
       await deleteStorage(ctx, img.storageId);
     }
-    const renditions = await ctx.db
-      .query('documentRenditions')
-      .withIndex('by_extraction', (q) => q.eq('extractionId', extraction._id))
-      .take(16);
-    for (const r of renditions) await ctx.db.delete(r._id);
+    await drain(
+      (n) =>
+        ctx.db
+          .query('documentRenditions')
+          .withIndex('by_extraction', (q) =>
+            q.eq('extractionId', extraction._id),
+          )
+          .take(n),
+      (r) => ctx.db.delete(r._id),
+    );
     await ctx.db.delete(extraction._id);
   }
-  const aiReviews = await ctx.db
-    .query('aiModerationReviews')
-    .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
-    .take(50);
-  for (const r of aiReviews) await ctx.db.delete(r._id);
-  const reviews = await ctx.db
-    .query('peerReviews')
-    .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
-    .take(50);
-  for (const r of reviews) await ctx.db.delete(r._id);
-  const assignments = await ctx.db
-    .query('peerReviewAssignments')
-    .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
-    .take(50);
-  for (const a of assignments) await ctx.db.delete(a._id);
+  await drain(
+    (n) =>
+      ctx.db
+        .query('aiModerationReviews')
+        .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
+  await drain(
+    (n) =>
+      ctx.db
+        .query('peerReviews')
+        .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
+  await drain(
+    (n) =>
+      ctx.db
+        .query('peerReviewAssignments')
+        .withIndex('by_publication', (q) => q.eq('publicationId', pub._id))
+        .take(n),
+    (a) => ctx.db.delete(a._id),
+  );
   await trackPublicationStatus(ctx, pub.status, null);
   await ctx.db.delete(pub._id);
 }
@@ -401,27 +421,39 @@ const peerReviewModule: UserDataModule = {
 
 // --- Tribune ----------------------------------------------------------------
 
-async function deleteTribunePost(ctx: MutationCtx, post: Doc<'tribunePosts'>) {
-  const comments = await ctx.db
-    .query('tribuneComments')
-    .withIndex('by_post', (q) => q.eq('postId', post._id))
-    .take(500);
-  for (const c of comments) {
-    await trackTribuneCommentStatus(ctx, c.status, null);
-    await ctx.db.delete(c._id);
-  }
-  const reactions = await ctx.db
-    .query('tribuneReactions')
-    .withIndex('by_post_and_user', (q) => q.eq('postId', post._id))
-    .take(1000);
-  for (const r of reactions) await ctx.db.delete(r._id);
-  const translations = await ctx.db
-    .query('contentTranslations')
-    .withIndex('by_source', (q) =>
-      q.eq('sourceType', 'tribunePost').eq('sourceId', post._id),
-    )
-    .take(16);
-  for (const tr of translations) await ctx.db.delete(tr._id);
+export async function deleteTribunePost(
+  ctx: MutationCtx,
+  post: Doc<'tribunePosts'>,
+) {
+  await drain(
+    (n) =>
+      ctx.db
+        .query('tribuneComments')
+        .withIndex('by_post', (q) => q.eq('postId', post._id))
+        .take(n),
+    async (c) => {
+      await trackTribuneCommentStatus(ctx, c.status, null);
+      await ctx.db.delete(c._id);
+    },
+  );
+  await drain(
+    (n) =>
+      ctx.db
+        .query('tribuneReactions')
+        .withIndex('by_post_and_user', (q) => q.eq('postId', post._id))
+        .take(n),
+    (r) => ctx.db.delete(r._id),
+  );
+  await drain(
+    (n) =>
+      ctx.db
+        .query('contentTranslations')
+        .withIndex('by_source', (q) =>
+          q.eq('sourceType', 'tribunePost').eq('sourceId', post._id),
+        )
+        .take(n),
+    (tr) => ctx.db.delete(tr._id),
+  );
   await trackTribunePostStatus(ctx, post.status, null);
   await ctx.db.delete(post._id);
 }
