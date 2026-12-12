@@ -218,10 +218,21 @@ const userByEmail = (t: T, email: string) =>
       .first(),
   );
 
+// What a human copies from the inventory: the ids of the marked rows that a
+// real account wrote, which the purge may only delete when listed.
+async function listedTestRows(t: T) {
+  const inv = await t.query(internal.qaSetup.inventoryQaData, {});
+  return inv.content
+    .filter((c) => c.reason === 'test-marker' && !c.authorIsQa)
+    .map((c) => c.id);
+}
+
 async function purgeToTheEnd(t: T) {
+  const testMarkerIds = await listedTestRows(t);
   vi.useFakeTimers();
   const first = await t.mutation(internal.qaSetup.purgeQaData, {
     confirm: 'PURGE-QA',
+    testMarkerIds,
   });
   await t.finishAllScheduledFunctions(vi.runAllTimers);
   return first;
@@ -300,6 +311,7 @@ describe('Purge des données QA', () => {
       t.mutation(internal.qaSetup.purgeQaData, {
         // @ts-expect-error -- the literal is the safety catch
         confirm: 'oui',
+        testMarkerIds: [],
       }),
     ).rejects.toThrow();
     expect(await userByEmail(t, qa('membre'))).not.toBeNull();
@@ -317,6 +329,7 @@ describe('Purge des données QA', () => {
     const result = await t.mutation(internal.qaSetup.purgeQaData, {
       confirm: 'PURGE-QA',
       dryRun: true,
+      testMarkerIds: await listedTestRows(t),
     });
     expect(result).toMatchObject({
       dryRun: true,
@@ -415,5 +428,58 @@ describe('Purge des données QA', () => {
     expect(titles.sort()).toEqual(
       ['QA-Étude réelle sur la qualité de l’air', 'Vraie étude'].sort(),
     );
+  });
+});
+
+describe('Purge des données QA : lignes [TEST] de vrais comptes', () => {
+  const snapshot = (t: T) =>
+    t.run(async (ctx) => ({
+      users: (await ctx.db.query('users').collect()).length,
+      publications: (await ctx.db.query('publications').collect()).length,
+      kohop: (await ctx.db.query('kohopContributions').collect()).length,
+      codes: (await ctx.db.query('devOtpCodes').collect()).length,
+      audit: (await ctx.db.query('auditLog').collect()).length,
+    }));
+
+  it('refuse toute la purge si le dépôt [TEST] d’un vrai compte n’est pas dans la liste', async () => {
+    const t = convexTest(schema, modules);
+    await seedWorld(t);
+    const before = await snapshot(t);
+    await expect(
+      t.mutation(internal.qaSetup.purgeQaData, {
+        confirm: 'PURGE-QA',
+        testMarkerIds: [],
+      }),
+    ).rejects.toThrow(/UNLISTED_TEST_ROWS/);
+    expect(await snapshot(t)).toEqual(before);
+  });
+
+  it('refuse toute la purge si un vrai compte a écrit un « [Test] » après l’inventaire', async () => {
+    const t = convexTest(schema, modules);
+    const w = await seedWorld(t);
+    const testMarkerIds = await listedTestRows(t);
+    await t.run((ctx) =>
+      ctx.db.insert('tribunePosts', {
+        authorUserId: w.realMember,
+        authorName: 'Awa',
+        theme: 'gouvernance',
+        format: 'court',
+        title: '[Test] Mon premier billet',
+        body: 'Un vrai billet, mal titré.',
+        status: 'published',
+        commentCount: 0,
+        createdAt: 0,
+      }),
+    );
+    const before = await snapshot(t);
+    await expect(
+      t.mutation(internal.qaSetup.purgeQaData, {
+        confirm: 'PURGE-QA',
+        testMarkerIds,
+      }),
+    ).rejects.toThrow(/UNLISTED_TEST_ROWS/);
+    expect(await snapshot(t)).toEqual(before);
+    const posts = await t.run((ctx) => ctx.db.query('tribunePosts').collect());
+    expect(posts.map((p) => p.title)).toContain('[Test] Mon premier billet');
   });
 });

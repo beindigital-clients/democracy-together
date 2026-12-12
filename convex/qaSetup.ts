@@ -403,8 +403,12 @@ async function deleteStorage(ctx: MutationCtx, id: Id<'_storage'>) {
 //
 // Run by hand from the CLI, after approval, in this order:
 //   npx convex run qaSetup:inventoryQaData '{}'
-//   npx convex run qaSetup:purgeQaData '{"confirm":"PURGE-QA","dryRun":true}'
-//   npx convex run qaSetup:purgeQaData '{"confirm":"PURGE-QA"}'
+//   npx convex run qaSetup:purgeQaData \
+//     '{"confirm":"PURGE-QA","dryRun":true,"testMarkerIds":[...]}'
+//   npx convex run qaSetup:purgeQaData \
+//     '{"confirm":"PURGE-QA","testMarkerIds":[...]}'
+// `testMarkerIds`: the `id` of each inventory `content` row with
+// `reason: "test-marker"` and `authorIsQa: false`, after a human checked it.
 // The purge removes exactly what the inventory lists:
 //  - the accounts of QA_PURGE_EMAILS (exact addresses, never a pattern) with
 //    everything they own, through the account-deletion registry
@@ -412,8 +416,9 @@ async function deleteStorage(ctx: MutationCtx, id: Id<'_storage'>) {
 //  - content whose title starts with "QA-", "[QA" or "[TEST]", in the tables
 //    of CONTENT_SOURCES, when a QA account wrote it or a QA seed created it.
 //    A "[TEST]" title is test content whoever wrote it (the KOHOP test deposit
-//    was made from a real account): it is listed with `authorIsQa: false` so a
-//    human sees it before the run. A "QA-" lookalike by a real author is listed
+//    was made from a real account): it is listed with `authorIsQa: false`,
+//    and goes only if its id is in `testMarkerIds`; any other such row aborts
+//    the whole run. A "QA-" lookalike by a real author is listed
 //    under `keptLookalikes` and never touched;
 //  - the QA seeds of this file (path, organisation, KOHOP file);
 //  - every row of `devOtpCodes`: plaintext sign-in codes, which production no
@@ -748,6 +753,11 @@ export const purgeQaData = internalMutation({
     // A literal, so that a bare `purgeQaData '{}'` fails validation.
     confirm: v.literal('PURGE-QA'),
     dryRun: v.optional(v.boolean()),
+    // The ids of the marked rows a NON-QA account wrote ("[TEST]" titles),
+    // copied by a human from the inventory. Only these may go: the selection
+    // is recomputed at run time, and a real member's "[Test] …" post written
+    // after the inventory must never be swept along.
+    testMarkerIds: v.array(v.string()),
   },
   returns: v.object({
     dryRun: v.boolean(),
@@ -759,12 +769,25 @@ export const purgeQaData = internalMutation({
     // False when a follow-up batch was scheduled (or in a dry run).
     done: v.boolean(),
   }),
-  handler: async (ctx, { dryRun }) => {
+  handler: async (ctx, { dryRun, testMarkerIds }) => {
     const accounts = (await qaUsers(ctx)).flatMap((a) =>
       a.user ? [a.user] : [],
     );
     const qaIds = new Set(accounts.map((u) => u._id));
     const { selected } = await selectQaContent(ctx, qaIds);
+    // A marked row by a real account that nobody approved: the whole call
+    // stops before deleting anything, so the inventory can be read again.
+    const approved = new Set(testMarkerIds);
+    const unlisted = selected.filter(
+      (c) => c.reason === 'test-marker' && !approved.has(c.id),
+    );
+    if (unlisted.length > 0) {
+      throw new ConvexError({
+        code: 'UNLISTED_TEST_ROWS',
+        message: `UNLISTED_TEST_ROWS: ${unlisted.length} marked row(s) by non-QA accounts are not in testMarkerIds`,
+        rows: unlisted.map(({ table, id, title }) => ({ table, id, title })),
+      });
+    }
     if (dryRun) {
       return {
         dryRun: true,
@@ -786,6 +809,7 @@ export const purgeQaData = internalMutation({
       if (!done) {
         await ctx.scheduler.runAfter(0, internal.qaSetup.purgeQaData, {
           confirm: 'PURGE-QA',
+          testMarkerIds,
         });
       }
       return { dryRun: false, ...counts, done };
