@@ -274,7 +274,7 @@ const organizationsModule: UserDataModule = {
 
 // --- Library -----------------------------------------------------------------
 
-async function deletePublicationCompletely(
+export async function deletePublicationCompletely(
   ctx: MutationCtx,
   pub: Doc<'publications'>,
 ) {
@@ -401,7 +401,10 @@ const peerReviewModule: UserDataModule = {
 
 // --- Tribune ----------------------------------------------------------------
 
-async function deleteTribunePost(ctx: MutationCtx, post: Doc<'tribunePosts'>) {
+export async function deleteTribunePost(
+  ctx: MutationCtx,
+  post: Doc<'tribunePosts'>,
+) {
   const comments = await ctx.db
     .query('tribuneComments')
     .withIndex('by_post', (q) => q.eq('postId', post._id))

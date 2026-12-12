@@ -1,12 +1,31 @@
 import { ConvexError, v } from 'convex/values';
-import type { Id } from './_generated/dataModel';
-import { internalMutation, type MutationCtx } from './_generated/server';
+import type { Doc, Id, TableNames } from './_generated/dataModel';
+import { internal } from './_generated/api';
+import { startDeletion } from './accounts';
+import {
+  internalMutation,
+  internalQuery,
+  type MutationCtx,
+  type QueryCtx,
+} from './_generated/server';
 import { DEFAULT_SETTINGS } from './lib/aiModeration';
 import { recordAudit } from './lib/audit';
 import { AUDIT } from './lib/auditActions';
 import { trackOrganizationStatus } from './lib/counters';
 import { countryTerms } from './lib/directory';
 import { deleteSubordinates } from './kohopUserData';
+import {
+  deleteLearningPathCascade,
+  deleteProjectCallApplicationCascade,
+  deleteProjectCallCascade,
+  deleteToolboxResourceCascade,
+} from './programmes';
+import {
+  collectUserData,
+  deletePublicationCompletely,
+  deleteTribunePost,
+} from './lib/accountDeletion';
+import { deleteContentEventCascade } from './lib/contenus/events';
 import {
   QA_KOHOP_TITLE,
   insertOriginalityDossier,
@@ -261,7 +280,7 @@ export const seedQaKohopDossier = internalMutation({
 });
 
 // The QA KOHOP files: authored by a QA account and carrying the fixed title.
-async function findQaKohopDossiers(ctx: MutationCtx) {
+async function findQaKohopDossiers(ctx: QueryCtx) {
   const qaUsers = [];
   for (const email of QA_EMAILS) {
     const user = await ctx.db
@@ -294,98 +313,83 @@ export const purgeQaSetupData = internalMutation({
     organizations: v.number(),
     kohopDossiers: v.number(),
   }),
-  handler: async (ctx) => {
-    let paths = 0;
-    const path = await ctx.db
-      .query('learningPaths')
-      .withIndex('by_slug', (q) => q.eq('slug', QA_PATH_SLUG))
-      .unique();
-    if (path) {
-      const enrollments = await ctx.db
-        .query('learningEnrollments')
-        .withIndex('by_path_and_user', (q) => q.eq('pathId', path._id))
-        .collect();
-      for (const e of enrollments) {
-        const progress = await ctx.db
-          .query('learningProgress')
-          .withIndex('by_enrollment', (q) => q.eq('enrollmentId', e._id))
-          .collect();
-        for (const p of progress) await ctx.db.delete(p._id);
-        await ctx.db.delete(e._id);
-      }
-      const steps = await ctx.db
-        .query('learningPathSteps')
-        .withIndex('by_path_and_order', (q) => q.eq('pathId', path._id))
-        .collect();
-      for (const s of steps) await ctx.db.delete(s._id);
-      await ctx.db.delete(path._id);
-      paths = 1;
-    }
-
-    let organizations = 0;
-    const org = await ctx.db
-      .query('organizations')
-      .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
-      .unique();
-    if (org) {
-      // A logo approved through a revision can be the same file as the
-      // organisation's logo, and the normal flows delete some files while
-      // keeping the row: delete each file once, and skip one already gone.
-      const files = new Set<Id<'_storage'>>();
-      const memberships = await ctx.db
-        .query('organizationMemberships')
-        .withIndex('by_org', (q) => q.eq('orgId', org._id))
-        .collect();
-      // Logo uploads have no index by organisation: read each member's own.
-      for (const m of memberships) {
-        const uploads = await ctx.db
-          .query('organizationLogoUploads')
-          .withIndex('by_uploader', (q) => q.eq('uploadedBy', m.userId))
-          .collect();
-        for (const u of uploads.filter((x) => x.orgId === org._id)) {
-          files.add(u.fileId);
-          await ctx.db.delete(u._id);
-        }
-        await ctx.db.delete(m._id);
-      }
-      const revisions = await ctx.db
-        .query('organizationRevisions')
-        .withIndex('by_org_and_status', (q) => q.eq('orgId', org._id))
-        .collect();
-      for (const r of revisions) {
-        if (r.logoFileId) files.add(r.logoFileId);
-        await ctx.db.delete(r._id);
-      }
-      const follows = await ctx.db
-        .query('orgFollows')
-        .withIndex('by_org', (q) => q.eq('orgId', org._id))
-        .collect();
-      for (const f of follows) await ctx.db.delete(f._id);
-      if (org.logoFileId) files.add(org.logoFileId);
-      for (const file of files) await deleteStorage(ctx, file);
-      const publications = await ctx.db
-        .query('publications')
-        .withIndex('by_organization_and_status', (q) =>
-          q.eq('organizationId', org._id),
-        )
-        .collect();
-      for (const p of publications) {
-        await ctx.db.patch(p._id, { organizationId: undefined });
-      }
-      await trackOrganizationStatus(ctx, org.status, null);
-      await ctx.db.delete(org._id);
-      organizations = 1;
-    }
-    const dossiers = await findQaKohopDossiers(ctx);
-    for (const file of dossiers) {
-      // Same removal as an account deletion: every attached row, a scheduled
-      // publication, and the text's place in the originality index.
-      await deleteSubordinates(ctx, file);
-      await ctx.db.delete(file._id);
-    }
-    return { paths, organizations, kohopDossiers: dossiers.length };
-  },
+  handler: async (ctx) => await purgeQaSeeds(ctx),
 });
+
+async function purgeQaSeeds(ctx: MutationCtx) {
+  let paths = 0;
+  const path = await ctx.db
+    .query('learningPaths')
+    .withIndex('by_slug', (q) => q.eq('slug', QA_PATH_SLUG))
+    .unique();
+  if (path) {
+    await deleteLearningPathCascade(ctx, path);
+    paths = 1;
+  }
+
+  let organizations = 0;
+  const org = await ctx.db
+    .query('organizations')
+    .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
+    .unique();
+  if (org) {
+    // A logo approved through a revision can be the same file as the
+    // organisation's logo, and the normal flows delete some files while
+    // keeping the row: delete each file once, and skip one already gone.
+    const files = new Set<Id<'_storage'>>();
+    const memberships = await ctx.db
+      .query('organizationMemberships')
+      .withIndex('by_org', (q) => q.eq('orgId', org._id))
+      .collect();
+    // Logo uploads have no index by organisation: read each member's own.
+    for (const m of memberships) {
+      const uploads = await ctx.db
+        .query('organizationLogoUploads')
+        .withIndex('by_uploader', (q) => q.eq('uploadedBy', m.userId))
+        .collect();
+      for (const u of uploads.filter((x) => x.orgId === org._id)) {
+        files.add(u.fileId);
+        await ctx.db.delete(u._id);
+      }
+      await ctx.db.delete(m._id);
+    }
+    const revisions = await ctx.db
+      .query('organizationRevisions')
+      .withIndex('by_org_and_status', (q) => q.eq('orgId', org._id))
+      .collect();
+    for (const r of revisions) {
+      if (r.logoFileId) files.add(r.logoFileId);
+      await ctx.db.delete(r._id);
+    }
+    const follows = await ctx.db
+      .query('orgFollows')
+      .withIndex('by_org', (q) => q.eq('orgId', org._id))
+      .collect();
+    for (const f of follows) await ctx.db.delete(f._id);
+    if (org.logoFileId) files.add(org.logoFileId);
+    for (const file of files) await deleteStorage(ctx, file);
+    const publications = await ctx.db
+      .query('publications')
+      .withIndex('by_organization_and_status', (q) =>
+        q.eq('organizationId', org._id),
+      )
+      .collect();
+    for (const p of publications) {
+      await ctx.db.patch(p._id, { organizationId: undefined });
+    }
+    await trackOrganizationStatus(ctx, org.status, null);
+    await ctx.db.delete(org._id);
+    organizations = 1;
+  }
+  const dossiers = await findQaKohopDossiers(ctx);
+  for (const file of dossiers) {
+    // Same removal as an account deletion: every attached row, a scheduled
+    // publication, and the text's place in the originality index.
+    await deleteSubordinates(ctx, file);
+    await ctx.db.delete(file._id);
+  }
+  return { paths, organizations, kohopDossiers: dossiers.length };
+}
 
 async function deleteStorage(ctx: MutationCtx, id: Id<'_storage'>) {
   try {
@@ -394,3 +398,436 @@ async function deleteStorage(ctx: MutationCtx, id: Id<'_storage'>) {
     // File already deleted by the normal flow: the purge carries on.
   }
 }
+
+// --- CLEAN-UP OF THE QA CAMPAIGN ON THE LIVE BACKEND ---------------------------
+//
+// Run by hand from the CLI, after approval, in this order:
+//   npx convex run qaSetup:inventoryQaData '{}'
+//   npx convex run qaSetup:purgeQaData '{"confirm":"PURGE-QA","dryRun":true}'
+//   npx convex run qaSetup:purgeQaData '{"confirm":"PURGE-QA"}'
+// The purge removes exactly what the inventory lists:
+//  - the accounts of QA_PURGE_EMAILS (exact addresses, never a pattern) with
+//    everything they own, through the account-deletion registry
+//    (lib/accountDeletion.ts) — the same path as a GDPR erasure;
+//  - content whose title starts with "QA-", "[QA" or "[TEST]", in the tables
+//    of CONTENT_SOURCES, when a QA account wrote it or a QA seed created it.
+//    A "[TEST]" title is test content whoever wrote it (the KOHOP test deposit
+//    was made from a real account): it is listed with `authorIsQa: false` so a
+//    human sees it before the run. A "QA-" lookalike by a real author is listed
+//    under `keptLookalikes` and never touched;
+//  - the QA seeds of this file (path, organisation, KOHOP file);
+//  - every row of `devOtpCodes`: plaintext sign-in codes, which production no
+//    longer uses.
+// Content goes BEFORE the accounts: account deletion keeps published texts
+// de-attributed, and once the author link is cut a QA text could no longer be
+// told apart from a real one.
+
+const QA_PURGE_EMAILS = [
+  ...QA_EMAILS,
+  'delivered+qa-nouveau@resend.dev',
+  'delivered+qa-adhesion@resend.dev',
+];
+const QA_MARKER = /^\s*(?:qa-|\[qa|\[test\])/i;
+const TEST_MARKER = /^\s*\[test\]/i;
+// Content rows per transaction: a KOHOP file or an event drags along up to a
+// few hundred attached rows, so the batch stays small.
+const CONTENT_BATCH = 25;
+const CODES_BATCH = 500;
+
+type ContentTable =
+  | 'publications'
+  | 'tribunePosts'
+  | 'projectProposals'
+  | 'kohopContributions'
+  | 'projectCalls'
+  | 'projectCallApplications'
+  | 'learningPaths'
+  | 'toolboxResources'
+  | 'contentEvents'
+  | 'contentNews'
+  | 'contentPress'
+  | 'contentReplays';
+
+type Title = string | Partial<Record<string, string>>;
+type Candidate = {
+  table: ContentTable;
+  id: string;
+  title: string;
+  author: Id<'users'> | undefined;
+  seed: boolean;
+};
+type Reason = 'qa-author' | 'seed' | 'test-marker';
+
+// The marked title, or null. Site content titles are per language: any
+// language carrying the marker counts.
+function markedTitle(title: Title): string | null {
+  const values = typeof title === 'string' ? [title] : Object.values(title);
+  return values.find((t): t is string => !!t && QA_MARKER.test(t)) ?? null;
+}
+
+async function scan<N extends ContentTable & TableNames>(
+  ctx: QueryCtx,
+  table: N,
+  read: (doc: Doc<N>) => {
+    title: Title;
+    author: Id<'users'> | undefined;
+    seed?: boolean;
+  },
+): Promise<Candidate[]> {
+  // Full scan: these tables have no index on the title, and they are
+  // editorial-sized (a few hundred rows).
+  const out: Candidate[] = [];
+  for await (const doc of ctx.db.query(table)) {
+    const row = read(doc);
+    const title = markedTitle(row.title);
+    if (title === null) continue;
+    out.push({
+      table,
+      id: doc._id,
+      title,
+      author: row.author,
+      seed: row.seed ?? false,
+    });
+  }
+  return out;
+}
+
+// Every marked row of the content tables. Authorship is the column each table
+// has: the author, the creator, or — for site content, which keeps no creator
+// — the last editor.
+async function markedContent(ctx: QueryCtx): Promise<Candidate[]> {
+  const byAuthor = (d: { title: Title; authorUserId?: Id<'users'> }) => ({
+    title: d.title,
+    author: d.authorUserId,
+  });
+  const byCreator = (d: { title: Title; createdBy?: Id<'users'> }) => ({
+    title: d.title,
+    author: d.createdBy,
+  });
+  const byEditor = (d: { title: Title; updatedBy?: Id<'users'> }) => ({
+    title: d.title,
+    author: d.updatedBy,
+  });
+  return [
+    ...(await scan(ctx, 'publications', byAuthor)),
+    ...(await scan(ctx, 'tribunePosts', byAuthor)),
+    ...(await scan(ctx, 'projectProposals', byAuthor)),
+    ...(await scan(ctx, 'kohopContributions', byAuthor)),
+    ...(await scan(ctx, 'projectCalls', byCreator)),
+    ...(await scan(ctx, 'projectCallApplications', (d) => ({
+      title: d.title,
+      author: d.userId,
+    }))),
+    ...(await scan(ctx, 'learningPaths', (d) => ({
+      ...byCreator(d),
+      seed: d.slug === QA_PATH_SLUG,
+    }))),
+    ...(await scan(ctx, 'toolboxResources', byCreator)),
+    ...(await scan(ctx, 'contentEvents', byEditor)),
+    ...(await scan(ctx, 'contentNews', byEditor)),
+    ...(await scan(ctx, 'contentPress', byEditor)),
+    ...(await scan(ctx, 'contentReplays', byEditor)),
+  ];
+}
+
+function reasonFor(c: Candidate, qaIds: Set<Id<'users'>>): Reason | null {
+  if (c.author && qaIds.has(c.author)) return 'qa-author';
+  if (c.seed) return 'seed';
+  if (TEST_MARKER.test(c.title)) return 'test-marker';
+  return null;
+}
+
+// The QA accounts, by exact address. Nothing else is ever selected.
+async function qaUsers(ctx: QueryCtx) {
+  const found: Array<{ email: string; user: Doc<'users'> | null }> = [];
+  for (const email of QA_PURGE_EMAILS) {
+    const user = await ctx.db
+      .query('users')
+      .withIndex('email', (q) => q.eq('email', email))
+      .first();
+    found.push({ email, user });
+  }
+  return found;
+}
+
+async function selectQaContent(ctx: QueryCtx, qaIds: Set<Id<'users'>>) {
+  const selected: Array<Candidate & { reason: Reason }> = [];
+  const lookalikes: Candidate[] = [];
+  for (const c of await markedContent(ctx)) {
+    const reason = reasonFor(c, qaIds);
+    if (reason) selected.push({ ...c, reason });
+    else lookalikes.push(c);
+  }
+  return { selected, lookalikes };
+}
+
+async function countDevOtpCodes(ctx: QueryCtx) {
+  let n = 0;
+  for await (const _ of ctx.db.query('devOtpCodes')) n++;
+  return n;
+}
+
+// Rows per deletion-registry module (one module per table or family of
+// tables): what the account deletion will erase or de-attribute.
+function rowCount(value: unknown): number {
+  if (Array.isArray(value)) return value.length;
+  if (value === null || value === undefined) return 0;
+  if (typeof value !== 'object') return 1;
+  const arrays = Object.values(value).filter(Array.isArray);
+  if (arrays.length === 0) return 1;
+  return arrays.reduce((sum, a) => sum + a.length, 0);
+}
+
+const reasonValidator = v.union(
+  v.literal('qa-author'),
+  v.literal('seed'),
+  v.literal('test-marker'),
+);
+
+export const inventoryQaData = internalQuery({
+  args: {},
+  returns: v.object({
+    users: v.array(
+      v.object({
+        email: v.string(),
+        found: v.boolean(),
+        userId: v.optional(v.id('users')),
+        role: v.optional(v.string()),
+        deletionInProgress: v.boolean(),
+        rows: v.record(v.string(), v.number()),
+      }),
+    ),
+    content: v.array(
+      v.object({
+        table: v.string(),
+        id: v.string(),
+        title: v.string(),
+        reason: reasonValidator,
+        authorIsQa: v.boolean(),
+      }),
+    ),
+    contentCounts: v.record(v.string(), v.number()),
+    keptLookalikes: v.array(v.object({ table: v.string(), title: v.string() })),
+    seeds: v.object({
+      learningPath: v.boolean(),
+      organization: v.boolean(),
+      kohopDossiers: v.number(),
+    }),
+    devOtpCodes: v.number(),
+  }),
+  handler: async (ctx) => {
+    const accounts = await qaUsers(ctx);
+    const qaIds = new Set(
+      accounts.flatMap((a) => (a.user ? [a.user._id] : [])),
+    );
+    const users = [];
+    for (const { email, user } of accounts) {
+      if (!user) {
+        const rows: Record<string, number> = {};
+        users.push({ email, found: false, deletionInProgress: false, rows });
+        continue;
+      }
+      const data = await collectUserData(ctx, user._id, {
+        email: user.email ?? null,
+      });
+      const rows: Record<string, number> = {};
+      for (const [key, value] of Object.entries(data)) {
+        const n = rowCount(value);
+        if (n > 0) rows[key] = n;
+      }
+      const deletion = await ctx.db
+        .query('accountDeletions')
+        .withIndex('by_user', (q) => q.eq('userId', user._id))
+        .first();
+      users.push({
+        email,
+        found: true,
+        userId: user._id,
+        ...(user.role ? { role: user.role } : {}),
+        deletionInProgress: deletion !== null,
+        rows,
+      });
+    }
+    const { selected, lookalikes } = await selectQaContent(ctx, qaIds);
+    const contentCounts: Record<string, number> = {};
+    for (const c of selected) {
+      contentCounts[c.table] = (contentCounts[c.table] ?? 0) + 1;
+    }
+    const path = await ctx.db
+      .query('learningPaths')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_PATH_SLUG))
+      .unique();
+    const org = await ctx.db
+      .query('organizations')
+      .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
+      .unique();
+    return {
+      users,
+      content: selected.map((c) => ({
+        table: c.table,
+        id: c.id,
+        title: c.title,
+        reason: c.reason,
+        authorIsQa: !!c.author && qaIds.has(c.author),
+      })),
+      contentCounts,
+      keptLookalikes: lookalikes.map((c) => ({
+        table: c.table,
+        title: c.title,
+      })),
+      seeds: {
+        learningPath: path !== null,
+        organization: org !== null,
+        kohopDossiers: (await findQaKohopDossiers(ctx)).length,
+      },
+      devOtpCodes: await countDevOtpCodes(ctx),
+    };
+  },
+});
+
+// Each table's own cascade, the one its normal deletion path uses.
+async function deleteContent(ctx: MutationCtx, c: Candidate) {
+  switch (c.table) {
+    case 'publications': {
+      const doc = await ctx.db.get(c.id as Id<'publications'>);
+      if (doc) await deletePublicationCompletely(ctx, doc);
+      return;
+    }
+    case 'tribunePosts': {
+      const doc = await ctx.db.get(c.id as Id<'tribunePosts'>);
+      if (doc) await deleteTribunePost(ctx, doc);
+      return;
+    }
+    case 'kohopContributions': {
+      const doc = await ctx.db.get(c.id as Id<'kohopContributions'>);
+      if (doc) {
+        await deleteSubordinates(ctx, doc);
+        await ctx.db.delete(doc._id);
+      }
+      return;
+    }
+    case 'projectCalls': {
+      const doc = await ctx.db.get(c.id as Id<'projectCalls'>);
+      if (doc) await deleteProjectCallCascade(ctx, doc);
+      return;
+    }
+    case 'projectCallApplications': {
+      const doc = await ctx.db.get(c.id as Id<'projectCallApplications'>);
+      if (doc) await deleteProjectCallApplicationCascade(ctx, doc);
+      return;
+    }
+    case 'learningPaths': {
+      const doc = await ctx.db.get(c.id as Id<'learningPaths'>);
+      if (doc) await deleteLearningPathCascade(ctx, doc);
+      return;
+    }
+    case 'toolboxResources': {
+      const doc = await ctx.db.get(c.id as Id<'toolboxResources'>);
+      if (doc) await deleteToolboxResourceCascade(ctx, doc);
+      return;
+    }
+    case 'contentEvents': {
+      const doc = await ctx.db.get(c.id as Id<'contentEvents'>);
+      if (doc) await deleteContentEventCascade(ctx, doc);
+      return;
+    }
+    // Nothing hangs off these rows: the back office deletes them the same way.
+    case 'projectProposals':
+    case 'contentNews':
+    case 'contentPress':
+    case 'contentReplays': {
+      const doc = await ctx.db.get(c.id as Id<typeof c.table>);
+      if (doc) await ctx.db.delete(doc._id);
+      return;
+    }
+  }
+}
+
+export const purgeQaData = internalMutation({
+  args: {
+    // A literal, so that a bare `purgeQaData '{}'` fails validation.
+    confirm: v.literal('PURGE-QA'),
+    dryRun: v.optional(v.boolean()),
+  },
+  returns: v.object({
+    dryRun: v.boolean(),
+    // In a dry run: what would go. Otherwise: what this batch removed (users:
+    // account deletions started; they run on in their own batches).
+    content: v.number(),
+    users: v.number(),
+    devOtpCodes: v.number(),
+    // False when a follow-up batch was scheduled (or in a dry run).
+    done: v.boolean(),
+  }),
+  handler: async (ctx, { dryRun }) => {
+    const accounts = (await qaUsers(ctx)).flatMap((a) =>
+      a.user ? [a.user] : [],
+    );
+    const qaIds = new Set(accounts.map((u) => u._id));
+    const { selected } = await selectQaContent(ctx, qaIds);
+    if (dryRun) {
+      return {
+        dryRun: true,
+        content: selected.length,
+        users: accounts.length,
+        devOtpCodes: await countDevOtpCodes(ctx),
+        done: false,
+      };
+    }
+    const report = async (
+      counts: { content: number; users: number; devOtpCodes: number },
+      done: boolean,
+      seeds?: Awaited<ReturnType<typeof purgeQaSeeds>>,
+    ) => {
+      await recordAudit(ctx, {
+        action: AUDIT.QA_DATA_PURGED,
+        metadata: { ...counts, ...(seeds ? { seeds } : {}), done },
+      });
+      if (!done) {
+        await ctx.scheduler.runAfter(0, internal.qaSetup.purgeQaData, {
+          confirm: 'PURGE-QA',
+        });
+      }
+      return { dryRun: false, ...counts, done };
+    };
+
+    // 1. Content, while its author link still tells QA from real.
+    const batch = selected.slice(0, CONTENT_BATCH);
+    for (const c of batch) await deleteContent(ctx, c);
+    if (selected.length > batch.length) {
+      return await report(
+        { content: batch.length, users: 0, devOtpCodes: 0 },
+        false,
+      );
+    }
+    // 2. The seeds that carry no marked title (the organisation).
+    const seeds = await purgeQaSeeds(ctx);
+    // 3. Every dev sign-in code.
+    const codes = await ctx.db.query('devOtpCodes').take(CODES_BATCH);
+    for (const code of codes) await ctx.db.delete(code._id);
+    if (codes.length === CODES_BATCH) {
+      return await report(
+        { content: batch.length, users: 0, devOtpCodes: codes.length },
+        false,
+        seeds,
+      );
+    }
+    // 4. The accounts, through the GDPR erasure path: suspended at once,
+    // then erased module by module in scheduled batches.
+    let started = 0;
+    for (const user of accounts) {
+      const running = await ctx.db
+        .query('accountDeletions')
+        .withIndex('by_user', (q) => q.eq('userId', user._id))
+        .first();
+      if (running) continue;
+      await startDeletion(ctx, user, 'admin', undefined);
+      started++;
+    }
+    return await report(
+      { content: batch.length, users: started, devOtpCodes: codes.length },
+      true,
+      seeds,
+    );
+  },
+});

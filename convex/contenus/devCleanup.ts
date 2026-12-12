@@ -1,5 +1,6 @@
 import { v } from 'convex/values';
 import { internalMutation } from '../_generated/server';
+import { deleteContentEventCascade } from '../lib/contenus/events';
 
 // DEV/TEST only (AUTH_DEV_OTP guard) — cleanup of content created by
 // the E2E specs `contenus-*.spec.ts`.
@@ -28,17 +29,7 @@ export const deleteE2eContent = internalMutation({
 
     for (const e of await ctx.db.query('contentEvents').take(1000)) {
       if (!mine(e.slug)) continue;
-      for (const r of await ctx.db
-        .query('eventRegistrations')
-        .withIndex('by_event_and_email', (q) => q.eq('eventSlug', e.slug))
-        .take(500))
-        await ctx.db.delete(r._id);
-      for (const r of await ctx.db
-        .query('eventReminders')
-        .withIndex('by_event_and_email', (q) => q.eq('eventSlug', e.slug))
-        .take(500))
-        await ctx.db.delete(r._id);
-      await ctx.db.delete(e._id);
+      await deleteContentEventCascade(ctx, e);
       deleted += 1;
     }
     for (const table of [
