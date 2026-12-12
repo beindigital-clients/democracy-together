@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -38,10 +39,7 @@ test('jeunes : toutes les sections du hub (F-40)', async ({ page }) => {
 
 test('jeunes : accès via la nav + version EN (F-03/F-40)', async ({ page }) => {
   await page.goto('/fr');
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: 'Jeunes', exact: true })
-    .click();
+  await (await lienDuMenu(page, 'Qui sommes-nous', 'Jeunes')).click();
   await expect(page).toHaveURL(/\/fr\/jeunes$/);
 
   await page.goto('/en/jeunes');

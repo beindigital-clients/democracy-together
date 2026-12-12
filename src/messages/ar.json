@@ -988,7 +988,11 @@
     "openMenu": "فتح القائمة",
     "closeMenu": "إغلاق القائمة",
     "menu": "القائمة",
-    "kohop": "مجلة KOHOP"
+    "kohop": "مجلة KOHOP",
+    "groupAbout": "تعرّف علينا",
+    "groupPublications": "المنشورات",
+    "groupNetworkLife": "حياة الشبكة",
+    "kohopTagline": "مساهمات يراجعها نظراء"
   },
   "auth": {
     "signIn": "تسجيل الدخول",

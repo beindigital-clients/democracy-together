@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -65,10 +66,7 @@ test('bibliothèque : accès via la nav « Bibliothèque » + version EN (F-03/F
 }) => {
   await page.goto('/fr');
   // The header entry: the footer also links to the library.
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: 'Bibliothèque', exact: true })
-    .click();
+  await (await lienDuMenu(page, 'Publications', 'Bibliothèque')).click();
   await expect(page).toHaveURL(/\/fr\/bibliotheque$/);
 
   // The old /analyses URL redirects to the library

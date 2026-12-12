@@ -11,22 +11,9 @@ import { MobileNav } from './mobile-nav';
 import { NavLinks } from './nav-links';
 import { SearchDialog } from './search-dialog';
 
-// Grouped in pairs, in the order of the home page: who we are (about, the
-// network of member think tanks — labelled "Le réseau" after its page, not
-// "Membres", which read as the people directory, QA INT-005), what the network produces (analyses, barometer), what is
-// happening (news, events), then the youth programme. "Actualités" used to
-// come third, between the members and the analyses, two entries away from
-// "Événements".
-const NAV = [
-  { href: '/a-propos', key: 'about' },
-  { href: '/le-reseau', key: 'network' },
-  { href: '/bibliotheque', key: 'analyses' },
-  { href: '/kohop', key: 'kohop', mark: 'kohop' },
-  { href: '/barometre', key: 'barometer' },
-  { href: '/actualites', key: 'news' },
-  { href: '/evenements', key: 'events' },
-  { href: '/jeunes', key: 'youth' },
-] as const;
+// The pages, their three sections and the KOHOP pill are defined in
+// `nav-links.tsx` (NAV_GROUPS, KOHOP_NAV), shared by the desktop nav and the
+// phone menu.
 
 // ASYNC COMPONENT, and this is the heart of the F-13 fix. The
 // authentication state is read HERE, at SERVER render, then passed to the
@@ -52,18 +39,26 @@ export async function SiteHeader() {
   // this `aria-label`. Hard-coded in French, it was announced as "accueil" by
   // an English screen reader — on EVERY page of the site (issue #34).
   const t = await getTranslations('nav');
+  const tKohop = await getTranslations('kohopPublic');
   const connecte = await isAuthenticatedNextjs();
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/70 print:hidden">
       {/* From xl the account label shows: tighter gaps keep the row inside
           the 1200px frame in the longest locales (fr, es). */}
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-6 px-4 sm:px-6 xl:gap-4">
-        <Link href="/" aria-label={t('homeLabel')} className="shrink-0">
+      {/* Below 400px the signed-in phone bar holds the logo, the KOHOP
+          "K", messages, notifications and the menu button: a smaller logo
+          and gap keep it inside a 320px screen. */}
+      <div className="mx-auto flex h-16 max-w-[1200px] items-center gap-3 px-4 min-[400px]:gap-6 sm:px-6 xl:gap-4">
+        <Link
+          href="/"
+          aria-label={t('homeLabel')}
+          className="shrink-0 max-[399px]:[&_img]:h-8"
+        >
           <Logo />
         </Link>
 
-        <NavLinks items={NAV} />
+        <NavLinks kohopLead={tKohop('listLead')} />
 
         <div className="ms-auto flex items-center gap-2">
           <div className="hidden items-center gap-2 min-[1120px]:flex">
@@ -79,7 +74,7 @@ export async function SiteHeader() {
             <AccountMenu connecteAuRendu={connecte} />
             <JoinButton connecteAuRendu={connecte} />
           </div>
-          <MobileNav items={NAV} connecteAuRendu={connecte} />
+          <MobileNav connecteAuRendu={connecte} />
         </div>
       </div>
     </header>

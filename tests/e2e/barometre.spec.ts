@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -54,10 +55,7 @@ test('baromètre : accès via la nav + version EN (F-03/F-30)', async ({
   page,
 }) => {
   await page.goto('/fr');
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: 'Baromètre', exact: true })
-    .click();
+  await (await lienDuMenu(page, 'Publications', 'Baromètre')).click();
   await expect(page).toHaveURL(/\/fr\/barometre$/);
 
   await page.goto('/en/barometre');

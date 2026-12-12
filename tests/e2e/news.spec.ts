@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 import { CODED_NEWS } from '../../convex/lib/contenus/coded/news';
 
 test.use({ locale: 'fr-FR' });
@@ -41,7 +42,7 @@ test('actualités : accessible depuis la nav, version EN (F-03/F-15)', async ({
   page,
 }) => {
   await page.goto('/fr');
-  await page.getByRole('link', { name: 'Actualités', exact: true }).click();
+  await (await lienDuMenu(page, 'Vie du réseau', 'Actualités')).click();
   await expect(page).toHaveURL(/\/fr\/actualites$/);
 
   const response = await page.goto('/en/actualites');

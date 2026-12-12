@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -23,7 +24,7 @@ test('à propos : sections + fondateurs (F-11 / F-12)', async ({ page }) => {
 
 test('à propos : accessible depuis la nav (F-04)', async ({ page }) => {
   await page.goto('/fr');
-  await page.getByRole('link', { name: 'À propos', exact: true }).click();
+  await (await lienDuMenu(page, 'Qui sommes-nous', 'À propos')).click();
   await expect(page).toHaveURL(/\/fr\/a-propos$/);
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });

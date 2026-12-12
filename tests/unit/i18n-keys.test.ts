@@ -55,8 +55,13 @@ const CLES_NON_LITTERALES = [
   // Per-screen tab title (RGAA 8.6): the key comes from `adminScreenKey`,
   // which only returns keys from that same `ADMIN_NAV_GROUPS` table.
   'src/components/admin/admin-shell.tsx -> t(key)',
+  // Header menu: both calls iterate over `NAV_GROUPS` (nav-links.tsx),
+  // closed and written in this repo; `tests/unit/header-nav-groups.test.tsx`
+  // checks that each of its keys, sections and pages, exists in every locale.
+  'src/components/layout/mobile-nav.tsx -> t(group.key)',
   'src/components/layout/mobile-nav.tsx -> t(item.key)',
-  'src/components/layout/nav-links.tsx -> t(key)',
+  'src/components/layout/nav-links.tsx -> t(group.key)',
+  'src/components/layout/nav-links.tsx -> t(item.key)',
 ];
 
 type Site = { file: string; line: number; label: string };

@@ -988,7 +988,11 @@
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
     "menu": "Menu",
-    "kohop": "Revue KOHOP"
+    "kohop": "Revue KOHOP",
+    "groupAbout": "Qui sommes-nous",
+    "groupPublications": "Publications",
+    "groupNetworkLife": "Vie du réseau",
+    "kohopTagline": "Contributions relues par les pairs"
   },
   "auth": {
     "signIn": "Connexion",

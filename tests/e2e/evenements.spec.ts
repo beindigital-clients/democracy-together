@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
 
@@ -111,10 +112,7 @@ test('événements : accès via la nav + version EN (F-03/F-23)', async ({
   page,
 }) => {
   await page.goto('/fr');
-  await page
-    .getByRole('banner')
-    .getByRole('link', { name: 'Événements', exact: true })
-    .click();
+  await (await lienDuMenu(page, 'Vie du réseau', 'Événements')).click();
   await expect(page).toHaveURL(/\/fr\/evenements$/);
 
   await page.goto('/en/evenements');
