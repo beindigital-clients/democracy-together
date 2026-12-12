@@ -578,3 +578,73 @@ describe('Inventaire des données QA : ce que les cascades emportent', () => {
     expect(inv.nonQaRowsAffected).toBe(5);
   });
 });
+
+describe('Purge des données QA : aucune ligne orpheline', () => {
+  it('emporte toutes les lignes dépendantes, même au-delà d’une page de lecture', async () => {
+    const t = convexTest(schema, modules);
+    const w = await seedWorld(t);
+    const MANY = 620;
+    await t.run(async (ctx) => {
+      for (let i = 0; i < MANY; i++) {
+        await ctx.db.insert('eventRegistrations', {
+          eventSlug: 'qa-evenement',
+          name: `Inscrit ${i}`,
+          email: `inscrit-${i}@example.org`,
+          createdAt: 0,
+        });
+      }
+      const post = await ctx.db.insert('tribunePosts', {
+        authorUserId: w.qaMember,
+        authorName: 'Compte QA',
+        theme: 'gouvernance',
+        format: 'court',
+        title: 'QA-Billet très commenté',
+        body: 'Billet de recette.',
+        status: 'published',
+        commentCount: MANY,
+        createdAt: 0,
+      });
+      for (let i = 0; i < MANY; i++) {
+        await ctx.db.insert('tribuneComments', {
+          postId: post,
+          authorUserId: w.qaEditor,
+          authorName: 'QA',
+          body: `Commentaire ${i}`,
+          status: 'published',
+          createdAt: 0,
+        });
+      }
+      for (let i = 0; i < 1100; i++) {
+        await ctx.db.insert('tribuneReactions', {
+          postId: post,
+          userId: w.qaEditor,
+          createdAt: i,
+        });
+      }
+      const dossier = (await ctx.db.query('kohopContributions').collect()).find(
+        (k) => k.title === 'QA-Texte KOHOP',
+      )!;
+      for (let i = 0; i < 250; i++) {
+        await ctx.db.insert('kohopEvents', {
+          contributionId: dossier._id,
+          kind: 'draft_saved',
+          at: i,
+        });
+      }
+    });
+    await purgeToTheEnd(t);
+    const left = await t.run(async (ctx) => ({
+      registrations: (await ctx.db.query('eventRegistrations').collect())
+        .length,
+      comments: (await ctx.db.query('tribuneComments').collect()).length,
+      reactions: (await ctx.db.query('tribuneReactions').collect()).length,
+      kohopEvents: (await ctx.db.query('kohopEvents').collect()).length,
+    }));
+    expect(left).toEqual({
+      registrations: 0,
+      comments: 0,
+      reactions: 0,
+      kohopEvents: 0,
+    });
+  });
+});
