@@ -1040,6 +1040,71 @@ async function accountCrossImpact(
   return tally.result();
 }
 
+// --- Points a human checks before the run -------------------------------------
+
+// The deletion of a QA admin throws LAST_ADMIN when no other active
+// administrator remains (accounts.assertNotLastActiveAdmin).
+async function nonQaActiveAdminExists(
+  ctx: QueryCtx,
+  qaIds: Set<Id<'users'>>,
+): Promise<boolean> {
+  const admins = await ctx.db
+    .query('users')
+    .withIndex('by_role', (q) => q.eq('role', 'admin'))
+    .take(100);
+  return admins.some((a) => a.suspendedAt === undefined && !qaIds.has(a._id));
+}
+
+// A QA account reviewing a real KOHOP file: the account deletion keeps the
+// reviewer row, anonymised, in a file that stays.
+async function qaReviewersOnRealDossiers(
+  ctx: QueryCtx,
+  qaIds: Set<Id<'users'>>,
+  selectedIds: Set<string>,
+) {
+  const out: Array<{ title: string; reviewerEmail: string }> = [];
+  for (const userId of qaIds) {
+    for (const r of await ctx.db
+      .query('kohopReviewers')
+      .withIndex('by_user', (q) => q.eq('userId', userId))
+      .collect()) {
+      if (selectedIds.has(r.contributionId)) continue;
+      const file = await ctx.db.get(r.contributionId);
+      if (!file || qaIds.has(file.authorUserId)) continue;
+      out.push({ title: file.title, reviewerEmail: r.email ?? '' });
+    }
+  }
+  return out;
+}
+
+// Published texts of QA accounts WITHOUT a marker: not selected, so the
+// account deletion keeps them online, de-attributed.
+async function qaPublishedWithoutMarker(
+  ctx: QueryCtx,
+  qaIds: Set<Id<'users'>>,
+) {
+  const out: Array<{ table: string; title: string }> = [];
+  for (const userId of qaIds) {
+    for (const p of await ctx.db
+      .query('publications')
+      .withIndex('by_author', (q) => q.eq('authorUserId', userId))
+      .collect()) {
+      if (p.status === 'published' && markedTitle(p.title) === null) {
+        out.push({ table: 'publications', title: p.title });
+      }
+    }
+    for (const k of await ctx.db
+      .query('kohopContributions')
+      .withIndex('by_author', (q) => q.eq('authorUserId', userId))
+      .collect()) {
+      if (k.stage === 'published' && markedTitle(k.title) === null) {
+        out.push({ table: 'kohopContributions', title: k.title });
+      }
+    }
+  }
+  return out;
+}
+
 const reasonValidator = v.union(
   v.literal('qa-author'),
   v.literal('seed'),
@@ -1085,6 +1150,16 @@ export const inventoryQaData = internalQuery({
     // Every row of a non-QA account the run removes or detaches: dependents
     // of the content, of the seed organisation, and of the QA accounts.
     nonQaRowsAffected: v.number(),
+    // False: the deletion of the QA admin would fail (LAST_ADMIN).
+    nonQaActiveAdminExists: v.boolean(),
+    // Reviewer rows of QA accounts in real KOHOP files: kept, anonymised.
+    qaReviewersOnRealDossiers: v.array(
+      v.object({ title: v.string(), reviewerEmail: v.string() }),
+    ),
+    // Published QA texts without a marker: kept online, de-attributed.
+    qaPublishedWithoutMarker: v.array(
+      v.object({ table: v.string(), title: v.string() }),
+    ),
   }),
   handler: async (ctx) => {
     const accounts = await qaUsers(ctx);
@@ -1187,6 +1262,13 @@ export const inventoryQaData = internalQuery({
       },
       devOtpCodes: await countDevOtpCodes(ctx),
       nonQaRowsAffected,
+      nonQaActiveAdminExists: await nonQaActiveAdminExists(ctx, qaIds),
+      qaReviewersOnRealDossiers: await qaReviewersOnRealDossiers(
+        ctx,
+        qaIds,
+        selectedIds,
+      ),
+      qaPublishedWithoutMarker: await qaPublishedWithoutMarker(ctx, qaIds),
     };
   },
 });

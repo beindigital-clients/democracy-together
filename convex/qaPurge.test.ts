@@ -648,3 +648,53 @@ describe('Purge des données QA : aucune ligne orpheline', () => {
     });
   });
 });
+
+describe('Inventaire des données QA : points à vérifier avant la purge', () => {
+  it('signale l’administrateur restant, les relectures QA de vrais dossiers et les publications QA sans marqueur', async () => {
+    const t = convexTest(schema, modules);
+    const w = await seedWorld(t);
+    await t.run(async (ctx) => {
+      const real = await ctx.db.insert('kohopContributions', {
+        ...kohop,
+        authorUserId: w.realMember,
+        title: 'Vrai dossier en relecture',
+      });
+      await ctx.db.insert('kohopReviewers', {
+        contributionId: real,
+        slot: 'substitute',
+        source: 'external',
+        name: 'Compte QA',
+        email: qa('membre'),
+        userId: w.qaMember,
+        status: 'declined',
+        flags: [],
+        remindersSent: 0,
+        createdAt: 0,
+        updatedAt: 0,
+      });
+      await ctx.db.insert('publications', {
+        ...publication,
+        title: 'Étude publiée sans marqueur',
+        slug: 'etude-sans-marqueur',
+        status: 'published',
+        authorUserId: w.qaMember,
+      });
+    });
+    const inv = await t.query(internal.qaSetup.inventoryQaData, {});
+    expect(inv.nonQaActiveAdminExists).toBe(true);
+    expect(inv.qaReviewersOnRealDossiers).toEqual([
+      { title: 'Vrai dossier en relecture', reviewerEmail: qa('membre') },
+    ]);
+    expect(inv.qaPublishedWithoutMarker).toEqual([
+      { table: 'publications', title: 'Étude publiée sans marqueur' },
+    ]);
+  });
+
+  it('signale qu’aucun vrai administrateur actif ne reste', async () => {
+    const t = convexTest(schema, modules);
+    const w = await seedWorld(t);
+    await t.run((ctx) => ctx.db.patch(w.realAdmin, { suspendedAt: 1 }));
+    const inv = await t.query(internal.qaSetup.inventoryQaData, {});
+    expect(inv.nonQaActiveAdminExists).toBe(false);
+  });
+});
