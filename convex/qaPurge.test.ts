@@ -483,3 +483,98 @@ describe('Purge des données QA : lignes [TEST] de vrais comptes', () => {
     expect(posts.map((p) => p.title)).toContain('[Test] Mon premier billet');
   });
 });
+
+describe('Inventaire des données QA : ce que les cascades emportent', () => {
+  it('compte, par élément, les lignes dépendantes et celles de vrais comptes', async () => {
+    const t = convexTest(schema, modules);
+    const w = await seedWorld(t);
+    await t.run(async (ctx) => {
+      // A marked QA post: a real member commented and reacted.
+      const marked = await ctx.db.insert('tribunePosts', {
+        authorUserId: w.qaMember,
+        authorName: 'Compte QA',
+        theme: 'gouvernance',
+        format: 'court',
+        title: 'QA-Billet commenté',
+        body: 'Billet de recette.',
+        status: 'published',
+        commentCount: 1,
+        createdAt: 0,
+      });
+      await ctx.db.insert('tribuneComments', {
+        postId: marked,
+        authorUserId: w.realMember,
+        authorName: 'Awa',
+        body: 'Un vrai commentaire.',
+        status: 'published',
+        createdAt: 0,
+      });
+      await ctx.db.insert('tribuneComments', {
+        postId: marked,
+        authorUserId: w.qaEditor,
+        authorName: 'QA',
+        body: 'Commentaire de recette.',
+        status: 'published',
+        createdAt: 0,
+      });
+      await ctx.db.insert('tribuneReactions', {
+        postId: marked,
+        userId: w.realMember,
+        createdAt: 0,
+      });
+      // A real person registered to the QA event.
+      await ctx.db.insert('eventRegistrations', {
+        eventSlug: 'qa-evenement',
+        name: 'Vraie personne',
+        email: REAL_MEMBER,
+        createdAt: 0,
+      });
+      // A real member reviewing the QA KOHOP text.
+      const dossier = (await ctx.db.query('kohopContributions').collect()).find(
+        (k) => k.title === 'QA-Texte KOHOP',
+      )!;
+      await ctx.db.insert('kohopReviewers', {
+        contributionId: dossier._id,
+        slot: 'substitute',
+        source: 'external',
+        name: 'Awa',
+        email: REAL_MEMBER,
+        userId: w.realMember,
+        status: 'declined',
+        flags: [],
+        remindersSent: 0,
+        createdAt: 0,
+        updatedAt: 0,
+      });
+      // The QA member's UNMARKED post, erased by the account deletion: a real
+      // reaction goes with it.
+      const unmarked = (await ctx.db.query('tribunePosts').collect()).find(
+        (p) => p.title === 'Billet du compte QA',
+      )!;
+      await ctx.db.insert('tribuneReactions', {
+        postId: unmarked._id,
+        userId: w.realMember,
+        createdAt: 0,
+      });
+    });
+
+    const inv = await t.query(internal.qaSetup.inventoryQaData, {});
+    const item = (title: string) => inv.content.find((c) => c.title === title)!;
+    expect(item('QA-Billet commenté')).toMatchObject({
+      dependents: { tribuneComments: 2, tribuneReactions: 1 },
+      nonQaDependents: 2,
+    });
+    expect(item('QA-Événement de recette')).toMatchObject({
+      dependents: { eventRegistrations: 2 },
+      nonQaDependents: 1,
+    });
+    expect(item('QA-Texte KOHOP')).toMatchObject({
+      dependents: { kohopReviewers: 1 },
+      nonQaDependents: 1,
+    });
+    expect(item('QA-Publication de test').nonQaDependents).toBe(0);
+    const member = inv.users.find((u) => u.email === qa('membre'))!;
+    expect(member.nonQaRowsAffected).toBe(1);
+    expect(inv.nonQaRowsAffected).toBe(5);
+  });
+});

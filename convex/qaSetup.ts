@@ -583,6 +583,463 @@ function rowCount(value: unknown): number {
   return arrays.reduce((sum, a) => sum + a.length, 0);
 }
 
+// --- What the cascades take along ---------------------------------------------
+//
+// Mirrors the deletions: for each row the purge removes, the dependent rows its
+// cascade removes too (or detaches), and how many of those belong to someone
+// outside the QA list — a real comment under a QA post, a real registration to
+// a QA event, a real reviewer of a QA text. A human reads this before the run.
+
+type Owners = { ids: Set<Id<'users'>>; emails: Set<string> };
+type Impact = { dependents: Record<string, number>; nonQa: number };
+
+class ImpactTally {
+  dependents: Record<string, number> = {};
+  nonQa = 0;
+  constructor(private owners: Owners) {}
+  // `owner`: the account the row belongs to, or its address when the row has
+  // no account (registrations, external reviewers). Neither: a structural row.
+  add(
+    key: string,
+    rows: Array<{ owner?: Id<'users'> | null; email?: string | null }>,
+  ) {
+    if (rows.length === 0) return;
+    this.dependents[key] = (this.dependents[key] ?? 0) + rows.length;
+    for (const r of rows) {
+      if (r.owner) {
+        if (!this.owners.ids.has(r.owner)) this.nonQa++;
+      } else if (r.email && !this.owners.emails.has(r.email)) {
+        this.nonQa++;
+      }
+    }
+  }
+  result(): Impact {
+    return { dependents: this.dependents, nonQa: this.nonQa };
+  }
+}
+
+const none = <T>(rows: T[]) => rows.map(() => ({}));
+
+async function publicationImpact(
+  ctx: QueryCtx,
+  pub: Doc<'publications'>,
+  tally: ImpactTally,
+) {
+  const id = pub._id;
+  tally.add(
+    'publicationViews',
+    none(
+      await ctx.db
+        .query('publicationViews')
+        .withIndex('by_publication', (q) => q.eq('publicationId', id))
+        .collect(),
+    ),
+  );
+  tally.add(
+    'contentTranslations',
+    none(
+      await ctx.db
+        .query('contentTranslations')
+        .withIndex('by_source', (q) =>
+          q.eq('sourceType', 'publication').eq('sourceId', id),
+        )
+        .collect(),
+    ),
+  );
+  const extraction = await ctx.db
+    .query('documentExtractions')
+    .withIndex('by_publication', (q) => q.eq('publicationId', id))
+    .unique();
+  if (extraction) {
+    tally.add('documentExtractions', [{}]);
+    tally.add(
+      'documentRenditions',
+      none(
+        await ctx.db
+          .query('documentRenditions')
+          .withIndex('by_extraction', (q) =>
+            q.eq('extractionId', extraction._id),
+          )
+          .collect(),
+      ),
+    );
+  }
+  tally.add(
+    'aiModerationReviews',
+    none(
+      await ctx.db
+        .query('aiModerationReviews')
+        .withIndex('by_publication', (q) => q.eq('publicationId', id))
+        .collect(),
+    ),
+  );
+  tally.add(
+    'peerReviews',
+    (
+      await ctx.db
+        .query('peerReviews')
+        .withIndex('by_publication', (q) => q.eq('publicationId', id))
+        .collect()
+    ).map((r) => ({ owner: r.reviewerUserId })),
+  );
+  tally.add(
+    'peerReviewAssignments',
+    (
+      await ctx.db
+        .query('peerReviewAssignments')
+        .withIndex('by_publication', (q) => q.eq('publicationId', id))
+        .collect()
+    ).map((r) => ({ owner: r.reviewerUserId })),
+  );
+}
+
+async function tribunePostImpact(
+  ctx: QueryCtx,
+  postId: Id<'tribunePosts'>,
+  tally: ImpactTally,
+) {
+  tally.add(
+    'tribuneComments',
+    (
+      await ctx.db
+        .query('tribuneComments')
+        .withIndex('by_post', (q) => q.eq('postId', postId))
+        .collect()
+    ).map((c) => ({ owner: c.authorUserId })),
+  );
+  tally.add(
+    'tribuneReactions',
+    (
+      await ctx.db
+        .query('tribuneReactions')
+        .withIndex('by_post_and_user', (q) => q.eq('postId', postId))
+        .collect()
+    ).map((r) => ({ owner: r.userId })),
+  );
+  tally.add(
+    'contentTranslations',
+    none(
+      await ctx.db
+        .query('contentTranslations')
+        .withIndex('by_source', (q) =>
+          q.eq('sourceType', 'tribunePost').eq('sourceId', postId),
+        )
+        .collect(),
+    ),
+  );
+}
+
+async function kohopImpact(
+  ctx: QueryCtx,
+  id: Id<'kohopContributions'>,
+  tally: ImpactTally,
+) {
+  tally.add(
+    'kohopVersions',
+    (
+      await ctx.db
+        .query('kohopVersions')
+        .withIndex('by_contribution_and_version', (q) =>
+          q.eq('contributionId', id),
+        )
+        .collect()
+    ).map((r) => ({ owner: r.createdBy })),
+  );
+  const reviewers = await ctx.db
+    .query('kohopReviewers')
+    .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+    .collect();
+  const reviewerOwner = new Map(
+    reviewers.map((r) => [r._id, { owner: r.userId, email: r.email }]),
+  );
+  tally.add(
+    'kohopReviewers',
+    reviewers.map((r) => ({ owner: r.userId, email: r.email })),
+  );
+  tally.add(
+    'kohopReviews',
+    (
+      await ctx.db
+        .query('kohopReviews')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .collect()
+    ).map((r) => reviewerOwner.get(r.reviewerId) ?? {}),
+  );
+  tally.add(
+    'kohopLinkChecks',
+    (
+      await ctx.db
+        .query('kohopLinkChecks')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .collect()
+    ).map((r) => reviewerOwner.get(r.reviewerId) ?? {}),
+  );
+  tally.add(
+    'kohopDecisions',
+    (
+      await ctx.db
+        .query('kohopDecisions')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .collect()
+    ).map((r) => ({ owner: r.decidedBy })),
+  );
+  tally.add(
+    'kohopEvents',
+    (
+      await ctx.db
+        .query('kohopEvents')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .collect()
+    ).map((r) => ({ owner: r.actorId })),
+  );
+  tally.add(
+    'kohopSuggestions',
+    none(
+      await ctx.db
+        .query('kohopSuggestions')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .collect(),
+    ),
+  );
+  tally.add(
+    'originalityReports',
+    none(
+      await ctx.db
+        .query('originalityReports')
+        .withIndex('by_contribution_and_version', (q) =>
+          q.eq('contributionId', id),
+        )
+        .collect(),
+    ),
+  );
+}
+
+async function applicationImpact(
+  ctx: QueryCtx,
+  app: Doc<'projectCallApplications'>,
+  tally: ImpactTally,
+) {
+  tally.add(
+    'projectCallAttachments',
+    (
+      await ctx.db
+        .query('projectCallAttachments')
+        .withIndex('by_application', (q) => q.eq('applicationId', app._id))
+        .collect()
+    ).map(() => ({ owner: app.userId })),
+  );
+  tally.add(
+    'projectEvaluations',
+    (
+      await ctx.db
+        .query('projectEvaluations')
+        .withIndex('by_application', (q) => q.eq('applicationId', app._id))
+        .collect()
+    ).map((e) => ({ owner: e.evaluatorId })),
+  );
+}
+
+async function contentImpact(
+  ctx: QueryCtx,
+  c: Candidate,
+  owners: Owners,
+): Promise<Impact> {
+  const tally = new ImpactTally(owners);
+  switch (c.table) {
+    case 'publications': {
+      const doc = await ctx.db.get(c.id as Id<'publications'>);
+      if (doc) await publicationImpact(ctx, doc, tally);
+      break;
+    }
+    case 'tribunePosts':
+      await tribunePostImpact(ctx, c.id as Id<'tribunePosts'>, tally);
+      break;
+    case 'kohopContributions':
+      await kohopImpact(ctx, c.id as Id<'kohopContributions'>, tally);
+      break;
+    case 'projectCalls': {
+      const callId = c.id as Id<'projectCalls'>;
+      const apps = await ctx.db
+        .query('projectCallApplications')
+        .withIndex('by_call_and_status', (q) => q.eq('callId', callId))
+        .collect();
+      tally.add(
+        'projectCallApplications',
+        apps.map((a) => ({ owner: a.userId })),
+      );
+      for (const a of apps) await applicationImpact(ctx, a, tally);
+      tally.add(
+        'projectCallEvaluators',
+        (
+          await ctx.db
+            .query('projectCallEvaluators')
+            .withIndex('by_call', (q) => q.eq('callId', callId))
+            .collect()
+        ).map((e) => ({ owner: e.userId })),
+      );
+      break;
+    }
+    case 'projectCallApplications': {
+      const doc = await ctx.db.get(c.id as Id<'projectCallApplications'>);
+      if (doc) await applicationImpact(ctx, doc, tally);
+      break;
+    }
+    case 'learningPaths': {
+      const pathId = c.id as Id<'learningPaths'>;
+      const enrollments = await ctx.db
+        .query('learningEnrollments')
+        .withIndex('by_path_and_user', (q) => q.eq('pathId', pathId))
+        .collect();
+      tally.add(
+        'learningEnrollments',
+        enrollments.map((e) => ({ owner: e.userId })),
+      );
+      for (const e of enrollments) {
+        tally.add(
+          'learningProgress',
+          (
+            await ctx.db
+              .query('learningProgress')
+              .withIndex('by_enrollment', (q) => q.eq('enrollmentId', e._id))
+              .collect()
+          ).map((r) => ({ owner: r.userId })),
+        );
+      }
+      tally.add(
+        'learningPathSteps',
+        none(
+          await ctx.db
+            .query('learningPathSteps')
+            .withIndex('by_path_and_order', (q) => q.eq('pathId', pathId))
+            .collect(),
+        ),
+      );
+      break;
+    }
+    case 'contentEvents': {
+      const doc = await ctx.db.get(c.id as Id<'contentEvents'>);
+      if (!doc) break;
+      for (const table of ['eventRegistrations', 'eventReminders'] as const) {
+        tally.add(
+          table,
+          (
+            await ctx.db
+              .query(table)
+              .withIndex('by_event_and_email', (q) =>
+                q.eq('eventSlug', doc.slug),
+              )
+              .collect()
+          ).map((r) => ({ email: r.email })),
+        );
+      }
+      // Detached, not deleted: the replays stay online.
+      tally.add(
+        'contentReplays (detached)',
+        none(
+          await ctx.db
+            .query('contentReplays')
+            .withIndex('by_eventId', (q) => q.eq('eventId', doc._id))
+            .collect(),
+        ),
+      );
+      break;
+    }
+    default:
+      // No dependent rows (a file at most, for a toolbox resource).
+      break;
+  }
+  return tally.result();
+}
+
+// The seed organisation: memberships, follows, revisions and logo uploads go;
+// its publications stay, detached.
+async function organizationImpact(
+  ctx: QueryCtx,
+  org: Doc<'organizations'>,
+  owners: Owners,
+): Promise<Impact> {
+  const tally = new ImpactTally(owners);
+  const memberships = await ctx.db
+    .query('organizationMemberships')
+    .withIndex('by_org', (q) => q.eq('orgId', org._id))
+    .collect();
+  tally.add(
+    'organizationMemberships',
+    memberships.map((m) => ({ owner: m.userId })),
+  );
+  for (const m of memberships) {
+    tally.add(
+      'organizationLogoUploads',
+      (
+        await ctx.db
+          .query('organizationLogoUploads')
+          .withIndex('by_uploader', (q) => q.eq('uploadedBy', m.userId))
+          .collect()
+      )
+        .filter((u) => u.orgId === org._id)
+        .map((u) => ({ owner: u.uploadedBy })),
+    );
+  }
+  tally.add(
+    'organizationRevisions',
+    (
+      await ctx.db
+        .query('organizationRevisions')
+        .withIndex('by_org_and_status', (q) => q.eq('orgId', org._id))
+        .collect()
+    ).map((r) => ({ owner: r.submittedBy })),
+  );
+  tally.add(
+    'orgFollows',
+    (
+      await ctx.db
+        .query('orgFollows')
+        .withIndex('by_org', (q) => q.eq('orgId', org._id))
+        .collect()
+    ).map((f) => ({ owner: f.userId })),
+  );
+  tally.add(
+    'publications (detached)',
+    (
+      await ctx.db
+        .query('publications')
+        .withIndex('by_organization_and_status', (q) =>
+          q.eq('organizationId', org._id),
+        )
+        .collect()
+    ).map((p) => ({ owner: p.authorUserId })),
+  );
+  return tally.result();
+}
+
+// What the ACCOUNT DELETION of a QA user drags along that is not theirs: the
+// comments and reactions under their posts and the reviews of their unpublished
+// publications (both erased with the parent). Rows already counted as marked
+// content are skipped.
+async function accountCrossImpact(
+  ctx: QueryCtx,
+  userId: Id<'users'>,
+  skip: Set<string>,
+  owners: Owners,
+): Promise<Impact> {
+  const tally = new ImpactTally(owners);
+  for (const post of await ctx.db
+    .query('tribunePosts')
+    .withIndex('by_author', (q) => q.eq('authorUserId', userId))
+    .collect()) {
+    if (!skip.has(post._id)) await tribunePostImpact(ctx, post._id, tally);
+  }
+  for (const pub of await ctx.db
+    .query('publications')
+    .withIndex('by_author', (q) => q.eq('authorUserId', userId))
+    .collect()) {
+    if (!skip.has(pub._id) && pub.status !== 'published') {
+      await publicationImpact(ctx, pub, tally);
+    }
+  }
+  return tally.result();
+}
+
 const reasonValidator = v.union(
   v.literal('qa-author'),
   v.literal('seed'),
@@ -600,6 +1057,8 @@ export const inventoryQaData = internalQuery({
         role: v.optional(v.string()),
         deletionInProgress: v.boolean(),
         rows: v.record(v.string(), v.number()),
+        // Rows of non-QA accounts the account deletion erases with theirs.
+        nonQaRowsAffected: v.number(),
       }),
     ),
     content: v.array(
@@ -609,6 +1068,8 @@ export const inventoryQaData = internalQuery({
         title: v.string(),
         reason: reasonValidator,
         authorIsQa: v.boolean(),
+        dependents: v.record(v.string(), v.number()),
+        nonQaDependents: v.number(),
       }),
     ),
     contentCounts: v.record(v.string(), v.number()),
@@ -617,19 +1078,37 @@ export const inventoryQaData = internalQuery({
       learningPath: v.boolean(),
       organization: v.boolean(),
       kohopDossiers: v.number(),
+      organizationDependents: v.record(v.string(), v.number()),
+      organizationNonQaDependents: v.number(),
     }),
     devOtpCodes: v.number(),
+    // Every row of a non-QA account the run removes or detaches: dependents
+    // of the content, of the seed organisation, and of the QA accounts.
+    nonQaRowsAffected: v.number(),
   }),
   handler: async (ctx) => {
     const accounts = await qaUsers(ctx);
     const qaIds = new Set(
       accounts.flatMap((a) => (a.user ? [a.user._id] : [])),
     );
+    const owners: Owners = {
+      ids: qaIds,
+      emails: new Set(QA_PURGE_EMAILS),
+    };
+    const { selected, lookalikes } = await selectQaContent(ctx, qaIds);
+    const selectedIds = new Set(selected.map((c) => c.id));
+    let nonQaRowsAffected = 0;
     const users = [];
     for (const { email, user } of accounts) {
       if (!user) {
         const rows: Record<string, number> = {};
-        users.push({ email, found: false, deletionInProgress: false, rows });
+        users.push({
+          email,
+          found: false,
+          deletionInProgress: false,
+          rows,
+          nonQaRowsAffected: 0,
+        });
         continue;
       }
       const data = await collectUserData(ctx, user._id, {
@@ -644,6 +1123,13 @@ export const inventoryQaData = internalQuery({
         .query('accountDeletions')
         .withIndex('by_user', (q) => q.eq('userId', user._id))
         .first();
+      const cross = await accountCrossImpact(
+        ctx,
+        user._id,
+        selectedIds,
+        owners,
+      );
+      nonQaRowsAffected += cross.nonQa;
       users.push({
         email,
         found: true,
@@ -651,9 +1137,23 @@ export const inventoryQaData = internalQuery({
         ...(user.role ? { role: user.role } : {}),
         deletionInProgress: deletion !== null,
         rows,
+        nonQaRowsAffected: cross.nonQa,
       });
     }
-    const { selected, lookalikes } = await selectQaContent(ctx, qaIds);
+    const content = [];
+    for (const c of selected) {
+      const impact = await contentImpact(ctx, c, owners);
+      nonQaRowsAffected += impact.nonQa;
+      content.push({
+        table: c.table,
+        id: c.id,
+        title: c.title,
+        reason: c.reason,
+        authorIsQa: !!c.author && qaIds.has(c.author),
+        dependents: impact.dependents,
+        nonQaDependents: impact.nonQa,
+      });
+    }
     const contentCounts: Record<string, number> = {};
     for (const c of selected) {
       contentCounts[c.table] = (contentCounts[c.table] ?? 0) + 1;
@@ -666,15 +1166,13 @@ export const inventoryQaData = internalQuery({
       .query('organizations')
       .withIndex('by_slug', (q) => q.eq('slug', QA_ORG_SLUG))
       .unique();
+    const orgImpact = org
+      ? await organizationImpact(ctx, org, owners)
+      : { dependents: {}, nonQa: 0 };
+    nonQaRowsAffected += orgImpact.nonQa;
     return {
       users,
-      content: selected.map((c) => ({
-        table: c.table,
-        id: c.id,
-        title: c.title,
-        reason: c.reason,
-        authorIsQa: !!c.author && qaIds.has(c.author),
-      })),
+      content,
       contentCounts,
       keptLookalikes: lookalikes.map((c) => ({
         table: c.table,
@@ -684,8 +1182,11 @@ export const inventoryQaData = internalQuery({
         learningPath: path !== null,
         organization: org !== null,
         kohopDossiers: (await findQaKohopDossiers(ctx)).length,
+        organizationDependents: orgImpact.dependents,
+        organizationNonQaDependents: orgImpact.nonQa,
       },
       devOtpCodes: await countDevOtpCodes(ctx),
+      nonQaRowsAffected,
     };
   },
 });
