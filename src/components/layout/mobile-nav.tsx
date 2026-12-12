@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { Menu, X } from 'lucide-react';
+import { ChevronRight, Menu, X } from 'lucide-react';
 import { Link, usePathname } from '@/i18n/navigation';
 import { JoinButton } from './join-button';
 import { LocaleSwitcher } from './locale-switcher';
@@ -11,7 +11,7 @@ import { AuthButton } from './auth-button';
 import { MobileAccountCard } from './account-menu';
 import { NotificationBell } from './notification-bell';
 import { MessagesBadge } from './messages-badge';
-import { isNavActive, type NavItem } from './nav-links';
+import { isNavActive, KOHOP_NAV, NAV_GROUPS } from './nav-links';
 import { Button } from '@/components/ui/button';
 import { KohopMark } from '@/components/kohop/kohop-logo';
 import { cn } from '@/lib/utils';
@@ -26,13 +26,7 @@ import { cn } from '@/lib/utils';
 // it passes it on to the islands that used to change width (`JoinButton`,
 // `AuthButton`, and the `NotificationBell` placed in the bar next to the
 // menu button). See `site-header.tsx` for the why.
-export function MobileNav({
-  items,
-  connecteAuRendu,
-}: {
-  items: readonly NavItem[];
-  connecteAuRendu?: boolean;
-}) {
+export function MobileNav({ connecteAuRendu }: { connecteAuRendu?: boolean }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const locale = useLocale();
@@ -110,8 +104,24 @@ export function MobileNav({
     buttonRef.current?.focus();
   }
 
+  const kohopActive = isNavActive(pathname, KOHOP_NAV.href);
+
   return (
     <div className="flex items-center gap-1 min-[1120px]:hidden">
+      {/* KOHOP stays in the bar, menu closed (proposal A, 12/12): before, a
+          phone visitor only met it once the menu was open. The round "K"
+          alone, its name in the label. */}
+      <Link
+        href={KOHOP_NAV.href}
+        aria-label={t('kohop')}
+        aria-current={kohopActive ? 'page' : undefined}
+        className={cn(
+          'inline-flex size-9 items-center justify-center rounded-full border bg-accent-tint transition-colors hover:border-accent',
+          kohopActive ? 'border-accent' : 'border-accent-edge',
+        )}
+      >
+        <KohopMark className="size-6" />
+      </Link>
       {/* The bell lives in the BAR, not in the panel: on desktop it
           is in the header, on mobile a member could only reach their
           notifications via the URL (measured on 27/09, auth A-9). Rendered
@@ -155,29 +165,64 @@ export function MobileNav({
           >
             {/* Signed in: the account first — who, and where one goes. */}
             <MobileAccountCard onNavigate={close} />
+            {/* KOHOP first, in a card, then the pages under the same three
+                sections as on desktop. */}
+            <Link
+              href={KOHOP_NAV.href}
+              onClick={close}
+              aria-current={kohopActive ? 'page' : undefined}
+              className="mb-1 mt-3 flex items-center gap-3 rounded-md border border-accent-edge bg-surface px-3.5 py-3"
+            >
+              <KohopMark className="size-9" />
+              <span className="min-w-0">
+                <span className="block text-base font-semibold text-ink">
+                  {t('kohop')}
+                </span>
+                <span className="block text-[13px] leading-snug text-ink-soft">
+                  {t('kohopTagline')}
+                </span>
+              </span>
+              <ChevronRight
+                aria-hidden="true"
+                className="ms-auto size-5 shrink-0 text-ink-soft rtl:rotate-180"
+              />
+            </Link>
+            {NAV_GROUPS.map((group) => (
+              <div key={group.key}>
+                <p
+                  id={`mobile-nav-${group.key}`}
+                  className="mt-[18px] font-mono text-[11px] uppercase tracking-[0.08em] text-muted"
+                >
+                  {t(group.key)}
+                </p>
+                <ul
+                  aria-labelledby={`mobile-nav-${group.key}`}
+                  className="flex flex-col"
+                >
+                  {group.items.map((item) => {
+                    const active = isNavActive(pathname, item.href);
+                    return (
+                      <li key={item.key}>
+                        <Link
+                          href={item.href}
+                          onClick={close}
+                          aria-current={active ? 'page' : undefined}
+                          className={cn(
+                            'block border-b border-line py-3.5 text-base transition-colors',
+                            active
+                              ? 'font-medium text-accent-text'
+                              : 'text-ink-soft hover:text-ink',
+                          )}
+                        >
+                          {t(item.key)}
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
             <ul className="flex flex-col">
-              {items.map((item) => {
-                const active = isNavActive(pathname, item.href);
-                return (
-                  <li key={item.key}>
-                    <Link
-                      href={item.href}
-                      onClick={close}
-                      aria-current={active ? 'page' : undefined}
-                      className={cn(
-                        item.mark ? 'flex items-center gap-2' : 'block',
-                        'border-b border-line py-3.5 text-base transition-colors',
-                        active
-                          ? 'font-medium text-accent-text'
-                          : 'text-ink-soft hover:text-ink',
-                      )}
-                    >
-                      {item.mark === 'kohop' ? <KohopMark /> : null}
-                      {t(item.key)}
-                    </Link>
-                  </li>
-                );
-              })}
               <li>
                 <Link
                   href="/recherche"

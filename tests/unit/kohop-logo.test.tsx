@@ -31,12 +31,7 @@ const { KohopWordmark } = await import('@/components/kohop/kohop-logo');
 function renderNav() {
   render(
     <NextIntlClientProvider locale="fr" messages={messages}>
-      <NavLinks
-        items={[
-          { href: '/a-propos', key: 'about' },
-          { href: '/kohop', key: 'kohop', mark: 'kohop' },
-        ]}
-      />
+      <NavLinks kohopLead={messages.kohopPublic.listLead} />
     </NextIntlClientProvider>,
   );
 }
@@ -52,11 +47,13 @@ function sourceOf(img: Element | null): string {
 // a light and a dark variant and are decorative (empty alt): the text next to
 // them already names KOHOP.
 describe('KOHOP mark in the navigation', () => {
-  it('puts the round K (light + dark) on the marked entry only', () => {
+  it('puts the round K (light + dark) on the KOHOP pill only', () => {
     renderNav();
     const kohop = screen.getByRole('link', { name: messages.nav.kohop });
     expect(kohop.querySelectorAll('img')).toHaveLength(2);
-    const about = screen.getByRole('link', { name: messages.nav.about });
+    const about = screen.getByRole('button', {
+      name: messages.nav.groupAbout,
+    });
     expect(about.querySelectorAll('img')).toHaveLength(0);
   });
 

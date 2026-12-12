@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { expectFieldError } from './_fields';
 import { SESSIONS } from './_sessions';
+import { lienDuMenu } from './_nav';
 
 // F-08 — WHAT A PERSON USING A SCREEN READER HEARS (RGAA audit
 // of 27/09, criteria 7.1, 7.5, 8.6, 8.7, 11.1, 11.10 and 11.9).
@@ -133,19 +134,16 @@ test.describe('arbre d’accessibilité', () => {
       - banner:
         - link "Democracy Together — accueil"
         - navigation:
-          - link "À propos"
-          - link "Le réseau"
-          - link "Bibliothèque"
-          - link "Baromètre"
-          - link "Actualités"
-          - link "Événements"
-          - link "Jeunes"
+          - button "Qui sommes-nous" [expanded=false]
+          - button "Publications" [expanded=false]
+          - button "Vie du réseau" [expanded=false]
+          - link "Revue KOHOP"
         - button "Recherche"
         - button "Langue et affichage FR"
     `);
     // The current page is indicated by something other than color.
     await expect(
-      page.getByRole('banner').getByRole('link', { name: 'À propos' }),
+      await lienDuMenu(page, 'Qui sommes-nous', 'À propos'),
     ).toHaveAttribute('aria-current', 'page');
   });
 

@@ -988,7 +988,11 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "menu": "Menu",
-    "kohop": "KOHOP Review"
+    "kohop": "KOHOP Review",
+    "groupAbout": "Who we are",
+    "groupPublications": "Publications",
+    "groupNetworkLife": "Network life",
+    "kohopTagline": "Peer-reviewed contributions"
   },
   "auth": {
     "signIn": "Sign in",
