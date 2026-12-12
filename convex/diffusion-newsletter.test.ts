@@ -339,6 +339,29 @@ describe('Double opt-in — purge et oracles de développement', () => {
     ]);
   });
 
+  it('ne purge pas une attente SANS échéance (undefined se range avant les nombres dans l’index)', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('newsletterSubscriptions', {
+        email: 'sans-echeance@dt.test',
+        createdAt: 0,
+        status: 'pending',
+      });
+      await ctx.db.insert('newsletterSubscriptions', {
+        email: 'expiree@dt.test',
+        createdAt: 0,
+        status: 'pending',
+        confirmExpiresAt: Date.now() - 1000,
+      });
+    });
+    expect(
+      await t.mutation(internal.newsletter.purgeExpiredPending, {}),
+    ).toEqual({ deleted: 1 });
+    expect((await allSubs(t)).map((s) => s.email)).toEqual([
+      'sans-echeance@dt.test',
+    ]);
+  });
+
   it('en développement (AUTH_DEV_OTP), le lien est lisible par l’E2E — et nulle part ailleurs', async () => {
     vi.useFakeTimers();
     vi.stubEnv('AUTH_DEV_OTP', 'true');

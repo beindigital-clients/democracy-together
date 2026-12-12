@@ -566,6 +566,64 @@ describe('Cercle mailing — the person answers', () => {
   });
 });
 
+// INCIDENT OF 2026-12-01: the hourly purge deleted ~108 imported contacts whose
+// invitation was still queued. They had no `confirmExpiresAt` yet, and in a
+// Convex index `undefined` sorts before every number, so `.lt(now)` matched them.
+describe('Cercle mailing — la purge horaire ne touche pas aux invitations en file', () => {
+  const insertContact = (t: T, label: string, confirmExpiresAt?: number) =>
+    t.run((ctx) =>
+      ctx.db.insert('cercleContacts', {
+        email: addr(label),
+        status: 'pending',
+        source: 'import',
+        unsubToken: hex(label),
+        confirmSends: confirmExpiresAt === undefined ? 0 : 1,
+        toAsk: confirmExpiresAt === undefined,
+        ...(confirmExpiresAt === undefined ? {} : { confirmExpiresAt }),
+        createdAt: Date.now(),
+      }),
+    );
+
+  it('garde un contact importé jamais envoyé, supprime seulement le lien expiré', async () => {
+    const t = convexTest(schema, modules);
+    await insertContact(t, 'en-file');
+    await insertContact(t, 'expire', Date.now() - 1000);
+    await insertContact(t, 'en-cours', Date.now() + 3_600_000);
+    expect(
+      await t.mutation(internal.cercleMailing.purgeExpiredPending, {}),
+    ).toEqual({ deleted: 1 });
+    expect((await contacts(t)).map((r) => r.email).sort()).toEqual(
+      [addr('en-cours'), addr('en-file')].sort(),
+    );
+  });
+
+  it('reprend par lots au-delà de 200 expirés, sans jamais toucher aux contacts en file', async () => {
+    vi.useFakeTimers();
+    const t = convexTest(schema, modules);
+    for (let i = 0; i < 5; i++) await insertContact(t, `file-${i}`);
+    await t.run(async (ctx) => {
+      for (let i = 0; i < 205; i++) {
+        await ctx.db.insert('cercleContacts', {
+          email: addr(`vieux-${i}`),
+          status: 'pending',
+          source: 'import',
+          unsubToken: hex(`vieux-${i}`),
+          confirmSends: 1,
+          confirmExpiresAt: Date.now() - 1000,
+          createdAt: Date.now(),
+        });
+      }
+    });
+    expect(
+      await t.mutation(internal.cercleMailing.purgeExpiredPending, {}),
+    ).toEqual({ deleted: 200 });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect((await contacts(t)).map((r) => r.email).sort()).toEqual(
+      [0, 1, 2, 3, 4].map((i) => addr(`file-${i}`)).sort(),
+    );
+  });
+});
+
 describe('Cercle mailing — the president’s screen and the HTTP unsubscribe', () => {
   it('stats are administrator-only and count by status', async () => {
     fakeResend();
