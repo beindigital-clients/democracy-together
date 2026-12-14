@@ -186,6 +186,35 @@ export function organizationJsonLd(description: string) {
 }
 
 /**
+ * `WebSite` entry, set once for the whole site next to the organization.
+ *
+ * It tells a search engine or an AI assistant that the five language versions
+ * are ONE site published by the organization, and where its search lives
+ * (`/recherche?q=`, a page the site really serves). `inLanguage` lists the
+ * languages the routing really serves, so a sixth language needs no edit here.
+ */
+export function websiteJsonLd(description: string, locale: string) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/${locale}`,
+    description,
+    inLanguage: [...routing.locales],
+    publisher: { '@id': ORGANIZATION_ID },
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${SITE_URL}/${locale}/recherche?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+/**
  * Serializes a JSON-LD object to put it in `<script type="…ld+json">`.
  *
  * `JSON.stringify` alone is NOT ENOUGH as soon as the value contains text
