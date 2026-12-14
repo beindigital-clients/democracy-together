@@ -31,6 +31,7 @@ import {
   openGraphLocale,
   alternateOpenGraphLocales,
   organizationJsonLd,
+  websiteJsonLd,
   jsonLdScript,
 } from '@/lib/seo';
 import {
@@ -129,6 +130,7 @@ export default async function LocaleLayout({
     namespace: 'site',
   });
   const orgJsonLd = organizationJsonLd(tSite('description'));
+  const siteJsonLd = websiteJsonLd(tSite('description'), locale);
 
   return (
     <ConvexAuthNextjsServerProvider>
@@ -159,6 +161,10 @@ export default async function LocaleLayout({
           <script
             type="application/ld+json"
             dangerouslySetInnerHTML={{ __html: jsonLdScript(orgJsonLd) }}
+          />
+          <script
+            type="application/ld+json"
+            dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd) }}
           />
         </head>
         <body className="flex min-h-dvh flex-col">

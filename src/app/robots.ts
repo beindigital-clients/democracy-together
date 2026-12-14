@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
+import { ALLOWED_AI_CRAWLERS, BLOCKED_AI_CRAWLERS } from '@/lib/ai-crawlers';
 import { SITE_URL } from '@/lib/seo';
 
 // robots.txt (F-07): indexing of public pages, exclusion of private zones
@@ -33,7 +34,18 @@ export default function robots(): MetadataRoute.Robots {
     ...routing.locales.flatMap((l) => PRIVATE.map((p) => `/${l}/${p}`)),
   ];
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow }],
+    rules: [
+      { userAgent: '*', allow: '/', disallow },
+      // AI crawlers get their own group, with the SAME private zones. A
+      // crawler follows the most specific group that names it and ignores `*`
+      // entirely: a bare `Allow: /` here would open the back office to it.
+      ...(ALLOWED_AI_CRAWLERS.length
+        ? [{ userAgent: [...ALLOWED_AI_CRAWLERS], allow: '/', disallow }]
+        : []),
+      ...(BLOCKED_AI_CRAWLERS.length
+        ? [{ userAgent: [...BLOCKED_AI_CRAWLERS], disallow: '/' }]
+        : []),
+    ],
     // No `host`: `Host:` is a Yandex-only directive that other crawlers
     // ignore or flag (QA SEO-006). The canonical origin is already in the
     // sitemap URL and in every page's canonical.
