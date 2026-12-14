@@ -43,16 +43,31 @@ function inline(text: string): string {
   return text.replace(/\s+/g, ' ').replace(/[[\]]/g, '').trim();
 }
 
+/** A back-office excerpt can be long: keep the one-line note short. */
+const MAX_NOTE_LENGTH = 200;
+
+function note(summary?: string): string {
+  const text = summary ? inline(summary) : '';
+  if (!text) return '';
+  const cut =
+    text.length > MAX_NOTE_LENGTH
+      ? `${text.slice(0, MAX_NOTE_LENGTH - 1).trimEnd()}…`
+      : text;
+  return `: ${cut}`;
+}
+
 function link(
   input: LlmsTxtInput,
   path: string,
   title: string,
   summary?: string,
+  fallbackLabel = path || input.siteName,
 ): string {
   const suffix = path ? `/${path}` : '';
   const url = `${input.siteUrl}/${input.linkLocale}${suffix}`;
-  const note = summary ? `: ${inline(summary)}` : '';
-  return `- [${inline(title)}](${url})${note}`;
+  // A title made only of brackets or spaces would leave an empty link label.
+  const label = inline(title) || fallbackLabel;
+  return `- [${label}](${url})${note(summary)}`;
 }
 
 export function buildLlmsTxt(input: LlmsTxtInput): string {
@@ -76,7 +91,13 @@ export function buildLlmsTxt(input: LlmsTxtInput): string {
       '## Publications',
       '',
       ...input.publications.map((p) =>
-        link(input, `bibliotheque/${p.slug}`, p.title, p.summary),
+        link(
+          input,
+          `bibliotheque/${encodeURIComponent(p.slug)}`,
+          p.title,
+          p.summary,
+          p.slug,
+        ),
       ),
     );
   }
@@ -87,7 +108,13 @@ export function buildLlmsTxt(input: LlmsTxtInput): string {
       '## News',
       '',
       ...input.news.map((n) =>
-        link(input, `actualites/${n.slug}`, n.title, n.summary),
+        link(
+          input,
+          `actualites/${encodeURIComponent(n.slug)}`,
+          n.title,
+          n.summary,
+          n.slug,
+        ),
       ),
     );
   }

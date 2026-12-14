@@ -2,6 +2,7 @@ import { fetchQuery } from 'convex/nextjs';
 import { api } from '@convex/_generated/api';
 import { routing } from '@/i18n/routing';
 import { loadNews } from '@/lib/contenus/load';
+import { EMPTY_PUBLICATION_LIST, fetchOrFallback } from '@/lib/convex-fallback';
 import { buildLlmsTxt, type LlmsEntry, type LlmsLink } from '@/lib/llms-txt';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
@@ -69,29 +70,24 @@ const PAGES: LlmsLink[] = [
 ];
 
 export async function GET() {
-  let publications: LlmsEntry[] = [];
-  try {
-    const { items } = await fetchQuery(api.publications.listPublished, {});
-    publications = items.slice(0, MAX_ENTRIES).map((p) => ({
-      slug: p.slug,
-      title: p.title,
-      summary: p.type,
-    }));
-  } catch {
-    /* Convex unreachable: the file still serves the static pages. */
-  }
+  // `fetchOrFallback` rethrows Next's static-rendering signals (a bare catch
+  // would freeze the fallback into the cached file) and logs a real outage.
+  // On a failure the file still serves the static pages.
+  const { items: publicationItems } = await fetchOrFallback(
+    'llms.txt/publications',
+    () => fetchQuery(api.publications.listPublished, {}),
+    EMPTY_PUBLICATION_LIST,
+  );
+  const publications: LlmsEntry[] = publicationItems
+    .slice(0, MAX_ENTRIES)
+    .map((p) => ({ slug: p.slug, title: p.title, summary: p.type }));
 
-  let news: LlmsEntry[] = [];
-  try {
-    const { items } = await loadNews(LINK_LOCALE);
-    news = items.slice(0, MAX_ENTRIES).map((n) => ({
-      slug: n.slug,
-      title: n.title,
-      summary: n.excerpt,
-    }));
-  } catch {
-    /* same */
-  }
+  // `loadNews` already goes through `fetchOrFallback` and falls back to the
+  // news shipped in the code, so it needs no wrapper here.
+  const { items: newsItems } = await loadNews(LINK_LOCALE);
+  const news: LlmsEntry[] = newsItems
+    .slice(0, MAX_ENTRIES)
+    .map((n) => ({ slug: n.slug, title: n.title, summary: n.excerpt }));
 
   const body = buildLlmsTxt({
     siteName: SITE_NAME,

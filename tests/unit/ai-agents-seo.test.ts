@@ -1,7 +1,11 @@
 import { describe, it, expect } from 'vitest';
 import robots from '@/app/robots';
 import { routing } from '@/i18n/routing';
-import { ALLOWED_AI_CRAWLERS, BLOCKED_AI_CRAWLERS } from '@/lib/ai-crawlers';
+import {
+  ALLOWED_AI_CRAWLERS,
+  BLOCKED_AI_CRAWLERS,
+  allowedAiCrawlers,
+} from '@/lib/ai-crawlers';
 import { buildLlmsTxt, type LlmsTxtInput } from '@/lib/llms-txt';
 import { SITE_URL, websiteJsonLd } from '@/lib/seo';
 
@@ -49,6 +53,14 @@ describe('robots.txt names the AI crawlers', () => {
     expect(BLOCKED_AI_CRAWLERS).toEqual([]);
     expect(new Set(ALLOWED_AI_CRAWLERS).size).toBe(ALLOWED_AI_CRAWLERS.length);
   });
+
+  it('drops a blocked crawler from the allowed list', () => {
+    const allowed = allowedAiCrawlers(['GPTBot', 'CCBot']);
+    expect(allowed).not.toContain('GPTBot');
+    expect(allowed).not.toContain('CCBot');
+    expect(allowed).toContain('OAI-SearchBot');
+    expect(allowed).toHaveLength(ALLOWED_AI_CRAWLERS.length - 2);
+  });
 });
 
 const INPUT: LlmsTxtInput = {
@@ -95,6 +107,27 @@ describe('/llms.txt', () => {
     expect(out).not.toMatch(/\[[^\]\n]*\n/);
   });
 
+  it('falls back to the slug when a title has no text left', () => {
+    const odd = buildLlmsTxt({
+      ...INPUT,
+      publications: [{ slug: 'only-brackets', title: '[]', summary: '' }],
+    });
+    expect(odd).toContain(
+      '- [only-brackets](https://example.org/en/bibliotheque/only-brackets)',
+    );
+  });
+
+  it('encodes a slug and shortens a long note', () => {
+    const odd = buildLlmsTxt({
+      ...INPUT,
+      news: [{ slug: 'a b/c', title: 'T', summary: 'x'.repeat(500) }],
+    });
+    expect(odd).toContain('/en/actualites/a%20b%2Fc)');
+    const line = odd.split('\n').find((l) => l.includes('a%20b%2Fc')) ?? '';
+    expect(line.length).toBeLessThan(300);
+    expect(line.endsWith('…')).toBe(true);
+  });
+
   it('drops an empty section instead of printing an empty heading', () => {
     const bare = buildLlmsTxt({ ...INPUT, publications: [], news: [] });
     expect(bare).not.toContain('## Publications');
@@ -115,6 +148,11 @@ describe('WebSite structured data', () => {
     expect(site.potentialAction.target.urlTemplate).toBe(
       `${SITE_URL}/fr/recherche?q={search_term_string}`,
     );
+  });
+
+  it('gives each language its own identity', () => {
+    expect(websiteJsonLd('A network.', 'en')['@id']).not.toBe(site['@id']);
+    expect(site['@id']).toBe(`${SITE_URL}/fr#website`);
   });
 
   it('references the organization instead of copying it', () => {

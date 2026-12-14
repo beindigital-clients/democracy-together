@@ -40,7 +40,7 @@ export default function robots(): MetadataRoute.Robots {
       // crawler follows the most specific group that names it and ignores `*`
       // entirely: a bare `Allow: /` here would open the back office to it.
       ...(ALLOWED_AI_CRAWLERS.length
-        ? [{ userAgent: ALLOWED_AI_CRAWLERS, allow: '/', disallow }]
+        ? [{ userAgent: [...ALLOWED_AI_CRAWLERS], allow: '/', disallow }]
         : []),
       ...(BLOCKED_AI_CRAWLERS.length
         ? [{ userAgent: [...BLOCKED_AI_CRAWLERS], disallow: '/' }]

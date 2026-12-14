@@ -197,7 +197,9 @@ export function websiteJsonLd(description: string, locale: string) {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    // One identity per language: each page carries its own `url` and search
+    // target, so a shared `@id` would give a merging consumer conflicting values.
+    '@id': `${SITE_URL}/${locale}#website`,
     name: SITE_NAME,
     url: `${SITE_URL}/${locale}`,
     description,

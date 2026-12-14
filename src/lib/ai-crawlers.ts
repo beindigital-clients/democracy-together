@@ -37,8 +37,13 @@ export const AI_TRAINING_CRAWLERS = [
 /** Crawlers refused on the whole site. Empty by decision: see the policy above. */
 export const BLOCKED_AI_CRAWLERS: readonly string[] = [];
 
+/** Every known AI crawler that is not in `blocked`, retrieval first. */
+export function allowedAiCrawlers(blocked: readonly string[]): string[] {
+  return [...AI_RETRIEVAL_CRAWLERS, ...AI_TRAINING_CRAWLERS].filter(
+    (name) => !blocked.includes(name),
+  );
+}
+
 /** Every AI crawler the site allows, retrieval first. */
-export const ALLOWED_AI_CRAWLERS: string[] = [
-  ...AI_RETRIEVAL_CRAWLERS,
-  ...AI_TRAINING_CRAWLERS,
-].filter((name) => !BLOCKED_AI_CRAWLERS.includes(name));
+export const ALLOWED_AI_CRAWLERS: readonly string[] =
+  allowedAiCrawlers(BLOCKED_AI_CRAWLERS);
