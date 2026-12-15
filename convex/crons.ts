@@ -109,7 +109,9 @@ crons.cron(
 
 // KOHOP — the originality index: a few documents of each source table per
 // pass, the sweep of what left the corpus, the embeddings still pending, and
-// the checks of contributions deposited before they existed. Every 10 minutes.
-crons.cron('kohop-index', '*/10 * * * *', internal.kohopIndex.cycle, {});
+// the checks of contributions deposited before they existed. Hourly: every pass
+// re-reads and re-hashes each source, and nothing waits on it (a deposit is
+// indexed at once by `indexSource`, a check calls `catchUp` first).
+crons.cron('kohop-index', '47 * * * *', internal.kohopIndex.cycle, {});
 
 export default crons;

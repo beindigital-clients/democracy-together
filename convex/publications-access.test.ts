@@ -219,7 +219,7 @@ describe('getBySlug — publications réservées aux membres (F-35)', () => {
 });
 
 describe('listPublished — la liste ne fuit pas le contenu réservé (F-35)', () => {
-  it('anonyme : corps vidé et résumé tronqué sur les réservées, intact sur les ouvertes', async () => {
+  it('anonyme : résumé tronqué sur les réservées, intact sur les ouvertes, jamais de corps dans la liste', async () => {
     const { t } = await seed();
     const { items } = await t.query(api.publications.listPublished, {});
     const reservee = items.find((p) => p.slug === 'reservee')!;
@@ -230,17 +230,22 @@ describe('listPublished — la liste ne fuit pas le contenu réservé (F-35)', (
     expect(reservee.abstract.endsWith('…')).toBe(true);
 
     expect(ouverte.locked).toBe(false);
-    expect(ouverte.body).toEqual(BODY);
+    // The list never carries the body: the detail query serves it.
+    expect(ouverte.body).toEqual([]);
     expect(ouverte.abstract).toBe(LONG_ABSTRACT);
   });
 
-  it('membre : le corps des réservées est servi', async () => {
+  it('membre : les réservées sont déverrouillées, le corps vient du détail', async () => {
     const { t } = await seed();
     const asMember = await userWithRole(t, 'membre', 'm@test.org');
     const { items } = await asMember.query(api.publications.listPublished, {});
     const reservee = items.find((p) => p.slug === 'reservee')!;
     expect(reservee.locked).toBe(false);
-    expect(reservee.body).toEqual(BODY);
+    expect(reservee.body).toEqual([]);
+    const detail = await asMember.query(api.publications.getBySlug, {
+      slug: 'reservee',
+    });
+    expect(detail!.body).toEqual(BODY);
   });
 
   it('les facettes comptent toujours les réservées (découvrabilité)', async () => {

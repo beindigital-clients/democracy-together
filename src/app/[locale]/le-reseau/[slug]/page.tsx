@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { hreflangFor, SITE_URL } from '@/lib/seo';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { fetchQuery } from 'convex/nextjs';
@@ -18,6 +19,16 @@ import { OrgFollowButton } from '@/components/social/org-follow-button';
 
 const SITE = SITE_URL;
 
+// Read once per request: `generateMetadata` and the page ask for the same
+// entry. `undefined` = the request failed; `null` = no entry (F-02).
+const loadOrg = cache(async (slug: string) =>
+  fetchOrFallback(
+    'le-reseau/[slug]',
+    () => fetchQuery(api.organizations.getBySlug, { slug }),
+    undefined,
+  ),
+);
+
 export async function generateMetadata({
   params,
 }: {
@@ -26,11 +37,7 @@ export async function generateMetadata({
   const { locale, slug } = await params;
   // See bibliotheque/[slug]: a throw in `generateMetadata` takes down the page
   // before it even renders (F-02).
-  const org = await fetchOrFallback(
-    'le-reseau/[slug]:metadata',
-    () => fetchQuery(api.organizations.getBySlug, { slug }),
-    null,
-  );
+  const org = await loadOrg(slug);
   if (!org) return {};
   return {
     title: org.name,
@@ -49,13 +56,9 @@ export default async function OrgProfilePage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  // `undefined` = the request failed; `null` = no entry. Confusing them
-  // would turn an outage into a 404 (F-02).
-  const org = await fetchOrFallback(
-    'le-reseau/[slug]',
-    () => fetchQuery(api.organizations.getBySlug, { slug }),
-    undefined,
-  );
+  // Confusing a failed request (`undefined`) with no entry (`null`) would turn
+  // an outage into a 404 (F-02).
+  const org = await loadOrg(slug);
   if (org === undefined) {
     return (
       <div className="mx-auto max-w-[1100px] px-4 py-16 sm:px-6">
@@ -67,10 +70,12 @@ export default async function OrgProfilePage({
   // a pending/suspended entry is indistinguishable here from a missing one.
   if (!org) notFound();
 
-  const t = await getTranslations('directory.profile');
-  const td = await getTranslations('directory');
-  const to = await getTranslations('orgAdmin');
-  const tl = await getTranslations('library');
+  const [t, td, to, tl] = await Promise.all([
+    getTranslations('directory.profile'),
+    getTranslations('directory'),
+    getTranslations('orgAdmin'),
+    getTranslations('library'),
+  ]);
   const websiteHref = safeHref(org.websiteUrl);
   // Entry supplement (F-21, accounts workstream): logo, publications by its
   // accounts, members if the organization chose so. A failure of this
