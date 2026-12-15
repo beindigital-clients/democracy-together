@@ -36,6 +36,7 @@ import {
   invalidateAllSessions,
 } from './lib/accountDeletion';
 import { sha256Hex } from './lib/totp';
+import { requireSiteUrl } from './lib/siteUrl';
 
 // ACCOUNT LIFECYCLE (accounts workstream, F-63) — direct creation,
 // suspension, reactivation, deletion (by an administrator or by the
@@ -223,7 +224,7 @@ export const sendWelcomeEmail = internalAction({
       !!process.env.AUTH_RESEND_KEY || !!process.env.AUTH_EMAIL_PROVIDER;
     if (hasProvider && email.endsWith('.test')) return null;
     const { subject, html } = accountWelcomeEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
       organizationName,
     });

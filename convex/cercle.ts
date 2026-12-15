@@ -54,6 +54,7 @@ import {
   cercleRequestReceivedEmail,
 } from './lib/cercleEmails';
 import { cercleRequestStatus } from './lib/tables/cercle';
+import { requireSiteUrl } from './lib/siteUrl';
 import { discardFreshUpload } from './lib/storageDiscard';
 
 // CERCLE DES AMIS — entry point of the Cercle's own functions.
@@ -397,7 +398,7 @@ export const sendRequestAlert = internalAction({
       followUp: followUp === true,
     });
     if (!plan.send) return null;
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const failures: string[] = [];
     for (const recipient of plan.recipients) {
       const { subject, html } = cercleRequestAlertEmail({
@@ -427,7 +428,7 @@ export const sendReceipt = internalAction({
   returns: v.null(),
   handler: async (_ctx, { email, locale: loc }) => {
     const { subject, html } = cercleRequestReceivedEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
     });
     await sendEmail({ to: email, subject, html });
@@ -678,7 +679,7 @@ export const sendDecision = internalAction({
   },
   returns: v.null(),
   handler: async (ctx, { requestId, email, decision, locale: loc }) => {
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const { subject, html } =
       decision === 'approved'
         ? cercleApprovedEmail({ siteUrl, locale: loc })

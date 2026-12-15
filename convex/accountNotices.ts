@@ -15,6 +15,7 @@ import { locale } from './lib/locales';
 import { normalizeEmail } from './lib/onboarding';
 import { callerIpBucket, consumeRateLimit } from './lib/rateLimit';
 import { EMAIL_MAX_LENGTH, isEmail, isReservedEmail } from './lib/validation';
+import { requireSiteUrl } from './lib/siteUrl';
 
 // WHAT AN ADDRESS WITHOUT AN ACCOUNT IS TOLD (sign-in by code, forgot
 // password).
@@ -121,7 +122,7 @@ export const sendNotice = internalAction({
   args: { email: v.string(), kind: noticeKind, purpose, locale },
   returns: v.null(),
   handler: async (_ctx, { email, kind, purpose, locale: loc }) => {
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const { subject, html } =
       kind === 'noAccount'
         ? unknownAccountEmail({ siteUrl, locale: loc, purpose })

@@ -1,6 +1,7 @@
 import { CURRENCIES, type Currency } from './amounts';
 import type { ProviderId } from './validators';
 import type { SiteLocale } from '../locales';
+import { requireSiteUrl } from '../siteUrl';
 
 // PAYMENT CONFIGURATION — everything comes from the Convex deployment's
 // environment variables, never from code. Without a key, no provider is
@@ -115,7 +116,7 @@ export function providerForCurrency(currency: Currency): ProviderId | null {
 // --- Addresses ----------------------------------------------------------------
 
 export function siteUrl(): string {
-  return (process.env.SITE_URL ?? 'http://localhost:3000').replace(/\/+$/, '');
+  return requireSiteUrl();
 }
 
 // Public address of the Convex HTTP actions (webhook routes): provided by the

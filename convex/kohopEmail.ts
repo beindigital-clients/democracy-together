@@ -15,6 +15,7 @@ import {
   productionEmail,
   reviewerEmail,
 } from './lib/kohopEmails';
+import { requireSiteUrl } from './lib/siteUrl';
 
 // KOHOP — e-mails are sent from SCHEDULED ACTIONS (`runAfter(0)`): a mutation
 // cannot make a network call, and a send failure must not undo the action that
@@ -64,7 +65,7 @@ export const alertChiefsOfSubmission = internalAction({
       { contributionId },
     );
     if (!info || info.recipients.length === 0) return null;
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const failures: string[] = [];
     for (const recipient of info.recipients) {
       const { subject, html } = chiefNewSubmissionEmail({
@@ -136,7 +137,7 @@ export const sendReviewerEmail = internalAction({
       reviewerId,
     });
     if (!info) return null;
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const dueLabel = new Intl.DateTimeFormat(info.locale, {
       day: 'numeric',
       month: 'long',
@@ -200,7 +201,7 @@ export const sendAuthorEmail = internalAction({
       contributionId,
     });
     if (!info) return null;
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const showDue =
       info.dueAt !== null &&
       (kind === 'reviewsReady' || kind === 'revisionReminder');
@@ -310,7 +311,7 @@ export const sendProductionEmail = internalAction({
       internal.kohopEmail.productionEmailContext,
       { contributionId, kind },
     );
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     let failures = 0;
     for (const recipient of info.recipients) {
       const { subject, html } = productionEmail({

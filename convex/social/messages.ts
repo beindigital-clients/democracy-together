@@ -47,6 +47,7 @@ import {
   type Viewer,
 } from '../lib/socialAccess';
 import { removeFollow } from './follows';
+import { requireSiteUrl } from '../lib/siteUrl';
 
 // PRIVATE 1:1 MESSAGING, real time (Convex queries are reactive: the
 // list, the thread and the header badge update without reloading).
@@ -502,7 +503,7 @@ export const sendNewMessageEmail = internalAction({
     if (!target) return null;
     const { subject, html } = newMessageEmail({
       senderName,
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: target.locale,
     });
     await sendEmail({ to: target.email, subject, html });
