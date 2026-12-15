@@ -12,7 +12,16 @@ import fr from '@/messages/fr.json';
 // And "Code invalide ou expiré." was a global message: it is now the code
 // field's own error (aria-invalid, described by the message).
 
-afterEach(cleanup);
+// `input-otp` schedules timers (up to 50 ms) that it does not cancel on unmount.
+// Left alone they fire after the happy-dom environment is torn down and fail the
+// whole run with "window is not defined" (see tests/unit/field.test.tsx, audit
+// F-01), most often in shuffled order. These tests need real timers for
+// `findBy*`, so instead of fake ones we wait the timers out while the
+// environment is still alive.
+afterEach(async () => {
+  cleanup();
+  await new Promise((resolve) => setTimeout(resolve, 60));
+});
 
 const calls = vi.hoisted(() => ({ signIn: vi.fn() }));
 
