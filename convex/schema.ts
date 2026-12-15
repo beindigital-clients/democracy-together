@@ -521,6 +521,9 @@ export default defineSchema({
     subject: v.string(),
     body: v.string(),
     handled: v.boolean(),
+    // When it was marked handled: the retention term runs from this date
+    // (convex/retention.ts). Absent on messages handled before it existed.
+    handledAt: v.optional(v.number()),
     createdAt: v.number(),
   }).index('by_handled', ['handled']),
 

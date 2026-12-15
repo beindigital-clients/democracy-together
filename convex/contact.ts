@@ -146,7 +146,10 @@ export const setHandled = mutation({
     const actor = await requireNetworkRole(ctx, 'moderateur');
     const msg = await ctx.db.get(messageId);
     if (!msg) throw new Error('NOT_FOUND');
-    await ctx.db.patch(messageId, { handled });
+    await ctx.db.patch(messageId, {
+      handled,
+      handledAt: handled ? Date.now() : undefined,
+    });
     await trackContactHandled(ctx, msg.handled, handled);
     await recordAudit(ctx, {
       actorId: actor._id,

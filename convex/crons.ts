@@ -78,6 +78,27 @@ crons.interval(
 );
 // Bounded retention of aggregates (AUDIENCE_RETENTION_DAYS, 13 months by default).
 crons.cron('audience-purge', '43 3 * * *', internal.audience.purge, {});
+// RGPD retention: contact messages, event registrations and anti-abuse
+// counters, each OFF until its duration variable is set (convex/retention.ts).
+// Every day, from 03:50 UTC.
+crons.cron(
+  'retention-contact-messages',
+  '50 3 * * *',
+  internal.retention.purgeContactMessages,
+  {},
+);
+crons.cron(
+  'retention-event-registrations',
+  '52 3 * * *',
+  internal.retention.purgeEventRegistrations,
+  {},
+);
+crons.cron(
+  'retention-rate-limits',
+  '54 3 * * *',
+  internal.retention.purgeRateLimits,
+  {},
+);
 // F-59 — Mentoring: every day at 06:30 UTC, alerts the coordinator about
 // active pairs with no session logged for four weeks
 // (INACTIVITY_WEEKS, convex/lib/programmes.ts). One alert per period
