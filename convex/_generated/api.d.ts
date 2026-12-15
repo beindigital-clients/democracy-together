@@ -179,6 +179,7 @@ import type * as lib_reportPdf_fonts_plexSans600 from "../lib/reportPdf/fonts/pl
 import type * as lib_reportPdf_labels from "../lib/reportPdf/labels.js";
 import type * as lib_reportPdf_layout from "../lib/reportPdf/layout.js";
 import type * as lib_reportPdf_render from "../lib/reportPdf/render.js";
+import type * as lib_retention from "../lib/retention.js";
 import type * as lib_reviewChiefs from "../lib/reviewChiefs.js";
 import type * as lib_reviewState from "../lib/reviewState.js";
 import type * as lib_roles from "../lib/roles.js";
@@ -232,6 +233,7 @@ import type * as projects from "../projects.js";
 import type * as publications from "../publications.js";
 import type * as qaSetup from "../qaSetup.js";
 import type * as reportPdfNode from "../reportPdfNode.js";
+import type * as retention from "../retention.js";
 import type * as search from "../search.js";
 import type * as searchIndexing from "../searchIndexing.js";
 import type * as seed from "../seed.js";
@@ -428,6 +430,7 @@ declare const fullApi: ApiFromModules<{
   "lib/reportPdf/labels": typeof lib_reportPdf_labels;
   "lib/reportPdf/layout": typeof lib_reportPdf_layout;
   "lib/reportPdf/render": typeof lib_reportPdf_render;
+  "lib/retention": typeof lib_retention;
   "lib/reviewChiefs": typeof lib_reviewChiefs;
   "lib/reviewState": typeof lib_reviewState;
   "lib/roles": typeof lib_roles;
@@ -481,6 +484,7 @@ declare const fullApi: ApiFromModules<{
   publications: typeof publications;
   qaSetup: typeof qaSetup;
   reportPdfNode: typeof reportPdfNode;
+  retention: typeof retention;
   search: typeof search;
   searchIndexing: typeof searchIndexing;
   seed: typeof seed;

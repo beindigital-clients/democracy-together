@@ -585,6 +585,13 @@ section en donne l'ordre de mise en service, pour qu'aucune étape ne manque.
 | `EMAIL_DAILY_LIMIT` | diffusion (campagnes et messages de confirmation) | pas de plafond quotidien |
 | `CERCLE_ALERT_EMAILS` | Cercle des Amis (alerte « une demande attend ») | personne n'est prévenu ; la demande est enregistrée normalement |
 | `AUDIENCE_RETENTION_DAYS`, `AUDIENCE_MAX_HITS_PER_MINUTE` | diffusion (audience) | 13 mois, plafond par défaut |
+| `CONTACT_RETENTION_DAYS` | suppression des messages de contact **traités** (jamais les non traités) | aucune suppression tant que la variable n'est pas posée. Durée recommandée : `365` (12 mois après le traitement) |
+| `EVENT_REGISTRATION_RETENTION_DAYS` | suppression des inscriptions aux événements, comptée depuis la fin de l'événement ; une inscription dont l'événement n'existe plus est supprimée 12 mois après l'inscription | aucune suppression tant que la variable n'est pas posée. Durée recommandée : `90` (3 mois) |
+| `RATE_LIMIT_RETENTION_DAYS` | suppression des compteurs anti-abus (`rateLimits`) | aucune suppression tant que la variable n'est pas posée. Durée recommandée : `2` |
+
+**Avant de poser `CONTACT_RETENTION_DAYS`** : un message traité avant ce déploiement n'a pas de date de traitement, son délai court alors depuis sa réception. Un message reçu il y a plus d'un an et traité hier serait supprimé dès la première nuit.
+
+Ces trois suppressions (RGPD) tournent chaque nuit entre 03:50 et 03:54 UTC et sont **définitives**. Elles restent inactives tant que leur variable n'est pas posée : le client choisit les durées, puis les écrit dans la page de confidentialité (les textes de `/confidentialite` ne sont pas modifiés par ce chantier).
 
 Variables de développement à **ne jamais** poser en production, en plus
 d'`AUTH_DEV_OTP` et `RECAPTCHA_DISABLED` : `PAYMENTS_FAKE_PROVIDER`,

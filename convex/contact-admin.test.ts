@@ -151,13 +151,20 @@ describe('Messages de contact — marquage « traité » (F-17)', () => {
       (await t.run((ctx) => ctx.db.get(msg._id)))?.handled,
       'handled n’était jamais mis à jour avant ce correctif',
     ).toBe(true);
+    // the retention term (convex/retention.ts) runs from this date
+    expect((await t.run((ctx) => ctx.db.get(msg._id)))?.handledAt).toBeTypeOf(
+      'number',
+    );
 
     // reversible: a reopened message becomes actionable again
     await asMod.mutation(api.contact.setHandled, {
       messageId: msg._id,
       handled: false,
     });
-    expect((await t.run((ctx) => ctx.db.get(msg._id)))?.handled).toBe(false);
+    const reopened = await t.run((ctx) => ctx.db.get(msg._id));
+    expect(reopened?.handled).toBe(false);
+    // a reopened message must not keep a deletion date
+    expect(reopened?.handledAt).toBeUndefined();
 
     const log = await t.run((ctx) => ctx.db.query('auditLog').collect());
     expect(log.filter((l) => l.action === 'contact.handled')).toHaveLength(2);
