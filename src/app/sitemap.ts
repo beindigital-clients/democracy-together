@@ -4,6 +4,7 @@ import { api } from '@convex/_generated/api';
 import { routing } from '@/i18n/routing';
 import { loadAgenda, loadNews, loadThemes } from '@/lib/contenus/load';
 import { publicReportYears, REPORT_YEARS } from '@/lib/reports-content';
+import { isPreLaunch } from '@/lib/pre-launch';
 import { SITE_URL } from '@/lib/seo';
 
 // Bilingual sitemap (F-07). Each logical page is listed once per locale
@@ -41,7 +42,8 @@ const STATIC_PATHS = [
   'a-propos',
   'le-reseau',
   'bibliotheque',
-  'barometre',
+  // `barometre` is deliberately NOT listed: its scores are placeholders (see
+  // `barometer-content.ts`). Add it back when the data is real.
   'thematiques',
   'experts',
   'rapports',
@@ -69,6 +71,9 @@ const STATIC_PATHS = [
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Demo deployment: advertise nothing (see `isPreLaunch`).
+  if (isPreLaunch()) return [];
+
   const entries: MetadataRoute.Sitemap = [];
 
   for (const p of STATIC_PATHS) {

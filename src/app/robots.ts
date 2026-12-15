@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { routing } from '@/i18n/routing';
 import { ALLOWED_AI_CRAWLERS, BLOCKED_AI_CRAWLERS } from '@/lib/ai-crawlers';
+import { isPreLaunch } from '@/lib/pre-launch';
 import { SITE_URL } from '@/lib/seo';
 
 // robots.txt (F-07): indexing of public pages, exclusion of private zones
@@ -29,6 +30,11 @@ const SITE = SITE_URL;
 const PRIVATE = ['admin', 'espace-membre', 'espaces', 'inscription'];
 
 export default function robots(): MetadataRoute.Robots {
+  // Demo deployment: nothing is for crawlers, AI ones included, and no sitemap
+  // is advertised. The `X-Robots-Tag: noindex` header stays as a second layer.
+  if (isPreLaunch()) {
+    return { rules: [{ userAgent: '*', disallow: '/' }] };
+  }
   const disallow = [
     '/api/',
     ...routing.locales.flatMap((l) => PRIVATE.map((p) => `/${l}/${p}`)),
