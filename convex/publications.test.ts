@@ -285,6 +285,26 @@ describe('Bibliothèque — queries Convex (F-32/F-34)', () => {
     expect(crises.items.map((p) => p.slug)).toEqual(['pub-b']);
   });
 
+  it('listPublished : ne renvoie pas le corps, getBySlug le renvoie', async () => {
+    const t = convexTest(schema, modules);
+    await t.run(async (ctx) => {
+      await ctx.db.insert('publications', {
+        ...docBase,
+        ...pubDoc({ title: 'Avec corps', body: ['Premier paragraphe'] }),
+        slug: 'avec-corps',
+      });
+    });
+
+    const { items } = await t.query(api.publications.listPublished, {});
+    expect(items).toHaveLength(1);
+    expect(items[0].body).toEqual([]);
+
+    const detail = await t.query(api.publications.getBySlug, {
+      slug: 'avec-corps',
+    });
+    expect(detail?.body).toEqual(['Premier paragraphe']);
+  });
+
   it('getBySlug : ne renvoie que les publiées', async () => {
     const t = convexTest(schema, modules);
     await t.run(async (ctx) => {

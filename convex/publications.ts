@@ -115,7 +115,13 @@ export const listPublished = query({
     const items = sortPublications(
       published.filter((p) => matchesPublication(p, filters)),
       (sort as PubSort) ?? 'recent',
-    ).map((p) => projectPublication(p, null, isMember));
+    ).map((p) => ({
+      ...projectPublication(p, null, isMember),
+      // A list card never shows the body, and every published publication is
+      // sent to every library, theme, sitemap and llms.txt render. The full
+      // body stays on the detail query (`getBySlug`).
+      body: [],
+    }));
     return {
       items,
       // The facets count ALL published ones, restricted ones included: the

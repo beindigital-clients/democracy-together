@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { cache } from 'react';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { fetchQuery } from 'convex/nextjs';
@@ -13,17 +14,23 @@ import { PathSteps } from '@/components/toolbox/path-steps';
 // Learning path (F-57): ordered steps, progress and certificate for a
 // signed-in account.
 
+// Read once per request: `generateMetadata` and the page ask for the same
+// path. `undefined` = the request failed; `null` = no path.
+const loadPath = cache(async (slug: string) =>
+  fetchOrFallback(
+    'parcours/[slug]',
+    () => fetchQuery(api.toolbox.getPath, { slug }),
+    undefined,
+  ),
+);
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ locale: string; slug: string }>;
 }): Promise<Metadata> {
   const { locale, slug } = await params;
-  const path = await fetchOrFallback(
-    'parcours/[slug]:metadata',
-    () => fetchQuery(api.toolbox.getPath, { slug }),
-    null,
-  );
+  const path = await loadPath(slug);
   if (!path) return {};
   return {
     title: path.title,
@@ -39,11 +46,7 @@ export default async function PathPage({
 }) {
   const { locale, slug } = await params;
   setRequestLocale(locale);
-  const path = await fetchOrFallback(
-    'parcours/[slug]',
-    () => fetchQuery(api.toolbox.getPath, { slug }),
-    undefined,
-  );
+  const path = await loadPath(slug);
   if (path === undefined)
     return (
       <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
@@ -51,8 +54,10 @@ export default async function PathPage({
       </div>
     );
   if (!path) notFound();
-  const t = await getTranslations('toolbox');
-  const tl = await getTranslations('library');
+  const [t, tl] = await Promise.all([
+    getTranslations('toolbox'),
+    getTranslations('library'),
+  ]);
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 md:py-16">
       <p className="text-[13px] text-muted">
