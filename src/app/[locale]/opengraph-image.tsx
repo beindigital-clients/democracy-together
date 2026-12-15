@@ -27,9 +27,12 @@ export const alt = SITE_NAME;
 export default async function OpenGraphImage({
   params,
 }: {
-  params: { locale: string };
+  params: Promise<{ locale: string }>;
 }) {
-  const loc = resolveLocale(params.locale);
+  // `params` is a Promise since Next 15: reading `params.locale` directly gave
+  // `undefined`, so every share image fell back to the default locale.
+  const { locale } = await params;
+  const loc = resolveLocale(locale);
   const t = await getTranslations({ locale: loc, namespace: 'site' });
 
   // SATORI DOES NOT READ `globals.css`, and that is the whole point of these

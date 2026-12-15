@@ -11,6 +11,7 @@ import {
   eventJsonLd,
   articleJsonLd,
   publicationJsonLd,
+  breadcrumbJsonLd,
   articleOpenGraph,
 } from '@/lib/seo';
 import { eventToIcs } from '@/lib/ics';
@@ -445,5 +446,22 @@ describe('Open Graph d’un article', () => {
     expect(og.url).toBe(`${SITE_URL}/fr/bibliotheque/x`);
     expect(og.publishedTime).toBe('2026-09-17T00:00:00.000Z');
     expect(og.authors).toEqual(['Awa Diop']);
+  });
+});
+
+describe("Fil d'Ariane (BreadcrumbList)", () => {
+  it('numérote les niveaux depuis 1 et donne une URL absolue par langue', () => {
+    const list = breadcrumbJsonLd('en', [
+      { name: 'Home', path: '' },
+      { name: 'Library', path: 'bibliotheque' },
+      { name: 'A report', path: 'bibliotheque/a-report' },
+    ]);
+    expect(list['@type']).toBe('BreadcrumbList');
+    expect(list.itemListElement.map((i) => i.position)).toEqual([1, 2, 3]);
+    expect(list.itemListElement.map((i) => i.item)).toEqual([
+      `${SITE_URL}/en`,
+      `${SITE_URL}/en/bibliotheque`,
+      `${SITE_URL}/en/bibliotheque/a-report`,
+    ]);
   });
 });

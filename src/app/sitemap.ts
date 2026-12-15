@@ -15,6 +15,10 @@ import { SITE_URL } from '@/lib/seo';
 // pages rather than returning an error.
 const SITE = SITE_URL;
 
+// Regenerated hourly: without it the sitemap is built once and a publication
+// published after the deploy never shows up in it.
+export const revalidate = 3600;
+
 type ChangeFreq = MetadataRoute.Sitemap[number]['changeFrequency'];
 
 function localized(
