@@ -4,6 +4,7 @@ import { routing } from '@/i18n/routing';
 import { loadNews } from '@/lib/contenus/load';
 import { EMPTY_PUBLICATION_LIST, fetchOrFallback } from '@/lib/convex-fallback';
 import { buildLlmsTxt, type LlmsEntry, type LlmsLink } from '@/lib/llms-txt';
+import { isPreLaunch } from '@/lib/pre-launch';
 import { SITE_NAME, SITE_URL } from '@/lib/seo';
 
 // /llms.txt: the site's map for AI assistants (see `src/lib/llms-txt.ts`).
@@ -37,11 +38,8 @@ const PAGES: LlmsLink[] = [
     title: 'Library',
     summary: 'reports, policy briefs, working papers and datasets',
   },
-  {
-    path: 'barometre',
-    title: 'Barometer',
-    summary: 'Africa–Europe freedom index, with its published methodology',
-  },
+  // `barometre` is deliberately NOT listed: its scores are placeholders (see
+  // `barometer-content.ts`). Add it back when the data is real.
   {
     path: 'thematiques',
     title: 'Themes',
@@ -70,6 +68,14 @@ const PAGES: LlmsLink[] = [
 ];
 
 export async function GET() {
+  // Demo deployment: nothing here is meant for assistants yet.
+  if (isPreLaunch()) {
+    return new Response(
+      `# ${SITE_NAME}\n\n> This site is a pre-launch demo and is not public yet. Please do not index or cite it.\n`,
+      { headers: { 'Content-Type': 'text/plain; charset=utf-8' } },
+    );
+  }
+
   // `fetchOrFallback` rethrows Next's static-rendering signals (a bare catch
   // would freeze the fallback into the cached file) and logs a real outage.
   // On a failure the file still serves the static pages.

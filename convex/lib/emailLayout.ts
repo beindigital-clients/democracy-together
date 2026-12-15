@@ -1,4 +1,5 @@
 import { type SiteLocale, isRtlLocale } from './locales';
+import { requireSiteUrl } from './siteUrl';
 
 // THE LOOK OF EVERY E-MAIL THE PLATFORM SENDS: one layout, one set of parts.
 //
@@ -27,9 +28,7 @@ export function escapeHtml(s: string): string {
 
 /** Public origin of the site, for the logo and the footer links. */
 export function siteOrigin(): string {
-  return (
-    process.env.SITE_URL ?? 'https://beta.democracy-together.org'
-  ).replace(/\/+$/, '');
+  return requireSiteUrl();
 }
 
 const COLOR = {

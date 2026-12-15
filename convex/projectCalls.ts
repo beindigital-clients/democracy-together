@@ -17,6 +17,7 @@ import { transitionRefusal, type ReviewMachine } from './lib/reviewState';
 import { notify } from './lib/notify';
 import { FIELD_MAX } from './lib/validation';
 import { slugify } from './lib/slug';
+import { assertFreshUpload, discardFreshUpload } from './lib/storageDiscard';
 import { locale } from './lib/locales';
 import {
   PROGRAMME_LANGUAGES,
@@ -359,8 +360,12 @@ export const attachDocument = action({
     // full guard is replayed by the query that knows the account's state.
     await ctx.runQuery(internal.accounts.selfForAction, {});
     const blob = await ctx.storage.get(args.storageId);
+    // Only a blob uploaded a moment ago is deleted: a storage id is not a
+    // secret, and a plain refusal must not destroy someone else's file.
     const reject = async (code: string): Promise<never> => {
-      await ctx.storage.delete(args.storageId);
+      await ctx.runMutation(internal.projectCalls.discardUpload, {
+        storageId: args.storageId,
+      });
       throw new ConvexError(code);
     };
     if (!blob || blob.size === 0) return await reject('INVALID_FILE');
@@ -380,9 +385,21 @@ export const attachDocument = action({
         size: blob.size,
       });
     } catch (err) {
-      await ctx.storage.delete(args.storageId);
+      await ctx.runMutation(internal.projectCalls.discardUpload, {
+        storageId: args.storageId,
+      });
       throw err;
     }
+  },
+});
+
+// Cleanup of a refused upload, callable from the action above only.
+export const discardUpload = internalMutation({
+  args: { storageId: v.id('_storage') },
+  returns: v.null(),
+  handler: async (ctx, { storageId }) => {
+    await discardFreshUpload(ctx, storageId);
+    return null;
   },
 });
 
@@ -411,6 +428,8 @@ export const recordAttachment = internalMutation({
     requireOpen(call, Date.now());
     if (!call.requiredDocuments.some((d) => d.key === args.docKey))
       throw new ConvexError('INVALID_DOCUMENT');
+    // Only a file uploaded a moment ago: see `assertFreshUpload`.
+    await assertFreshUpload(ctx, args.storageId);
     // One attachment per requested document: the new one replaces the old one.
     const previous = await ctx.db
       .query('projectCallAttachments')

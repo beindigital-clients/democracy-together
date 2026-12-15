@@ -54,6 +54,8 @@ import {
   cercleRequestReceivedEmail,
 } from './lib/cercleEmails';
 import { cercleRequestStatus } from './lib/tables/cercle';
+import { requireSiteUrl } from './lib/siteUrl';
+import { discardFreshUpload } from './lib/storageDiscard';
 
 // CERCLE DES AMIS — entry point of the Cercle's own functions.
 //
@@ -197,17 +199,32 @@ export const submitRequest = action({
       new Uint8Array(await blob.arrayBuffer()),
     );
     if (!verdict.ok) {
-      await ctx.storage.delete(input.cvStorageId);
+      await ctx.runMutation(internal.cercle.discardCvUpload, {
+        storageId: input.cvStorageId,
+      });
       throw new ConvexError('FILE_CONTENT_MISMATCH');
     }
 
     try {
       return await ctx.runMutation(internal.cercle.storeRequest, input);
     } catch (err) {
-      // Refused (duplicate, caps, invalid field): the CV is not kept.
-      await ctx.storage.delete(input.cvStorageId);
+      // Refused (duplicate, caps, invalid field): the CV is not kept. Only a
+      // blob uploaded a moment ago is deleted: this action is public, and a
+      // storage id is not a secret.
+      await ctx.runMutation(internal.cercle.discardCvUpload, {
+        storageId: input.cvStorageId,
+      });
       throw err;
     }
+  },
+});
+
+export const discardCvUpload = internalMutation({
+  args: { storageId: v.id('_storage') },
+  returns: v.null(),
+  handler: async (ctx, { storageId }) => {
+    await discardFreshUpload(ctx, storageId);
+    return null;
   },
 });
 
@@ -381,7 +398,7 @@ export const sendRequestAlert = internalAction({
       followUp: followUp === true,
     });
     if (!plan.send) return null;
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const failures: string[] = [];
     for (const recipient of plan.recipients) {
       const { subject, html } = cercleRequestAlertEmail({
@@ -411,7 +428,7 @@ export const sendReceipt = internalAction({
   returns: v.null(),
   handler: async (_ctx, { email, locale: loc }) => {
     const { subject, html } = cercleRequestReceivedEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
     });
     await sendEmail({ to: email, subject, html });
@@ -662,7 +679,7 @@ export const sendDecision = internalAction({
   },
   returns: v.null(),
   handler: async (ctx, { requestId, email, decision, locale: loc }) => {
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const { subject, html } =
       decision === 'approved'
         ? cercleApprovedEmail({ siteUrl, locale: loc })

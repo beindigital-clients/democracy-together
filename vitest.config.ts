@@ -22,6 +22,8 @@ export default defineConfig({
     // That is what prevented testing a component carrying one of the repo's
     // `<Link>`s — the back-office navigation, for example (issue #49).
     server: { deps: { inline: [/next-intl/] } },
+    // `SITE_URL` has no default host in the backend: see tests/setup/site-url.ts.
+    setupFiles: ['./tests/setup/site-url.ts'],
     include: [
       'convex/**/*.test.ts',
       'tests/unit/**/*.test.{ts,tsx}',

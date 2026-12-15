@@ -42,6 +42,7 @@ import {
 } from './lib/kohopAccess';
 import { replaceTitular } from './lib/kohopReviewing';
 import { EDITABLE } from './kohop';
+import { requireSiteUrl } from './lib/siteUrl';
 
 // KOHOP — EXTERNAL REVIEWERS (second recourse, K-20/K-21). When the directory is
 // not enough, the author proposes someone outside the network. The review chief
@@ -273,7 +274,7 @@ export const sendInvitation = internalAction({
     });
     if (!target) return null;
     const mail = externalInvitationEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: target.locale,
       token,
       title: target.title,

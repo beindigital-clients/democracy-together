@@ -12,6 +12,7 @@ import { internal } from '../_generated/api';
 import type { Doc } from '../_generated/dataModel';
 import { requireUser } from '../lib/rbac';
 import { enforceRateLimit } from '../lib/rateLimit';
+import { discardFreshUpload, isFreshUpload } from '../lib/storageDiscard';
 import { emailProviderStatus } from '../email';
 import { locale } from '../lib/locales';
 import {
@@ -352,8 +353,12 @@ export const setPhoto = action({
     const meta: { size: number; contentType: string | null } | null =
       await ctx.runQuery(internal.social.profiles.photoMeta, { storageId });
     const blob = await ctx.storage.get(storageId);
+    // Only a blob uploaded a moment ago is deleted: a storage id is not a
+    // secret, and a refusal must not destroy someone else's file.
     const reject = async (): Promise<never> => {
-      await ctx.storage.delete(storageId);
+      await ctx.runMutation(internal.social.profiles.discardPhotoUpload, {
+        storageId,
+      });
       throw new ConvexError('INVALID_PHOTO');
     };
     if (!meta || !blob) throw new ConvexError('INVALID_PHOTO');
@@ -389,12 +394,24 @@ export const photoMeta = internalQuery({
   },
 });
 
+export const discardPhotoUpload = internalMutation({
+  args: { storageId: v.id('_storage') },
+  returns: v.null(),
+  handler: async (ctx, { storageId }) => {
+    await discardFreshUpload(ctx, storageId);
+    return null;
+  },
+});
+
 export const attachPhoto = internalMutation({
   args: { userId: v.id('users'), storageId: v.id('_storage') },
   returns: v.boolean(),
   handler: async (ctx, { userId, storageId }) => {
     const profile = await profileByUserId(ctx, userId);
     if (!profile) return false;
+    // Only a photo uploaded a moment ago: an existing public blob must not
+    // become "my photo" (and be deleted when I replace or remove it).
+    if (!(await isFreshUpload(ctx, storageId))) return false;
     const taken = await ctx.db
       .query('memberProfiles')
       .withIndex('by_photoId', (q) => q.eq('photoId', storageId))

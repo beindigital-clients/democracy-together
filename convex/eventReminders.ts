@@ -18,6 +18,7 @@ import { eventReminderEmail, eventVisioEmail } from './lib/emailContent';
 import { locale } from './schema';
 import { findEventBySlug, requireOpenEvent } from './lib/contenus/events';
 import { pickText } from './lib/contenus/i18n';
+import { requireSiteUrl } from './lib/siteUrl';
 
 // E-mail event reminders (F-55). A visitor — without an account — asks to
 // be notified before an upcoming event. The request is stored (sent:false);
@@ -250,8 +251,7 @@ export const sendDueReminders = internalAction({
   // API — without an annotation, TS loops (circular inference).
   handler: async (ctx): Promise<{ processed: number; visio: number }> => {
     const now = Date.now();
-    const siteUrl =
-      process.env.SITE_URL ?? 'https://beta.democracy-together.org';
+    const siteUrl = requireSiteUrl();
     const due = await ctx.runQuery(internal.eventReminders._dueReminders, {
       now,
     });

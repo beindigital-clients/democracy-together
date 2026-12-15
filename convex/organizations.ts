@@ -66,6 +66,7 @@ import {
   applicationReceivedEmail,
   staffApplicationAlertEmail,
 } from './lib/membershipEmails';
+import { requireSiteUrl } from './lib/siteUrl';
 
 const applicantType = v.union(v.literal('organisation'), v.literal('individu'));
 
@@ -961,7 +962,7 @@ export const sendMembershipInvitation = internalAction({
   ) => {
     const { subject, html } = invitationEmail({
       organizationName,
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
     });
     await sendEmail({ to: email, subject, html });
@@ -986,7 +987,7 @@ export const sendApplicationReceipt = internalAction({
   returns: v.null(),
   handler: async (_ctx, { email, locale: loc }) => {
     const { subject, html } = applicationReceivedEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
     });
     await sendEmail({ to: email, subject, html });
@@ -999,7 +1000,7 @@ export const sendApplicationDecline = internalAction({
   returns: v.null(),
   handler: async (_ctx, { email, locale: loc }) => {
     const { subject, html } = applicationDeclinedEmail({
-      siteUrl: process.env.SITE_URL ?? 'http://localhost:3000',
+      siteUrl: requireSiteUrl(),
       locale: loc,
     });
     await sendEmail({ to: email, subject, html });
@@ -1020,7 +1021,7 @@ export const sendStaffApplicationAlert = internalAction({
   },
   returns: v.null(),
   handler: async (_ctx, { recipients, ...application }) => {
-    const siteUrl = process.env.SITE_URL ?? 'http://localhost:3000';
+    const siteUrl = requireSiteUrl();
     const failures: string[] = [];
     for (const recipient of recipients) {
       const { subject, html } = staffApplicationAlertEmail({
