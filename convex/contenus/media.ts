@@ -26,6 +26,7 @@ import {
   MEDIA_MAX_BYTES,
   sniffMedia,
 } from '../lib/contenus/media';
+import { discardFreshUpload } from '../lib/storageDiscard';
 import { mediaKind } from '../lib/tables/contenus';
 
 // MEDIA LIBRARY (F-64) — images and PDFs reusable by other content.
@@ -79,7 +80,8 @@ export const _discard = internalMutation({
       .query('contentMedia')
       .withIndex('by_storageId', (q) => q.eq('storageId', storageId))
       .first();
-    if (!known) await ctx.storage.delete(storageId);
+    // ...and only a blob uploaded a moment ago: a storage id is not a secret.
+    if (!known) await discardFreshUpload(ctx, storageId);
     return null;
   },
 });

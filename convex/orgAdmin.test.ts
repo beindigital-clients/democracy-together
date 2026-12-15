@@ -200,6 +200,29 @@ describe('Fiche d’organisation — seul le responsable l’édite (F-21)', () 
     ).toEqual({ ok: false, reason: 'LOGO_TYPE' });
   });
 
+  it('refuse un logo ancien (id de fichier public) et ne le supprime pas', async () => {
+    // A storage id is not a secret. Attaching a file uploaded long ago would
+    // make it "my logo", and replacing or rejecting that revision would then
+    // delete it: the owner could destroy any public image they know the id of.
+    const t = convexTest(schema, modules);
+    const orgA = await org(t, 'a');
+    const owner = await user(t, 'owner@a.org', 'membre');
+    await attach(t, orgA, owner.id, 'owner');
+    const png = new Uint8Array([
+      0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0,
+    ]);
+    const fileId = await t.run((ctx) => ctx.storage.store(new Blob([png])));
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(Date.now() + 16 * 60 * 1000);
+    await expect(
+      owner.as.action(api.orgAdmin.attachLogo, { orgId: orgA, fileId }),
+    ).rejects.toMatchObject({ data: 'INVALID_FILE' });
+    vi.useRealTimers();
+    expect(
+      await t.run(async (ctx) => (await ctx.storage.get(fileId)) !== null),
+    ).toBe(true);
+  });
+
   it('accepte un PNG vérifié', async () => {
     const t = convexTest(schema, modules);
     const orgA = await org(t, 'a');

@@ -17,6 +17,7 @@ import { AUDIT } from './lib/auditActions';
 import { COUNTER, bumpCounter, trackOrganizationStatus } from './lib/counters';
 import { notify } from './lib/notify';
 import { enforceRateLimit } from './lib/rateLimit';
+import { assertFreshUpload, discardFreshUpload } from './lib/storageDiscard';
 import { isEmail, FIELD_MAX } from './lib/validation';
 import { normalizeEmail, validateDirectoryFields } from './lib/onboarding';
 import { emailProviderStatus } from './email';
@@ -483,6 +484,8 @@ export const registerLogoUpload = internalMutation({
   returns: v.null(),
   handler: async (ctx, { orgId, fileId, contentType }) => {
     const { user } = await requireOrgOwner(ctx, orgId);
+    // Only a logo uploaded a moment ago: see `assertFreshUpload`.
+    await assertFreshUpload(ctx, fileId);
     await ctx.db.insert('organizationLogoUploads', {
       orgId,
       uploadedBy: user._id,
@@ -507,8 +510,11 @@ export const discardFile = internalMutation({
   args: { fileId: v.id('_storage') },
   returns: v.null(),
   handler: async (ctx, { fileId }) => {
+    // Only a blob uploaded a moment ago: a storage id is not a secret (logos
+    // and PDFs expose theirs in their URL), so a refusal must not be able to
+    // delete a file the owner merely knows the id of.
     try {
-      await ctx.storage.delete(fileId);
+      await discardFreshUpload(ctx, fileId);
     } catch {
       // Already gone.
     }
