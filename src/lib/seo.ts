@@ -237,6 +237,26 @@ export function jsonLdScript(value: unknown): string {
   return JSON.stringify(value).replace(/</g, '\\u003c');
 }
 
+export type BreadcrumbItem = { name: string; path: string };
+
+/**
+ * `BreadcrumbList` for a page whose visible breadcrumb is `items`, root first.
+ * `path` is locale-relative ('' for the home page, 'bibliotheque'), like the
+ * `path` of `alternatesFor`. The last item is the page itself.
+ */
+export function breadcrumbJsonLd(locale: string, items: BreadcrumbItem[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: `${SITE_URL}/${locale}${item.path ? `/${item.path}` : ''}`,
+    })),
+  };
+}
+
 // schema.org attendance modes, per event format of the repo. The table
 // is exhaustive by construction: `Record<EventFormat, …>` fails compilation
 // if a format is added without its mode.

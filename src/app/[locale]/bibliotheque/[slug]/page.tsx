@@ -25,6 +25,7 @@ import {
   clampDescription,
   jsonLdScript,
   publicationJsonLd,
+  breadcrumbJsonLd,
   SITE_URL,
 } from '@/lib/seo';
 import { resolveLocale } from '@/i18n/locale';
@@ -232,6 +233,12 @@ export default async function PublicationPage({
     access: pub.access,
   });
 
+  const fil = breadcrumbJsonLd(locale, [
+    { name: t('breadcrumbHome'), path: '' },
+    { name: t('title'), path: 'bibliotheque' },
+    { name: pub.title, path: `bibliotheque/${pub.slug}` },
+  ]);
+
   return (
     <ViewCounter slug={pub.slug} initial={pub.views}>
       {/* View counter (F-37): records the current view and holds
@@ -240,6 +247,10 @@ export default async function PublicationPage({
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: jsonLdScript(fiche) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(fil) }}
         />
         {/* Breadcrumb */}
         <div className={`${WRAP} pt-8`}>

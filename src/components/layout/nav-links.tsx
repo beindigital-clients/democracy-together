@@ -107,6 +107,7 @@ export function NavLinks({ kohopLead }: { kohopLead: string }) {
   return (
     <nav
       ref={navRef}
+      aria-label={t('menu')}
       onKeyDown={onKeyDown}
       onBlur={onBlur}
       className="ms-1 hidden items-center gap-3 min-[1120px]:flex"
