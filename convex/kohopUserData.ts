@@ -6,6 +6,7 @@ import { replaceTitular } from './lib/kohopReviewing';
 import { versionOf } from './lib/kohopAccess';
 import { dropSource } from './kohopIndex';
 import { drain } from './lib/drain';
+import { removeBlob } from './lib/kohopImageRead';
 
 // KOHOP — DELETION AND EXPORT OF AN ACCOUNT'S DATA (D-14; GDPR art. 15, 17, 20).
 // Registered in `convex/lib/accountDeletion.ts` (`CHANTIER_USER_DATA_MODULES`).
@@ -77,6 +78,18 @@ export async function deleteSubordinates(
         (c) => ctx.db.delete(c._id),
       );
       await ctx.db.delete(r._id);
+    },
+  );
+  // The photographs: the files first, then the rows that name them.
+  await drain(
+    (n) =>
+      ctx.db
+        .query('kohopImages')
+        .withIndex('by_contribution', (q) => q.eq('contributionId', id))
+        .take(n),
+    async (image) => {
+      await removeBlob(ctx, image.storageId);
+      await ctx.db.delete(image._id);
     },
   );
   for (const [table, index] of [
@@ -317,7 +330,20 @@ export async function exportUserDataKohop(
       .query('kohopDecisions')
       .withIndex('by_contribution', (q) => q.eq('contributionId', f._id))
       .take(20);
+    // What the author declared about each photograph (the files themselves are
+    // not exported: the author sent them).
+    const images = await ctx.db
+      .query('kohopImages')
+      .withIndex('by_contribution', (q) => q.eq('contributionId', f._id))
+      .take(50);
     contributions.push({
+      images: images.map((i) => ({
+        kind: i.kind,
+        alt: i.alt,
+        credit: i.credit,
+        rightsDeclaredAt: i.rightsDeclaredAt,
+        hidden: i.hidden !== undefined,
+      })),
       stage: f.stage,
       lang: f.lang,
       title: f.title,

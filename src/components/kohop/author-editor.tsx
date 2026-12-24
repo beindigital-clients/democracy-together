@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useMutation } from 'convex/react';
+import { useMutation, useQuery } from 'convex/react';
 import { useTranslations } from 'next-intl';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@convex/_generated/api';
@@ -14,7 +14,13 @@ import {
   KOHOP_LICENCE,
   normalizeFields,
 } from '@convex/lib/kohop';
-import { countWords, isHttpsUrl, validateBody } from '@convex/lib/kohopText';
+import {
+  countWords,
+  extractImageIds,
+  isHttpsUrl,
+  validateBody,
+} from '@convex/lib/kohopText';
+import type { Id } from '@convex/_generated/dataModel';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -26,6 +32,7 @@ import { SelectField } from '@/components/ui/choice-fields';
 import { vocabulary } from '@/i18n/vocabulary';
 import { cn } from '@/lib/utils';
 import { MarkdownEditor } from './markdown-editor';
+import { BodyImagePanel, CoverField } from './image-panel';
 import { ReviewerPicker } from './reviewer-picker';
 import { useKohopDates, useKohopError } from './use-kohop';
 
@@ -72,8 +79,13 @@ export function AuthorEditor({ file }: { file: File }) {
   const dates = useKohopDates();
   const save = useMutation(api.kohop.saveDraft);
   const submit = useMutation(api.kohop.submit);
+  // The photographs of this text (the cover, and the ones the text can name).
+  const images = useQuery(api.kohopImages.mine, { contributionId: file._id });
 
   const [title, setTitle] = useState(file.title);
+  const [coverImageId, setCoverImageId] = useState<
+    Id<'kohopImages'> | undefined
+  >(file.version?.coverImageId ?? undefined);
   const [standfirst, setStandfirst] = useState(file.version?.standfirst ?? '');
   const [body, setBody] = useState(file.version?.body ?? '');
   const [lang, setLang] = useState<'fr' | 'en'>(file.lang);
@@ -119,6 +131,7 @@ export function AuthorEditor({ file }: { file: File }) {
     coAuthors,
     links,
     priorWorks,
+    coverImageId,
   });
   useEffect(() => {
     latest.current = {
@@ -131,6 +144,7 @@ export function AuthorEditor({ file }: { file: File }) {
       coAuthors,
       links,
       priorWorks,
+      coverImageId,
     };
   });
 
@@ -166,6 +180,7 @@ export function AuthorEditor({ file }: { file: File }) {
           .split('\n')
           .map((w) => w.trim())
           .filter(Boolean),
+        coverImageId: s.coverImageId,
       });
       setDirty(false);
       setSaveState({ kind: 'saved', at: result.savedAt });
@@ -287,11 +302,37 @@ export function AuthorEditor({ file }: { file: File }) {
             lang={lang}
             min={B.words.min}
             max={B.words.max}
+            images={images}
+            imagePanel={(insert) => (
+              <BodyImagePanel
+                contributionId={file._id}
+                images={images ?? []}
+                lang={lang}
+                usedInText={extractImageIds(body).length}
+                onInsert={insert}
+              />
+            )}
             onChange={(v) => {
               setBody(v);
               touch();
             }}
           />
+          {/* Only once the list is here: while it loads, "no cover" would be a
+              false statement and the uploader an invitation to send twice. */}
+          {images ? (
+            <div className="mt-8">
+              <CoverField
+                contributionId={file._id}
+                images={images}
+                coverId={coverImageId}
+                lang={lang}
+                onChange={(id) => {
+                  setCoverImageId(id);
+                  touch();
+                }}
+              />
+            </div>
+          ) : null}
         </Section>
 
         <Section id="kohop-info" title={t('sectionInfo')}>

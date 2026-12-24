@@ -10,6 +10,8 @@ import {
   kohopRecommendation,
 } from './lib/kohop';
 import { countWords, readingMinutes } from './lib/kohopText';
+import { ownImagesNamed, toImageView } from './lib/kohopImageRead';
+import { imageView } from './kohopImages';
 import { getKohopSettings, versionOf } from './lib/kohopAccess';
 import { displayedOrganization } from './lib/socialAccess';
 
@@ -78,6 +80,10 @@ const article = v.object({
   reviews: v.array(publicReview),
   response: v.union(v.string(), v.null()),
   path: v.array(v.object({ kind: v.string(), at: v.number() })),
+  // The photographs the page shows: the cover, and the images the bodies name.
+  // A hidden one comes back WITHOUT an address (its alternative text is shown).
+  coverImageId: v.union(v.id('kohopImages'), v.null()),
+  images: v.array(imageView),
   // The version the reviewers read, for "see the submitted version".
   submitted: v.union(
     v.null(),
@@ -290,6 +296,17 @@ export const bySlug = query({
       links.push({ label: l.label, url: l.url ?? null, publicationSlug });
     }
 
+    // Only the contribution's own images the displayed texts name, and the cover.
+    const named = await ownImagesNamed(
+      ctx,
+      file._id,
+      `${version.body}\n\n${read?.body ?? ''}`,
+      version.coverImageId,
+    );
+    const images = await Promise.all(
+      named.rows.map((row) => toImageView(ctx, row)),
+    );
+
     return {
       slug: file.slug as string,
       title: version.title,
@@ -308,6 +325,8 @@ export const bySlug = query({
       reviews,
       response: handedIn?.responseToReviewers ?? null,
       path,
+      coverImageId: version.coverImageId ?? null,
+      images,
       submitted: read
         ? {
             title: read.title,

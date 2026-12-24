@@ -446,7 +446,9 @@ describe('Projection publique figée', () => {
       [
         'authors',
         'body',
+        'coverImageId',
         'fields',
+        'images',
         'keywords',
         'lang',
         'licence',

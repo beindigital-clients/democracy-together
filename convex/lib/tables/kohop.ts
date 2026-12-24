@@ -26,6 +26,7 @@ import {
   KOHOP_STAGE_STATUSES,
 } from '../kohop';
 import { KOHOP_EMBEDDING_DIMENSIONS } from '../kohopSemantic';
+import { KOHOP_IMAGE_KINDS } from '../kohopImages';
 
 // KOHOP — its OWN tables (plan § 4.1). No existing mutation (library, F-43,
 // Tribune, AI moderation) knows them: a KOHOP contribution can only be changed
@@ -170,6 +171,9 @@ export const kohopTables = {
     standfirst: v.string(),
     // Constrained Markdown (convex/lib/kohopText.ts).
     body: v.string(),
+    // The cover photograph of this version (one of the contribution's own
+    // images). The images in the text are named in `body`.
+    coverImageId: v.optional(v.id('kohopImages')),
     links: v.array(kohopLink),
     wordCount: v.number(),
     // Published with the analyses (D-9). Only on a revision.
@@ -177,6 +181,33 @@ export const kohopTables = {
     createdBy: v.id('users'),
     createdAt: v.number(),
   }).index('by_contribution_and_version', ['contributionId', 'version']),
+
+  // THE PHOTOGRAPHS — attached to a contribution, used by its versions (as the
+  // cover, or named in the body as `![alt](img:ID)`). Private to the author, the
+  // reviewers and the editors until the text is published. The file itself is
+  // checked on arrival (type from its first bytes, 5 MB) in `kohopImages.ts`.
+  kohopImages: defineTable({
+    contributionId: v.id('kohopContributions'),
+    storageId: v.id('_storage'),
+    kind: literals(KOHOP_IMAGE_KINDS),
+    // In the language of the text.
+    alt: v.string(),
+    credit: v.string(),
+    contentType: v.string(),
+    bytes: v.number(),
+    // The author's declaration of rights and of the consent of the people
+    // shown, with its date (kept in the file).
+    rightsDeclaredAt: v.number(),
+    uploadedBy: v.id('users'),
+    createdAt: v.number(),
+    // Set by the editorial team: the image no longer shows, its alternative
+    // text takes its place. The reason is kept.
+    hidden: v.optional(
+      v.object({ reason: v.string(), by: v.id('users'), at: v.number() }),
+    ),
+  })
+    .index('by_contribution', ['contributionId'])
+    .index('by_createdAt', ['createdAt']),
 
   // THE REVIEWER — from designation to analysis.
   kohopReviewers: defineTable({
