@@ -14,7 +14,7 @@ import { UNKNOWN_ADDRESS_LIMITS } from './otp';
 // an account and threw NO_SELF_SIGNUP for one without, with no cap on the
 // second case: anyone calling `auth:signIn` directly could sort a list of
 // addresses into "member" and "not a member". The screen already hid it
-// (src/app/[locale]/connexion-otp/page.tsx); the API did not.
+// (src/app/[locale]/(app)/connexion-otp/page.tsx); the API did not.
 //
 // Like password-policy.test.ts, this suite LOADS `auth.ts`: what it checks is
 // the wiring of the public `signIn` action, through the real library.

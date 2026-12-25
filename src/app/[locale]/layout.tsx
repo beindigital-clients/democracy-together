@@ -11,20 +11,14 @@ import { routing } from '@/i18n/routing';
 import { isSupportedLocale, resolveLocale } from '@/i18n/locale';
 import { direction } from '@/i18n/direction';
 import { fontVariables } from '@/lib/fonts';
-import { SiteHeader } from '@/components/layout/site-header';
-import { SiteFooter } from '@/components/layout/site-footer';
 import { IntlClientProvider } from '@/components/providers/intl-client-provider';
 import { DirectionProvider } from '@/components/ui/direction';
-import { ConvexClientProvider } from '@/components/providers/convex-client-provider';
-import { MotionProvider } from '@/components/motion/motion-provider';
-import { CookieConsent } from '@/components/legal/cookie-consent';
 import { CONSENT_INIT_SCRIPT } from '@/lib/consent';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import {
   ConsentRestore,
   ThemeRestore,
 } from '@/components/layout/theme-restore';
-import { AudienceBeacon } from '@/components/analytics/audience-beacon';
 import {
   SITE_NAME,
   SITE_URL,
@@ -38,7 +32,6 @@ import {
   BASE_CLIENT_NAMESPACES,
   pickNamespaces,
 } from '@/i18n/client-namespaces';
-import { ConvexAuthNextjsServerProvider } from '@convex-dev/auth/nextjs/server';
 import '../globals.css';
 
 // Site DEFAULT metadata: served as is on any page without its own
@@ -102,7 +95,7 @@ export function generateStaticParams() {
 // absence of JavaScript, so animations remain intact elsewhere.
 // The cookie banner is hidden too: its buttons need JavaScript, and without
 // it the audience beacon never runs, so there is nothing to consent to.
-const noScriptReveal = `[data-reveal]{opacity:1 !important;transform:none !important}[data-cookie-banner]{display:none !important}`;
+const noScriptReveal = `[data-reveal]{opacity:1 !important;transform:none !important}[data-cookie-banner]{display:none !important}[data-auth-pending]{visibility:visible !important}`;
 
 export default async function LocaleLayout({
   children,
@@ -133,81 +126,58 @@ export default async function LocaleLayout({
   const siteJsonLd = websiteJsonLd(tSite('description'), locale);
 
   return (
-    <ConvexAuthNextjsServerProvider>
-      <html
-        lang={locale}
-        // WRITING DIRECTION SERVED IN THE HTML, not set in JavaScript after
-        // the fact. `dir` governs the browser's bidirectional algorithm and
-        // the resolution of ALL the stylesheet's logical properties: setting
-        // it client-side would paint the whole page backwards before
-        // hydration, then flip it. Same reasoning as the middleware's
-        // server-side gating — a boundary crossed in the served document,
-        // not in an effect.
-        dir={direction(locale)}
-        data-universe="institutionnel"
-        suppressHydrationWarning
-        className={fontVariables(locale)}
-      >
-        <head>
-          <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
-          {/* Hides the server-rendered cookie banner before paint when a
+    <html
+      lang={locale}
+      // WRITING DIRECTION SERVED IN THE HTML, not set in JavaScript after
+      // the fact. `dir` governs the browser's bidirectional algorithm and
+      // the resolution of ALL the stylesheet's logical properties: setting
+      // it client-side would paint the whole page backwards before
+      // hydration, then flip it. Same reasoning as the middleware's
+      // server-side gating — a boundary crossed in the served document,
+      // not in an effect.
+      dir={direction(locale)}
+      data-universe="institutionnel"
+      suppressHydrationWarning
+      className={fontVariables(locale)}
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        {/* Hides the server-rendered cookie banner before paint when a
               choice is already stored (QA PERF-003). */}
-          <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
-          <noscript>
-            <style dangerouslySetInnerHTML={{ __html: noScriptReveal }} />
-          </noscript>
-          {/* Structured data (F-03). Placed in the SERVED HTML, hence
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_INIT_SCRIPT }} />
+        <noscript>
+          <style dangerouslySetInnerHTML={{ __html: noScriptReveal }} />
+        </noscript>
+        {/* Structured data (F-03). Placed in the SERVED HTML, hence
               readable by a crawler that does not run JavaScript. */}
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: jsonLdScript(orgJsonLd) }}
-          />
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd) }}
-          />
-        </head>
-        <body className="flex min-h-dvh flex-col">
-          {/* The head script does not survive a client-rendered <html>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(orgJsonLd) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdScript(siteJsonLd) }}
+        />
+      </head>
+      <body className="flex min-h-dvh flex-col">
+        {/* The head script does not survive a client-rendered <html>
               (404 thrown from a dynamic page): these put the theme and the
               cookie choice back. */}
-          <ThemeRestore />
-          <ConsentRestore />
-          <IntlClientProvider
-            locale={locale}
-            messages={messages}
-            timeZone={timeZone}
-          >
-            {/* The same direction as `<html dir>`, for the Radix
+        <ThemeRestore />
+        <ConsentRestore />
+        <IntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone={timeZone}
+        >
+          {/* The same direction as `<html dir>`, for the Radix
                 primitives (selects, menus), which do not read the
                 document's: see `components/ui/direction.tsx`. */}
-            <DirectionProvider dir={direction(locale)}>
-              <ConvexClientProvider>
-                <MotionProvider>
-                  {/* Skip link (RGAA 12.7): twelve tab presses separated the
-                    first focus from the content (measured on 27/09). Invisible
-                    until keyboard focus, first focusable element of the
-                    page. */}
-                  <a
-                    href="#contenu"
-                    className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-[100] focus:rounded-sm focus:bg-accent focus:px-4 focus:py-2 focus:text-accent-contrast focus:outline focus:outline-2 focus:outline-offset-2 focus:outline-accent"
-                  >
-                    {tSite('skipToContent')}
-                  </a>
-                  <SiteHeader />
-                  <main id="contenu" className="flex-1">
-                    {children}
-                  </main>
-                  <SiteFooter />
-                  <CookieConsent />
-                  {/* First-party, cookieless audience measurement (F-66). */}
-                  <AudienceBeacon />
-                </MotionProvider>
-              </ConvexClientProvider>
-            </DirectionProvider>
-          </IntlClientProvider>
-        </body>
-      </html>
-    </ConvexAuthNextjsServerProvider>
+          <DirectionProvider dir={direction(locale)}>
+            {children}
+          </DirectionProvider>
+        </IntlClientProvider>
+      </body>
+    </html>
   );
 }

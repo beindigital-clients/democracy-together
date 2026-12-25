@@ -49,7 +49,7 @@ vi.mock('convex/react', async () => {
 const { ActionFeedbackProvider } =
   await import('@/components/admin/action-feedback');
 const { default: AdminProjectCalls } =
-  await import('@/app/[locale]/admin/projets/appels/page');
+  await import('@/app/[locale]/(app)/admin/projets/appels/page');
 
 const DAY = 24 * 60 * 60 * 1000;
 const NOW = Date.now();

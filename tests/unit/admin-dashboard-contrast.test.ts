@@ -10,7 +10,7 @@ import { THEMES, color, contrast, layered, textToken } from './_tokens';
 // tint laid over both page backgrounds, in both themes.
 
 const page = readFileSync(
-  join(process.cwd(), 'src/app/[locale]/admin/page.tsx'),
+  join(process.cwd(), 'src/app/[locale]/(app)/admin/page.tsx'),
   'utf8',
 );
 

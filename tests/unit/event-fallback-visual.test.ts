@@ -37,7 +37,7 @@ describe('Événement — image de repli (VIS-012)', () => {
 
   it('la page d’un événement passe par cette image de repli', () => {
     const page = readFileSync(
-      join(process.cwd(), 'src/app/[locale]/evenements/[slug]/page.tsx'),
+      join(process.cwd(), 'src/app/[locale]/(site)/evenements/[slug]/page.tsx'),
       'utf8',
     );
     expect(page).toContain('eventFallbackVisual(event.format');

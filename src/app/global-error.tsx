@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 
 // LAST-RESORT ERROR SCREEN (QA QC-021).
 //
-// `[locale]/error.tsx` catches what a page throws, but not what its own
+// `[locale]/(site)/error.tsx` catches what a page throws, but not what its own
 // layout throws: an error in `[locale]/layout.tsx` (messages, providers,
 // fonts) reached Next's default screen, in English and off-brand. This file
 // replaces the WHOLE document when that happens (Next 16 docs,
@@ -68,7 +68,7 @@ export default function GlobalError({
   retry: () => void;
 }) {
   useEffect(() => {
-    // Same as `[locale]/error.tsx`: no telemetry service, Vercel keeps the
+    // Same as `[locale]/(site)/error.tsx`: no telemetry service, Vercel keeps the
     // console in its runtime logs.
     console.error(error);
   }, [error]);

@@ -1,4 +1,4 @@
-import { fetchQuery } from 'convex/nextjs';
+import { fetchPublicQuery } from '@/lib/convex-cache';
 import { api } from '@convex/_generated/api';
 import { routing } from '@/i18n/routing';
 import { loadNews } from '@/lib/contenus/load';
@@ -81,7 +81,8 @@ export async function GET() {
   // On a failure the file still serves the static pages.
   const { items: publicationItems } = await fetchOrFallback(
     'llms.txt/publications',
-    () => fetchQuery(api.publications.listPublished, {}),
+    () =>
+      fetchPublicQuery(api.publications.listPublished, {}, { revalidate: 600 }),
     EMPTY_PUBLICATION_LIST,
   );
   const publications: LlmsEntry[] = publicationItems

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { THEMES, color, contrast, luminance, over } from './_tokens';
+import { routeFile } from './_app-path';
 
 // VIS-014 (QA 09/12): the "Hub jeunes" band of /fr and the saffron blocks of
 // /fr/jeunes kept the bright #f58b1a fill in the dark theme — a ~900 px
@@ -11,7 +11,7 @@ import { THEMES, color, contrast, luminance, over } from './_tokens';
 // `globals.css`; the pages are read for the classes they set.
 
 const page = (...p: string[]) =>
-  readFileSync(join(process.cwd(), 'src/app/[locale]', ...p), 'utf8')
+  readFileSync(routeFile(...p), 'utf8')
     .split('\n')
     .filter((l) => !l.trimStart().startsWith('//'))
     .join('\n');

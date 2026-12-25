@@ -4,7 +4,6 @@ import { useCallback, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useConvexAuth, useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
-import { useSearchParams } from 'next/navigation';
 import { Moon, Sun } from 'lucide-react';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { withSearchParams } from '@/i18n/href';
@@ -84,7 +83,6 @@ export function LocaleSwitcher({
 }) {
   const active = useLocale() as Locale;
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const t = useTranslations('nav');
   const [open, setOpen] = useState(false);
@@ -133,10 +131,18 @@ export function LocaleSwitcher({
         /* the preference is a convenience, not a requirement */
       });
     }
+    // The query string is read from the address bar at click time, not through
+    // `useSearchParams()`: that hook makes every statically rendered page that
+    // carries the header bail out to client rendering (cost incident, Dec
+    // 2026), and nothing here needs the query before the visitor clicks.
+    const query = new URLSearchParams(window.location.search).toString();
+    // The proxy no longer sets NEXT_LOCALE on a first visit (a `Set-Cookie`
+    // keeps the CDN from caching public pages), so the choice is remembered
+    // here, where it is an explicit act. Same name and options next-intl uses:
+    // it keeps the cookie in sync from then on.
+    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
     startTransition(() => {
-      router.replace(withSearchParams(pathname, searchParams.toString()), {
-        locale,
-      });
+      router.replace(withSearchParams(pathname, query), { locale });
     });
   }
 

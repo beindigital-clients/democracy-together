@@ -42,13 +42,13 @@ vi.mock('convex/react', () => ({
 const { ActionFeedbackProvider } =
   await import('@/components/admin/action-feedback');
 const { default: AdminContentEvents } =
-  await import('@/app/[locale]/admin/contenus/evenements/page');
+  await import('@/app/[locale]/(app)/admin/contenus/evenements/page');
 const { default: AdminContentThemes } =
-  await import('@/app/[locale]/admin/contenus/thematiques/page');
+  await import('@/app/[locale]/(app)/admin/contenus/thematiques/page');
 const { default: AdminToolbox } =
-  await import('@/app/[locale]/admin/boite-a-outils/page');
+  await import('@/app/[locale]/(app)/admin/boite-a-outils/page');
 const { default: AdminProjectCalls } =
-  await import('@/app/[locale]/admin/projets/appels/page');
+  await import('@/app/[locale]/(app)/admin/projets/appels/page');
 
 beforeEach(() => {
   convex.mutation.mockReset();

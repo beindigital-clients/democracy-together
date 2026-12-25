@@ -285,13 +285,13 @@ describe('Cercle leaks — sitemap, robots, routing', () => {
   });
 
   it('the private page does not render on the server (nothing to prerender or index)', () => {
-    const page = read('src/app/[locale]/espace-membre/cercle/page.tsx');
+    const page = read('src/app/[locale]/(app)/espace-membre/cercle/page.tsx');
     expect(page.startsWith("'use client'")).toBe(true);
     expect(page).not.toMatch(/generateStaticParams|generateMetadata/);
   });
 
   it('the public page shows the form and the explanation, and queries nothing', () => {
-    const page = read('src/app/[locale]/cercle/page.tsx');
+    const page = read('src/app/[locale]/(site)/cercle/page.tsx');
     expect(page).not.toMatch(/api\.cercle|fetchQuery|useQuery/);
   });
 });

@@ -30,8 +30,8 @@ vi.mock('@/i18n/navigation', () => ({
   getPathname: () => '/',
 }));
 
-const home = await import('@/app/[locale]/page');
-const notFound = await import('@/app/[locale]/introuvable/page');
+const home = await import('@/app/[locale]/(site)/page');
+const notFound = await import('@/app/[locale]/(site)/introuvable/page');
 
 function titleOf(meta: Metadata): string {
   const t = meta.title;
@@ -78,7 +78,7 @@ describe('Titre du 404 rendu par la frontière not-found (SEO-005)', () => {
   // that boundary — not the page's. Without its own, the 404 showed the
   // layout default, the bare site name.
   it('porte « page introuvable » dans la langue de la requête', async () => {
-    const boundary = await import('@/app/[locale]/not-found');
+    const boundary = await import('@/app/[locale]/(site)/not-found');
     for (const locale of routing.locales) {
       const messages = (await import(`@/messages/${locale}.json`)).default;
       const meta = await boundary.generateMetadata({

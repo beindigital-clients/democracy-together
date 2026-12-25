@@ -6,7 +6,7 @@ const BASE = process.env.AUDIT_BASE_URL ?? 'http://localhost:3000';
 //
 // The repo serves TWO of them, and they do not share the same fate:
 //   • address with no route at all      -> `src/app/not-found.tsx`
-//   • `notFound()` from a route         -> `src/app/[locale]/not-found.tsx`
+//   • `notFound()` from a route         -> `src/app/[locale]/(site)/not-found.tsx`
 //
 // Measured on Next 16.3.5: only the first is rendered in the served HTML.
 // The second only arrives via the RSC payload, so only if

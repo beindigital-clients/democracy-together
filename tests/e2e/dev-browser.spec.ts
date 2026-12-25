@@ -139,7 +139,7 @@ const PUBLIQUES: Capture[] = [
   {
     // ERROR state. The URL is not picked at random: an address that
     // matches NO route (`/fr/nimporte-quoi`) serves Next's default 404,
-    // in English and off-brand — it is not `[locale]/not-found.tsx`.
+    // in English and off-brand — it is not `[locale]/(site)/not-found.tsx`.
     // The latter only shows on a `notFound()` called FROM the segment,
     // hence an unknown slug on an existing route. `thematiques` is chosen
     // because its 404 depends on no external service.

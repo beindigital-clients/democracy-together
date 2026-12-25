@@ -130,11 +130,11 @@ describe('ScrollableRegion — indice de défilement (VIS-004)', () => {
 // squeezing the table into 358 px. Checked on the source, where the table is
 // written right inside its `ScrollableRegion`.
 const BACK_OFFICE_TABLE_FILES = [
-  'src/app/[locale]/admin/contenus/replays/page.tsx',
-  'src/app/[locale]/admin/contenus/evenements/page.tsx',
-  'src/app/[locale]/admin/evenements/page.tsx',
-  'src/app/[locale]/admin/utilisateurs/page.tsx',
-  'src/app/[locale]/admin/journal/page.tsx',
+  'src/app/[locale]/(app)/admin/contenus/replays/page.tsx',
+  'src/app/[locale]/(app)/admin/contenus/evenements/page.tsx',
+  'src/app/[locale]/(app)/admin/evenements/page.tsx',
+  'src/app/[locale]/(app)/admin/utilisateurs/page.tsx',
+  'src/app/[locale]/(app)/admin/journal/page.tsx',
   'src/components/payments/admin-finances.tsx',
   'src/components/payments/admin-plans.tsx',
   'src/components/admin/cloud/cloud-guests.tsx',

@@ -178,3 +178,51 @@ describe('Formes vides — ce que la page rend quand le backend est muet', () =>
     expect(EMPTY_TRIBUNE_POSTS).toEqual([]);
   });
 });
+
+// A failed read during `next build` on Vercel must FAIL THE BUILD. Without it a
+// backend hiccup at build time prerenders an empty "fallback" page that the CDN
+// then serves until the next deployment (or the next ISR refresh).
+describe('fetchOrFallback — pendant le build de production', () => {
+  it('relance l\u2019erreur quand le build tourne sur Vercel', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('VERCEL', '1');
+    const spy = silenceConsole();
+    await expect(
+      fetchOrFallback(
+        'build',
+        () => Promise.reject(new Error('down')),
+        'repli',
+      ),
+    ).rejects.toThrow('down');
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it('garde le repli pour un build local, hors Vercel', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('VERCEL', '');
+    const spy = silenceConsole();
+    const out = await fetchOrFallback(
+      'build',
+      () => Promise.reject(new Error('down')),
+      'repli',
+    );
+    expect(out).toBe('repli');
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  it('garde le repli à l\u2019exécution, même sur Vercel', async () => {
+    vi.stubEnv('NEXT_PHASE', '');
+    vi.stubEnv('VERCEL', '1');
+    const spy = silenceConsole();
+    const out = await fetchOrFallback(
+      'runtime',
+      () => Promise.reject(new Error('down')),
+      'repli',
+    );
+    expect(out).toBe('repli');
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+});

@@ -72,19 +72,19 @@ vi.mock('next/navigation', () => ({
 const pages: [string, () => Promise<{ default: ComponentType }>][] = [
   [
     '/espace-membre/kohop',
-    () => import('@/app/[locale]/espace-membre/kohop/page'),
+    () => import('@/app/[locale]/(app)/espace-membre/kohop/page'),
   ],
   [
     '/espace-membre/kohop/x1',
-    () => import('@/app/[locale]/espace-membre/kohop/[id]/page'),
+    () => import('@/app/[locale]/(app)/espace-membre/kohop/[id]/page'),
   ],
   [
     '/espace-membre/relectures',
-    () => import('@/app/[locale]/espace-membre/relectures/page'),
+    () => import('@/app/[locale]/(app)/espace-membre/relectures/page'),
   ],
   [
     '/espace-membre/relectures/x1',
-    () => import('@/app/[locale]/espace-membre/relectures/[id]/page'),
+    () => import('@/app/[locale]/(app)/espace-membre/relectures/[id]/page'),
   ],
 ];
 

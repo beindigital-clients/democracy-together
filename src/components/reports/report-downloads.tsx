@@ -7,7 +7,7 @@ import { PrintButton } from './print-button';
 
 // F-41 — "Télécharger le PDF" for an annual report. SERVER component: a
 // link to the site route that serves the PDF composed and stored in Convex
-// (`/[locale]/rapports/[année]/rapport.pdf`), with its size, page
+// (`/[locale]/(site)/rapports/[année]/rapport.pdf`), with its size, page
 // count and language — what one wants to know before downloading on a
 // slow connection. The other available languages follow, each in its own
 // language (`lang`, `hrefLang`).

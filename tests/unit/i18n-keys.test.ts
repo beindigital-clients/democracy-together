@@ -42,9 +42,9 @@ const TRANSLATOR_METHODS = new Set(['rich', 'markup', 'raw']);
 // in full, go through `vocabulary()`, or add it here explaining
 // why the key cannot be a literal.
 const CLES_NON_LITTERALES = [
-  'src/app/[locale]/adhesion/page.tsx -> t(k)',
-  'src/app/[locale]/admin/impact/page.tsx -> t(c.key)',
-  'src/app/[locale]/admin/page.tsx -> t(c.key)',
+  'src/app/[locale]/(site)/adhesion/page.tsx -> t(k)',
+  'src/app/[locale]/(app)/admin/impact/page.tsx -> t(c.key)',
+  'src/app/[locale]/(app)/admin/page.tsx -> t(c.key)',
   // The back-office navigation left the shell for `admin-nav.tsx`
   // (issue #49): the entries table lives there, the label is requested there. Both
   // calls iterate over `ADMIN_NAV_GROUPS`, closed and written in this same
@@ -346,7 +346,7 @@ describe('Clés de traduction — le code et les messages disent la même chose'
       vus,
       'Un appel dont la clé n’est pas un littéral échappe à cette garde.\n' +
         'Écrire la clé en entier, passer par vocabulary(), ou compléter CLES_NON_LITTERALES en disant pourquoi.',
-    ).toEqual(CLES_NON_LITTERALES);
+    ).toEqual([...CLES_NON_LITTERALES].sort());
   });
 });
 

@@ -30,7 +30,7 @@ describe('Cibles tactiles (VIS-010)', () => {
   });
 
   it('accueil : les liens « Toute la bibliothèque » et « événements » font 44 px', () => {
-    const home = src('app', '[locale]', 'page.tsx');
+    const home = src('app', '[locale]', '(site)', 'page.tsx');
     for (const label of ['{c.analyses.cta}', '{c.events.cta}']) {
       const end = home.indexOf(label);
       const tag = home.slice(home.lastIndexOf('<Link', end), end);
@@ -39,7 +39,7 @@ describe('Cibles tactiles (VIS-010)', () => {
   });
 
   it('Baromètre : les pastilles de téléchargement font au moins 24 px', () => {
-    const page = src('app', '[locale]', 'barometre', 'page.tsx');
+    const page = src('app', '[locale]', '(site)', 'barometre', 'page.tsx');
     // The small format pills (11 px text), not the full "Télécharger" button.
     const pills = [...page.matchAll(/<a\b[^>]*\bdownload\b[^>]*>/g)]
       .map((m) => m[0])

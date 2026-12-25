@@ -36,6 +36,7 @@ describe('Largeur de contenu de l’espace membre et de l’admin (VIS-013)', ()
       const src = read(
         'app',
         '[locale]',
+        '(app)',
         'espace-membre',
         ...screen.split('/'),
       );

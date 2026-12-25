@@ -257,7 +257,7 @@ export const getPublic = query({
 
 /**
  * The UP-TO-DATE PDF of a published edition, for the site's download
- * route (`/[locale]/rapports/[année]/rapport.pdf`). The signed storage URL
+ * route (`/[locale]/(site)/rapports/[année]/rapport.pdf`). The signed storage URL
  * is only generated for a published edition.
  */
 export const getPdf = query({

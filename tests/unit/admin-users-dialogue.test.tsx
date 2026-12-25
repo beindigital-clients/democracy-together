@@ -46,7 +46,7 @@ vi.mock('convex/react', async () => {
 });
 
 const { default: AdminUsers } =
-  await import('@/app/[locale]/admin/utilisateurs/page');
+  await import('@/app/[locale]/(app)/admin/utilisateurs/page');
 
 const CIBLE = 'cible@democracytogether.test';
 

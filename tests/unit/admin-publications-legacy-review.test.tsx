@@ -66,7 +66,7 @@ afterEach(() => {
 describe('Admin publications — legacy peer review entry (INT-014)', () => {
   it('offers no "send to the reading committee" button to an editor', async () => {
     const { default: AdminPublications } =
-      await import('@/app/[locale]/admin/publications/page');
+      await import('@/app/[locale]/(app)/admin/publications/page');
     render(
       <NextIntlClientProvider locale="fr" messages={fr}>
         <AdminPublications />

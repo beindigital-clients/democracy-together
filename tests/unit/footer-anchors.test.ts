@@ -14,7 +14,15 @@ import { join } from 'node:path';
 
 const RACINE = process.cwd();
 const FOOTER = join(RACINE, 'src', 'components', 'layout', 'site-footer.tsx');
-const A_PROPOS = join(RACINE, 'src', 'app', '[locale]', 'a-propos', 'page.tsx');
+const A_PROPOS = join(
+  RACINE,
+  'src',
+  'app',
+  '[locale]',
+  '(site)',
+  'a-propos',
+  'page.tsx',
+);
 const ANCRE_FOCUS = join(
   RACINE,
   'src',

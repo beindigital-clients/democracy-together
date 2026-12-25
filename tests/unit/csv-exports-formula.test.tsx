@@ -45,7 +45,7 @@ vi.mock('convex/react', async () => {
 });
 
 const { default: AdminJournal } =
-  await import('@/app/[locale]/admin/journal/page');
+  await import('@/app/[locale]/(app)/admin/journal/page');
 const { AdminFinances } = await import('@/components/payments/admin-finances');
 
 const PAYLOAD = '=HYPERLINK("https://evil.test";"clic")';

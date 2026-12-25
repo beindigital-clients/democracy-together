@@ -107,6 +107,9 @@
       "sharp@0": "^0.35.5",
       "zod@4": "^4.6.6",
       "ws@8": "^8.23.0"
+    },
+    "patchedDependencies": {
+      "@convex-dev/auth": "patches/@convex-dev__auth.patch"
     }
   }
 }
