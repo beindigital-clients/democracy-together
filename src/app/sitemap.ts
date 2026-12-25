@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next';
-import { fetchQuery } from 'convex/nextjs';
+import { fetchPublicQuery } from '@/lib/convex-cache';
 import { api } from '@convex/_generated/api';
 import { routing } from '@/i18n/routing';
 import { loadAgenda, loadNews, loadThemes } from '@/lib/contenus/load';
@@ -101,7 +101,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let reportYears: number[] = [...REPORT_YEARS];
   try {
     reportYears = publicReportYears(
-      await fetchQuery(api.annualReports.listPublic, { locale: 'fr' }),
+      await fetchPublicQuery(
+        api.annualReports.listPublic,
+        { locale: 'fr' },
+        { revalidate: 3600 },
+      ),
     );
   } catch {
     /* Convex unreachable: we keep the hard-coded years. */
@@ -112,7 +116,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Published publications (Convex).
   try {
-    const { items } = await fetchQuery(api.publications.listPublished, {});
+    const { items } = await fetchPublicQuery(
+      api.publications.listPublished,
+      {},
+      { revalidate: 600 },
+    );
     for (const pub of items) {
       entries.push(
         ...localized(
@@ -129,9 +137,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // pilot its pages are readable but carry `noindex`, and an indexable list of
   // them would contradict that.
   try {
-    if (await fetchQuery(api.kohopPublic.indexable, {})) {
+    if (
+      await fetchPublicQuery(api.kohopPublic.indexable, {}, { revalidate: 600 })
+    ) {
       entries.push(...localized('kohop'));
-      for (const c of await fetchQuery(api.kohopPublic.list, {})) {
+      for (const c of await fetchPublicQuery(
+        api.kohopPublic.list,
+        {},
+        { revalidate: 600 },
+      )) {
         entries.push(
           ...localized(`kohop/${c.slug}`, new Date(c.publishedAt), 'monthly'),
         );
@@ -143,10 +157,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Published calls for projects and learning paths (F-60, F-57).
   try {
-    const calls = await fetchQuery(api.projectCalls.listPublicCalls, {});
+    const calls = await fetchPublicQuery(
+      api.projectCalls.listPublicCalls,
+      {},
+      { revalidate: 3600 },
+    );
     for (const c of calls)
       entries.push(...localized(`appels-a-projets/${c.slug}`));
-    const paths = await fetchQuery(api.toolbox.listPaths, {});
+    const paths = await fetchPublicQuery(
+      api.toolbox.listPaths,
+      {},
+      { revalidate: 3600 },
+    );
     for (const p of paths) entries.push(...localized(`parcours/${p.slug}`));
   } catch {
     /* same */
@@ -154,7 +176,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Active member entries (Convex).
   try {
-    const { items } = await fetchQuery(api.organizations.listDirectory, {});
+    const { items } = await fetchPublicQuery(
+      api.organizations.listDirectory,
+      {},
+      { revalidate: 600 },
+    );
     for (const org of items)
       entries.push(...localized(`le-reseau/${org.slug}`));
   } catch {
@@ -165,7 +191,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // profiles whose visibility is "public": a members-only or private
   // profile has no business in an index.
   try {
-    const people = await fetchQuery(api.social.profiles.listPublicHandles, {});
+    const people = await fetchPublicQuery(
+      api.social.profiles.listPublicHandles,
+      {},
+      { revalidate: 3600 },
+    );
     for (const p of people) {
       entries.push(
         ...localized(`membres/${p.handle}`, new Date(p.updatedAt), 'monthly'),

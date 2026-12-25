@@ -1,4 +1,4 @@
-import { fetchQuery } from 'convex/nextjs';
+import { fetchPublicQuery } from '@/lib/convex-cache';
 import type { FunctionReturnType } from 'convex/server';
 import { api } from '@convex/_generated/api';
 import type { Locale } from '@/i18n/routing';
@@ -37,7 +37,12 @@ export async function loadAgenda(
 ): Promise<Loaded<AgendaEvent[]>> {
   const rows = await fetchOrFallback(
     'contenus/agenda',
-    () => fetchQuery(api.contenus.events.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.events.listPublic,
+        { locale },
+        { revalidate: 300 },
+      ),
     null,
   );
   if (rows && rows.length > 0)
@@ -67,7 +72,12 @@ export async function loadEvent(
   if (agenda.source === 'convex') {
     const detail = await fetchOrFallback(
       'contenus/evenement',
-      () => fetchQuery(api.contenus.events.getPublic, { slug, locale }),
+      () =>
+        fetchPublicQuery(
+          api.contenus.events.getPublic,
+          { slug, locale },
+          { revalidate: 300 },
+        ),
       null,
     );
     full = detail?.full ?? false;
@@ -85,7 +95,12 @@ export async function loadEvent(
 export async function loadReplays(locale: Locale): Promise<Loaded<Replay[]>> {
   const rows = await fetchOrFallback(
     'contenus/replays',
-    () => fetchQuery(api.contenus.replays.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.replays.listPublic,
+        { locale },
+        { revalidate: 300 },
+      ),
     null,
   );
   if (rows && rows.length > 0)
@@ -113,7 +128,12 @@ export async function loadPartners(
 ): Promise<Loaded<PartnerView[]>> {
   const rows = await fetchOrFallback(
     'contenus/partenaires',
-    () => fetchQuery(api.contenus.partners.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.partners.listPublic,
+        { locale },
+        { revalidate: 3600 },
+      ),
     null,
   );
   if (rows && rows.length > 0) return { items: rows, source: 'convex' };
@@ -142,7 +162,12 @@ export type PressItem = FunctionReturnType<
 export async function loadPress(locale: Locale): Promise<PressItem[]> {
   return await fetchOrFallback(
     'contenus/presse',
-    () => fetchQuery(api.contenus.press.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.press.listPublic,
+        { locale },
+        { revalidate: 3600 },
+      ),
     [],
   );
 }
@@ -162,7 +187,12 @@ export type ThemeView = {
 export async function loadThemes(locale: Locale): Promise<Loaded<ThemeView[]>> {
   const rows = await fetchOrFallback(
     'contenus/thematiques',
-    () => fetchQuery(api.contenus.themes.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.themes.listPublic,
+        { locale },
+        { revalidate: 3600 },
+      ),
     null,
   );
   if (rows && rows.length > 0) return { items: rows, source: 'convex' };
@@ -192,7 +222,12 @@ export async function loadTheme(
 export async function loadNews(locale: Locale): Promise<Loaded<NewsItem[]>> {
   const rows = await fetchOrFallback(
     'contenus/actualites',
-    () => fetchQuery(api.contenus.news.listPublic, { locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.news.listPublic,
+        { locale },
+        { revalidate: 300 },
+      ),
     null,
   );
   if (rows && rows.length > 0) return { items: rows, source: 'convex' };
@@ -216,7 +251,12 @@ export async function loadNewsArticle(
 ): Promise<NewsArticleResult> {
   const res = await fetchOrFallback(
     'contenus/actualite',
-    () => fetchQuery(api.contenus.news.getPublic, { slug, locale }),
+    () =>
+      fetchPublicQuery(
+        api.contenus.news.getPublic,
+        { slug, locale },
+        { revalidate: 300 },
+      ),
     undefined,
   );
   if (res?.article)

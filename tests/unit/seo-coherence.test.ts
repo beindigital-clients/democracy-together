@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { LOCALE_ROOT, ROUTE_GROUPS, routeDirs } from './_app-path';
 
 // Both lists are READ from the source rather than imported: `sitemap.ts`
 // pulls in the Convex API and the content loaders, which this test has no
@@ -34,7 +35,7 @@ const PRIVATE = arrayLiteral('robots.ts', 'PRIVATE');
 //
 // This test reads the source code, like `i18n-keys.test.ts` and `reveal-nojs.test.ts`.
 
-const APP = join(process.cwd(), 'src', 'app', '[locale]');
+const APP = LOCALE_ROOT;
 
 describe('Les listes lues dans le source ne sont pas vides', () => {
   // Without this guard, a parsing regression would disarm all the tests
@@ -57,27 +58,38 @@ describe('Les listes lues dans le source ne sont pas vides', () => {
  * covers every route in the repo carrying a `generateMetadata`.
  */
 function routesDeclarantNoindex(): string[] {
-  const trouvees: string[] = [];
+  const trouvees = new Set<string>();
   const visiter = (rel: string) => {
-    if (/index:\s*false/.test(metadataSources(rel))) trouvees.push(rel);
+    if (/index:\s*false/.test(metadataSources(rel))) trouvees.add(rel);
   };
-  for (const e of readdirSync(APP, { withFileTypes: true })) {
-    if (!e.isDirectory() || e.name.startsWith('[')) continue;
-    visiter(e.name);
-    for (const f of readdirSync(join(APP, e.name), { withFileTypes: true })) {
-      if (f.isDirectory() && !f.name.startsWith('[')) {
-        visiter(`${e.name}/${f.name}`);
+  // Route groups `(site)` / `(app)` add no URL segment: look inside them.
+  const racines = [APP, ...ROUTE_GROUPS.map((g) => join(APP, g))];
+  for (const racine of racines) {
+    for (const e of readdirSync(racine, { withFileTypes: true })) {
+      if (
+        !e.isDirectory() ||
+        e.name.startsWith('[') ||
+        e.name.startsWith('(')
+      ) {
+        continue;
+      }
+      visiter(e.name);
+      for (const f of readdirSync(join(racine, e.name), {
+        withFileTypes: true,
+      })) {
+        if (f.isDirectory() && !f.name.startsWith('[')) {
+          visiter(`${e.name}/${f.name}`);
+        }
       }
     }
   }
-  return trouvees.sort();
+  return [...trouvees].sort();
 }
 
 /** The text of the files that may carry a route's metadata. */
 function metadataSources(path: string): string {
-  const dir = path ? join(APP, ...path.split('/')) : APP;
-  return ['page.tsx', 'layout.tsx']
-    .map((f) => join(dir, f))
+  return routeDirs(path)
+    .flatMap((dir) => ['page.tsx', 'layout.tsx'].map((f) => join(dir, f)))
     .filter((f) => existsSync(f))
     .map((f) => readFileSync(f, 'utf8'))
     .join('\n');

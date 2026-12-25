@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { routing } from '@/i18n/routing';
 import { clampDescription, META_DESCRIPTION_MAX } from '@/lib/seo';
+import { routeFile } from './_app-path';
 
 // SEO-003 — eleven pages served a meta description of 172 to 252
 // characters: search engines cut it at about 160. The pages reused body copy
@@ -74,7 +75,7 @@ describe('Meta descriptions : 160 caractères au plus (SEO-003)', () => {
       'mentions-legales': 'legal',
     };
     for (const [dir, key] of Object.entries(pages)) {
-      const src = readFileSync(`src/app/[locale]/${dir}/page.tsx`, 'utf8');
+      const src = readFileSync(routeFile(dir, 'page.tsx'), 'utf8');
       expect(src, dir).toMatch(
         new RegExp(`description: tSeo\\('descriptions\\.${key}'\\)`),
       );

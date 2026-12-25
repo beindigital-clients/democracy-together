@@ -57,9 +57,24 @@ describe('Badges de statut — un seul composant (VIS-011)', () => {
 
   it('les écrans de l’espace membre passent par StatusBadge, sans table locale', () => {
     const files = [
-      ['app', '[locale]', 'espace-membre', 'textes', 'page.tsx'],
-      ['app', '[locale]', 'espace-membre', 'contributions', 'page.tsx'],
-      ['app', '[locale]', 'espace-membre', 'contributions', '[id]', 'page.tsx'],
+      ['app', '[locale]', '(app)', 'espace-membre', 'textes', 'page.tsx'],
+      [
+        'app',
+        '[locale]',
+        '(app)',
+        'espace-membre',
+        'contributions',
+        'page.tsx',
+      ],
+      [
+        'app',
+        '[locale]',
+        '(app)',
+        'espace-membre',
+        'contributions',
+        '[id]',
+        'page.tsx',
+      ],
       ['components', 'kohop', 'stage-badge.tsx'],
       ['components', 'tribune', 'my-posts.tsx'],
       ['components', 'member', 'publications-table.tsx'],

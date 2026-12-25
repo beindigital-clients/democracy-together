@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-// F-40 — Barometer open data. The /[locale]/barometre/data/* endpoints
+// F-40 — Barometer open data. The /[locale]/(site)/barometre/data/* endpoints
 // serve downloadable files (CSV/JSON/codebook/geometries). Since the
 // URLs carry an extension, the next-intl proxy ignores them: the locale comes from the
 // path. Illustrative data.

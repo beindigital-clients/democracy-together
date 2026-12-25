@@ -60,6 +60,7 @@ describe('fiche de publication : état du document (INT-006)', () => {
         'src',
         'app',
         '[locale]',
+        '(app)',
         'bibliotheque',
         '[slug]',
         'page.tsx',

@@ -67,7 +67,7 @@ const { AdminNav } = await import('@/components/admin/admin-nav');
 const { ActionFeedbackProvider } =
   await import('@/components/admin/action-feedback');
 const { default: AdminApplications } =
-  await import('@/app/[locale]/admin/candidatures/page');
+  await import('@/app/[locale]/(app)/admin/candidatures/page');
 
 function withIntl(ui: React.ReactNode) {
   return render(

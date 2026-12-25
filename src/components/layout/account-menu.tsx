@@ -42,13 +42,13 @@ import {
 // lost 170 px of words, and the account gained what one looks for from any
 // page — one's profile, messages, network, settings — in one click.
 //
-// F-13 STILL HOLDS. `connecteAuRendu` comes from the SERVER: signed in, the
-// served HTML already carries the trigger at its final size (a 32 px circle
-// and a chevron), the photo filling it once Convex answers. Nothing in the
-// right-hand cluster moves on hydration.
+// F-13 STILL HOLDS on member pages. `connecteAuRendu` comes from the SERVER
+// there (`(app)` layout): signed in, the served HTML already carries the
+// trigger at its final size (a 32 px circle and a chevron), the photo filling
+// it once Convex answers. Nothing in the right-hand cluster moves on
+// hydration. Public pages (`(site)` layout) are cached and cannot know the
+// visitor: they reserve the sign-in link's box instead (see the render below).
 
-// Width of the trigger, reserved while the auth state is unknown.
-const TRIGGER = 'h-9 w-[3.25rem]';
 // The trigger itself only has a MINIMUM width (QA VIS-006): from `xl` it also
 // carries the "Mon compte" label. A fixed 52 px box centred its overflowing
 // content, so the avatar slid over the bell and the label wrapped.
@@ -288,9 +288,29 @@ export function AccountMenu({
   const locale = useLocale();
   const connecte = isLoading ? connecteAuRendu : isAuthenticated;
 
-  // Not known yet, and the server did not say: reserve the space.
+  // Not known yet, and the server did not say. Public pages are served from
+  // the CDN, which cannot know who is signed in, so this is the first render of
+  // every public page. Most visitors are anonymous: reserve exactly the box of
+  // the sign-in link, in the visitor's language, by laying the link's own text
+  // out invisibly (not focusable, hidden from assistive technology). The
+  // header then does not move for them when Convex answers (F-13). A signed-in
+  // visitor on a public page sees the account menu replace this box; member
+  // pages render in the signed-in variant on the server and do not move.
   if (connecte === undefined) {
-    return <span aria-hidden className={cn('inline-block', TRIGGER)} />;
+    return (
+      <Link
+        href="/connexion"
+        aria-hidden
+        tabIndex={-1}
+        // Same markup as the sign-in link below, laid out invisibly. The
+        // <noscript> style of the locale layout shows it again when JavaScript
+        // is off, so the sign-in link still exists in the served HTML.
+        data-auth-pending
+        className="invisible whitespace-nowrap text-sm"
+      >
+        {t('signIn')}
+      </Link>
+    );
   }
   if (!connecte) {
     return (

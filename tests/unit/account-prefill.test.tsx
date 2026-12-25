@@ -29,7 +29,8 @@ vi.mock('@/lib/recaptcha', () => ({
 const { EventRegisterForm } =
   await import('@/components/events/event-register-form');
 const { ReminderForm } = await import('@/components/events/reminder-form');
-const { default: ContactPage } = await import('@/app/[locale]/contact/page');
+const { default: ContactPage } =
+  await import('@/app/[locale]/(site)/contact/page');
 
 beforeEach(() => {
   state.me = { _id: 'u1', name: 'Awa Diop', email: 'awa@exemple.test' };

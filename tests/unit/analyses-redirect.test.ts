@@ -13,7 +13,8 @@ vi.mock('@/i18n/navigation', () => ({
   permanentRedirect: (...args: unknown[]) => permanentRedirect(...args),
 }));
 
-const { default: AnalysesPage } = await import('@/app/[locale]/analyses/page');
+const { default: AnalysesPage } =
+  await import('@/app/[locale]/(site)/analyses/page');
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {

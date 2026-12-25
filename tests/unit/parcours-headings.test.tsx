@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import fr from '@/messages/fr.json';
+import { routeFile } from './_app-path';
 
 // INT-023 (QA 09/12): on /fr/parcours and /fr/parcours/[slug], the path
 // cards and the step titles were <h3> right under the page's <h1> (axe
@@ -58,8 +58,7 @@ const path = {
   ],
 } as never;
 
-const page = (...p: string[]) =>
-  readFileSync(join(process.cwd(), 'src/app/[locale]', ...p), 'utf8');
+const page = (...p: string[]) => readFileSync(routeFile(...p), 'utf8');
 
 describe('Parcours — hiérarchie des titres (INT-023)', () => {
   it('/parcours : les cartes de parcours sont des h2 sous le h1', () => {

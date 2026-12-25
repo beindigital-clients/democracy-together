@@ -1,4 +1,9 @@
 import { test, expect, type Page } from '@playwright/test';
+import {
+  deleteE2eContent,
+  importCodedContent,
+  seedUpcomingEvent,
+} from './_helpers';
 import { lienDuMenu } from './_nav';
 
 test.use({ locale: 'fr-FR' });
@@ -16,6 +21,23 @@ test.use({ locale: 'fr-FR' });
 // The assertions target the page's CONSISTENCY (the announced count is
 // that of the displayed cards, a filter keeps only what it names), not
 // a total that would change with the calendar.
+//
+// The page is served from a cache that refreshes on a timer, so the spec seeds
+// its own upcoming event (a week from now) instead of relying on what an
+// earlier spec left behind: the list always has something to announce.
+const stamp = Date.now();
+
+test.beforeAll(async () => {
+  await importCodedContent();
+  await seedUpcomingEvent(
+    `e2e-evenements-${stamp}`,
+    `Webinaire agenda E2E ${stamp}`,
+  );
+});
+
+test.afterAll(async () => {
+  await deleteE2eContent(stamp);
+});
 
 async function annonce(page: Page): Promise<number> {
   const b = page

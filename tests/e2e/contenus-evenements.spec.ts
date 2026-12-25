@@ -3,6 +3,7 @@ import {
   deleteE2eContent,
   importCodedContent,
   isEventRegistered,
+  revalidatePublicPages,
 } from './_helpers';
 import { SESSIONS } from './_sessions';
 import { chooseOption } from './_fields';
@@ -99,6 +100,7 @@ test.describe('éditeur', () => {
     await expect(row).toContainText('Publié');
 
     // Public agenda: the list (search on the title) then the page.
+    await revalidatePublicPages();
     await page.goto(`/fr/evenements?q=${stamp}`);
     await expect(page.getByRole('link', { name: TITLE })).toBeVisible();
     await page.getByRole('link', { name: TITLE }).click();

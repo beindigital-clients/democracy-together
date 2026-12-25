@@ -20,12 +20,12 @@ import { CODED_NEWS } from '@convex/lib/contenus/coded/news';
 // eye.
 
 const fetchQuery = vi.fn();
-vi.mock('convex/nextjs', () => ({
-  fetchQuery: (...a: unknown[]) => fetchQuery(...a),
+vi.mock('@/lib/convex-cache', () => ({
+  fetchPublicQuery: (...a: unknown[]) => fetchQuery(...a),
 }));
 
 const { generateMetadata } =
-  await import('@/app/[locale]/actualites/[slug]/page');
+  await import('@/app/[locale]/(site)/actualites/[slug]/page');
 
 const params = (slug: string) => Promise.resolve({ locale: 'fr', slug });
 const CODED = CODED_NEWS[0];

@@ -510,7 +510,7 @@ export const reportContent = mutation({
 export const listPosts = query({
   // `theme` is a CLOSED domain: the validator says so, rather than letting
   // any string through only to filter it afterwards in the handler.
-  // The caller (src/app/[locale]/tribune/page.tsx) sanitizes the URL parameter
+  // The caller (src/app/[locale]/(site)/tribune/page.tsx) sanitizes the URL parameter
   // upstream, so that a bogus `?theme=` stays "no filter" instead of
   // becoming an argument error on a public page.
   args: { theme: v.optional(networkThemeValidator) },

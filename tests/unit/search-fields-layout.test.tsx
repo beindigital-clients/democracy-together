@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { cleanup, render } from '@testing-library/react';
 import { Command, CommandInput } from '@/components/ui/command';
+import { routeFile } from './_app-path';
 
 // VIS-009 (QA 09/12): at 390 px, the search fields of /bibliotheque,
 // /evenements and /recherche shared their row with the submit button and
@@ -15,8 +15,7 @@ import { Command, CommandInput } from '@/components/ui/command';
 
 afterEach(cleanup);
 
-const read = (...p: string[]) =>
-  readFileSync(join(process.cwd(), 'src', 'app', '[locale]', ...p), 'utf8');
+const read = (...p: string[]) => readFileSync(routeFile(...p), 'utf8');
 
 // The class list of the element that holds the search <Input> and its
 // submit button: the nearest opening tag before `<Input`.

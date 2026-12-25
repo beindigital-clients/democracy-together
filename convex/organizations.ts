@@ -82,7 +82,7 @@ export const listDirectory = query({
   args: {
     // `region` and `theme` are CLOSED domains (see lib/directory); only
     // `q`, full-text search, is free text. The caller
-    // (src/app/[locale]/le-reseau/page.tsx) sanitizes the URL parameters
+    // (src/app/[locale]/(site)/le-reseau/page.tsx) sanitizes the URL parameters
     // upstream: a bogus `?region=` means "no filter", and not an
     // argument error on a public page.
     region: v.optional(directoryRegionValidator),

@@ -46,7 +46,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const { default: OtpSignInPage } =
-  await import('@/app/[locale]/connexion-otp/page');
+  await import('@/app/[locale]/(app)/connexion-otp/page');
 
 const ADDRESS = 'quelquun@exemple.test';
 

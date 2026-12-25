@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { routing } from './i18n/routing';
 import { isProtectedPath, signInPathFor } from './lib/protected-routes';
 import { notFoundRewriteFor } from './lib/not-found-routes';
+import { dropLocaleCookieForNewVisitors } from './lib/locale-cookie';
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -48,7 +49,12 @@ export default convexAuthNextjsMiddleware(async (request, { convexAuth }) => {
     );
   }
 
-  const response = intlMiddleware(request);
+  // No `Set-Cookie` on a first visit: it would keep the CDN from caching the
+  // public page (see src/lib/locale-cookie.ts).
+  const response = dropLocaleCookieForNewVisitors(
+    request,
+    intlMiddleware(request),
+  );
   const target = notFoundRewriteFor(request.nextUrl.pathname);
   // A next-intl redirect (`/FR` -> `/fr`) takes precedence: the next
   // request will be judged in its turn.

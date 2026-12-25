@@ -36,7 +36,7 @@ vi.mock('convex/react', async () => {
 });
 
 const { default: AdminContentEvents } =
-  await import('@/app/[locale]/admin/contenus/evenements/page');
+  await import('@/app/[locale]/(app)/admin/contenus/evenements/page');
 const { ActionFeedbackProvider } =
   await import('@/components/admin/action-feedback');
 

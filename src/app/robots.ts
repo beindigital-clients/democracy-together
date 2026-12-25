@@ -29,6 +29,8 @@ const SITE = SITE_URL;
 // it. The page holds no data anyway; everything is behind the guest's code.
 const PRIVATE = ['admin', 'espace-membre', 'espaces', 'inscription'];
 
+const QUERY_STRINGS = '/*?*';
+
 export default function robots(): MetadataRoute.Robots {
   // Demo deployment: nothing is for crawlers, AI ones included, and no sitemap
   // is advertised. The `X-Robots-Tag: noindex` header stays as a second layer.
@@ -37,6 +39,15 @@ export default function robots(): MetadataRoute.Robots {
   }
   const disallow = [
     '/api/',
+    // Any address with a query string: facet filters, sort orders, pagination
+    // and search terms (`/fr/bibliotheque?themes=…`, `/fr/recherche?q=…`).
+    // Those pages are rendered per request and their addresses are
+    // combinatorial, so a crawler that follows every facet link multiplies
+    // function runs and origin transfer (cost incident, Dec 2026) for pages
+    // that canonicalize to the clean list. The clean list URLs stay open. `*`
+    // and `?` are supported by Google, Bing and the AI crawlers this site
+    // names; a crawler that ignores wildcards is not made worse off.
+    QUERY_STRINGS,
     ...routing.locales.flatMap((l) => PRIVATE.map((p) => `/${l}/${p}`)),
   ];
   return {

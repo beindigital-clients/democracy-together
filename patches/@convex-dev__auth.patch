@@ -1,0 +1,42 @@
+diff --git a/dist/nextjs/client.d.ts b/dist/nextjs/client.d.ts
+index f6efab2745da0b558f0fc03fa01a1c3c1d754309..544ea98bc35405804ec27bba2fc22145c239dfdf 100644
+--- a/dist/nextjs/client.d.ts
++++ b/dist/nextjs/client.d.ts
+@@ -1,7 +1,7 @@
+ import { ReactNode } from "react";
+ export declare function ConvexAuthNextjsClientProvider({ apiRoute, serverState, storage, storageNamespace, shouldHandleCode, verbose, children, }: {
+     apiRoute?: string;
+-    serverState: ConvexAuthServerState;
++    serverState?: ConvexAuthServerState;
+     storage?: "localStorage" | "inMemory";
+     storageNamespace?: string;
+     verbose?: boolean;
+diff --git a/dist/nextjs/client.js b/dist/nextjs/client.js
+index abb411669cd0b35db9300102a1f9ba39f8abfab4..3088d37e1ac6c5b55d23ec19c754069a512a5b1a 100644
+--- a/dist/nextjs/client.js
++++ b/dist/nextjs/client.js
+@@ -21,7 +21,7 @@ export function ConvexAuthNextjsClientProvider({ apiRoute, serverState, storage,
+         unauthenticatedCall: call,
+         verbose,
+     }), [call, verbose]);
+-    return (_jsx(AuthProvider, { client: authClient, serverState: serverState, onChange: invalidateCache, storage: 
++    return (_jsx(AuthProvider, { client: authClient, serverState: serverState, onChange: serverState === undefined ? undefined : invalidateCache, storage: 
+         // Handle SSR, Client, etc.
+         // Pretend we always have storage, the component checks
+         // it in first useEffect.
+diff --git a/package.json b/package.json
+index 2d7d5d15a43e77049def4728a46010c54e99866e..1b32b0db36b98bf329554931283b2e794b370d59 100644
+--- a/package.json
++++ b/package.json
+@@ -63,6 +63,11 @@
+       "import": "./dist/nextjs/index.js",
+       "require": "./dist/nextjs/index.js"
+     },
++    "./nextjs/client": {
++      "types": "./dist/nextjs/client.d.ts",
++      "import": "./dist/nextjs/client.js",
++      "require": "./dist/nextjs/client.js"
++    },
+     "./nextjs/server": {
+       "import": "./dist/nextjs/server/index.js",
+       "require": "./dist/nextjs/server/index.js"

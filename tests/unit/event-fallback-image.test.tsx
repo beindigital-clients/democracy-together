@@ -37,7 +37,7 @@ describe('Événement — illustration de repli partagée (VIS-012)', () => {
 
   it('la carte à la une de la liste passe par la même image de repli', () => {
     const page = readFileSync(
-      join(process.cwd(), 'src/app/[locale]/evenements/page.tsx'),
+      join(process.cwd(), 'src/app/[locale]/(site)/evenements/page.tsx'),
       'utf8',
     );
     expect(page).toContain('eventFallbackVisual(featured.format');

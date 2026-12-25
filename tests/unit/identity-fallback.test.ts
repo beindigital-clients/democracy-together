@@ -41,7 +41,7 @@ describe('Identité manquante — libellé neutre (VIS-103)', () => {
   it('les signatures KOHOP replient sur le libellé neutre', () => {
     for (const file of [
       src('components', 'kohop', 'public-card.tsx'),
-      src('app', '[locale]', 'kohop', '[slug]', 'page.tsx'),
+      src('app', '[locale]', '(site)', 'kohop', '[slug]', 'page.tsx'),
     ])
       expect(file).toMatch(/\.join\(', '\)\s*\|\|\s*t\('authorFallback'\)/);
   });

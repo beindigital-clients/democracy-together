@@ -15,7 +15,7 @@ const read = (path: string) => readFileSync(join(root, path), 'utf8');
 
 describe('DOI — affichage conditionné à isRegisteredDoi', () => {
   it('la page d’une publication ne lie doi.org que sous garde, et n’a plus de bouton de repli', () => {
-    const page = read('src/app/[locale]/bibliotheque/[slug]/page.tsx');
+    const page = read('src/app/[locale]/(app)/bibliotheque/[slug]/page.tsx');
     expect(page).toContain('isRegisteredDoi');
     // Every doi.org occurrence in code (not in comments) sits behind `doiRegistered`.
     const code = page
@@ -35,7 +35,7 @@ describe('DOI — affichage conditionné à isRegisteredDoi', () => {
   });
 
   it('la page du baromètre n’affiche la colonne DOI que s’il y en a un d’enregistré', () => {
-    const page = read('src/app/[locale]/barometre/page.tsx');
+    const page = read('src/app/[locale]/(site)/barometre/page.tsx');
     expect(page).toContain('showDoi');
     expect(page).toContain('isRegisteredDoi');
   });
