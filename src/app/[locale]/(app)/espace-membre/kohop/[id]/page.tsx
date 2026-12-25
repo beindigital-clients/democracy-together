@@ -16,6 +16,7 @@ import { FormError } from '@/components/ui/field';
 import { vocabulary } from '@/i18n/vocabulary';
 import { AuthorEditor } from '@/components/kohop/author-editor';
 import { KohopText } from '@/components/kohop/kohop-text';
+import { KohopTextForTeam } from '@/components/kohop/kohop-text-with-images';
 import { ProofPanel } from '@/components/kohop/proof-panel';
 import { RevisionPanel } from '@/components/kohop/revision-panel';
 import { ReviewsList } from '@/components/kohop/reviews-list';
@@ -183,7 +184,12 @@ function KohopAuthorFile() {
                 {file.version.standfirst}
               </p>
               <div className="mt-5 rounded-md border border-line bg-surface p-5 sm:p-8">
-                <KohopText markdown={file.version.body} lang={file.lang} />
+                <KohopTextForTeam
+                  markdown={file.version.body}
+                  lang={file.lang}
+                  contributionId={file._id}
+                  coverImageId={file.version.coverImageId}
+                />
               </div>
             </section>
           ) : null}

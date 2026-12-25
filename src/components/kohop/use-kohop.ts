@@ -54,6 +54,13 @@ export const KOHOP_ERROR_CODES = [
   'PROOF_REQUIRED',
   'INVALID_SCHEDULE',
   'INVALID_EXTERNAL',
+  'INVALID_IMAGE',
+  'INVALID_IMAGE_ALT',
+  'INVALID_IMAGE_CREDIT',
+  'RIGHTS_REQUIRED',
+  'TOO_MANY_IMAGES',
+  'INVALID_FILE',
+  'FILE_TOO_LARGE',
 ] as const;
 
 export type KohopErrorCode = (typeof KOHOP_ERROR_CODES)[number];

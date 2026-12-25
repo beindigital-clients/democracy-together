@@ -8,7 +8,7 @@ import { Link } from '@/i18n/navigation';
 import { Reveal } from '@/components/motion/reveal';
 import { Badge, type BadgeVariant } from '@/components/ui/badge';
 import { DataUnavailable } from '@/components/ui/data-unavailable';
-import { KohopText } from '@/components/kohop/kohop-text';
+import { KohopCover, KohopText } from '@/components/kohop/kohop-text';
 import { PublicCite } from '@/components/kohop/public-cite';
 import { fetchOrFallback } from '@/lib/convex-fallback';
 import {
@@ -211,7 +211,12 @@ export default async function KohopArticlePage({
       >
         <article className="min-w-0">
           <div className="max-w-[68ch]">
-            <KohopText markdown={page.body} lang={page.lang} />
+            <KohopCover coverImageId={page.coverImageId} images={page.images} />
+            <KohopText
+              markdown={page.body}
+              lang={page.lang}
+              images={page.images}
+            />
           </div>
 
           {page.links.length > 0 ? (
@@ -326,7 +331,11 @@ export default async function KohopArticlePage({
                   {page.submitted.title}
                 </h3>
                 <div className="mt-3 max-w-[68ch]">
-                  <KohopText markdown={page.submitted.body} lang={page.lang} />
+                  <KohopText
+                    markdown={page.submitted.body}
+                    lang={page.lang}
+                    images={page.images}
+                  />
                 </div>
               </details>
             ) : null}

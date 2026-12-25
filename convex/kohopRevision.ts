@@ -15,6 +15,7 @@ import {
   versionOf,
 } from './lib/kohopAccess';
 import { cleanFields } from './kohop';
+import { assertImagesUsable, carriedCover } from './lib/kohopImageRead';
 
 // KOHOP — the AUTHOR's revision (K-15). Once both analyses are in, the author
 // may revise the text (a new version, the reviewed one is kept), must reply to
@@ -65,10 +66,20 @@ export const saveRevision = mutation({
       coAuthors: contribution.coAuthors,
       priorWorks: contribution.priorWorks,
     });
+    // The photographs obey the same rules as in a draft, and the new version
+    // keeps the cover of the one it revises.
+    const base = await versionOf(
+      ctx,
+      contribution._id,
+      contribution.currentVersion,
+    );
+    const cover = await carriedCover(ctx, contribution._id, base?.coverImageId);
+    await assertImagesUsable(ctx, contribution._id, clean.body, cover);
     const row = {
       title: clean.title,
       standfirst: clean.standfirst,
       body: clean.body,
+      coverImageId: cover,
       links: clean.links,
       wordCount: countWords(clean.body),
     };
@@ -154,6 +165,11 @@ export const submitRevision = mutation({
         title: current.title,
         standfirst: current.standfirst,
         body: current.body,
+        coverImageId: await carriedCover(
+          ctx,
+          contribution._id,
+          current.coverImageId,
+        ),
         links: current.links,
         wordCount: current.wordCount,
         responseToReviewers: reply,

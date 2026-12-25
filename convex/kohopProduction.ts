@@ -26,6 +26,7 @@ import {
   versionOf,
 } from './lib/kohopAccess';
 import { cleanFields } from './kohop';
+import { assertImagesUsable, carriedCover } from './lib/kohopImageRead';
 import { authorLine } from './kohopUserData';
 import { latestReport } from './kohopOriginality';
 
@@ -157,10 +158,14 @@ export const saveCopyedit = mutation({
       coAuthors: file.coAuthors,
       priorWorks: file.priorWorks,
     });
+    // Same photograph rules as a draft; the cover is the original's.
+    const cover = await carriedCover(ctx, file._id, original.coverImageId);
+    await assertImagesUsable(ctx, file._id, clean.body, cover);
     const row = {
       title: clean.title,
       standfirst: clean.standfirst,
       body: clean.body,
+      coverImageId: cover,
       links: clean.links,
       wordCount: toPlainText(clean.body).split(/\s+/u).filter(Boolean).length,
     };

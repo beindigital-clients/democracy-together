@@ -29,6 +29,7 @@ import {
   type KohopEvent,
 } from './lib/kohop';
 import { countWords, isHttpsUrl, validateBody } from './lib/kohopText';
+import { assertImagesUsable } from './lib/kohopImageRead';
 import {
   advance,
   assertCanDeposit,
@@ -288,6 +289,8 @@ export const saveDraft = mutation({
     links: v.array(linkArg),
     priorWorks: v.array(v.string()),
     originalityDeclaration: v.optional(v.string()),
+    // The cover photograph: one of this contribution's own images, or none.
+    coverImageId: v.optional(v.id('kohopImages')),
   },
   returns: v.object({
     version: v.number(),
@@ -314,6 +317,15 @@ export const saveDraft = mutation({
       refuse('INVALID_PRIOR_WORKS');
     }
 
+    // Every image the text names (and the cover) must be this contribution's
+    // own, shown, and of the right kind; at most six in the text.
+    await assertImagesUsable(
+      ctx,
+      contribution._id,
+      clean.body,
+      args.coverImageId,
+    );
+
     const now = Date.now();
     const wordCount = countWords(clean.body);
     const frozen =
@@ -323,6 +335,7 @@ export const saveDraft = mutation({
       title: clean.title,
       standfirst: clean.standfirst,
       body: clean.body,
+      coverImageId: args.coverImageId,
       links: clean.links,
       wordCount,
     };
@@ -435,6 +448,7 @@ const myContributionValidator = v.object({
       version: v.number(),
       standfirst: v.string(),
       body: v.string(),
+      coverImageId: v.union(v.id('kohopImages'), v.null()),
       links: v.array(kohopLink),
       wordCount: v.number(),
     }),
@@ -570,6 +584,7 @@ export const getMine = query({
             version: version.version,
             standfirst: version.standfirst,
             body: version.body,
+            coverImageId: version.coverImageId ?? null,
             links: version.links,
             wordCount: version.wordCount,
           }

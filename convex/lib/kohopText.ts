@@ -7,7 +7,9 @@
 //
 // Accepted: paragraphs, `##` and `###` headings, **bold**, *italic* / _italic_,
 // `-` / `*` bullet lists, `1.` numbered lists, `>` quotes, and `https` links.
-// EVERYTHING ELSE is refused with a named code — it is not silently dropped:
+// An image is a block on its own line, `![alt](img:ID)`, where `ID` is an id of
+// one of the contribution's own images (convex/lib/kohopImages.ts): never an
+// outside address. EVERYTHING ELSE is refused with a named code — it is not silently dropped:
 // the author sees what was not understood.
 
 export type Inline =
@@ -20,7 +22,8 @@ export type Block =
   | { type: 'paragraph'; children: Inline[] }
   | { type: 'heading'; level: 2 | 3; children: Inline[] }
   | { type: 'list'; ordered: boolean; items: Inline[][] }
-  | { type: 'quote'; children: Inline[] };
+  | { type: 'quote'; children: Inline[] }
+  | { type: 'image'; imageId: string; alt: string };
 
 export type TextErrorCode =
   | 'html'
@@ -187,6 +190,10 @@ const BULLET = /^[-*]\s+(.*)$/;
 const ORDERED = /^\d{1,3}[.)]\s+(.*)$/;
 const QUOTE = /^>\s?(.*)$/;
 const RULE = /^(-{3,}|\*{3,}|_{3,})$/;
+// A whole line `![alt](img:ID)`. The parser only checks the SYNTAX of the id (a
+// plain token, no address, no spaces). Whether it NAMES an image of this
+// contribution is the server's check (`saveDraft`, `assertImagesUsable`).
+const IMAGE_LINE = /^!\[([^\]\n]*)\]\(img:([A-Za-z0-9_;-]{8,64})\)$/;
 
 export function parseText(markdown: string): ParsedText {
   const errors: TextError[] = [];
@@ -248,6 +255,13 @@ export function parseText(markdown: string): ParsedText {
     if (RULE.test(text)) {
       closeAll();
       errors.push({ line, code: 'rule' });
+      return;
+    }
+
+    const image = IMAGE_LINE.exec(text);
+    if (image && image[1].trim() !== '') {
+      closeAll();
+      blocks.push({ type: 'image', imageId: image[2], alt: image[1].trim() });
       return;
     }
 
@@ -313,15 +327,24 @@ export function blockTexts(blocks: readonly Block[]): string[] {
     switch (b.type) {
       case 'list':
         return b.items.map((item) => inlineText(item)).join('\n');
+      // The alternative text stands for the picture in a comparison of two
+      // versions; it is NOT text of the work (see `textBlocks`).
+      case 'image':
+        return b.alt;
       default:
         return inlineText(b.children);
     }
   });
 }
 
+/** The blocks that are the author's text: a picture is not counted or checked. */
+function textBlocks(blocks: readonly Block[]): Block[] {
+  return blocks.filter((b) => b.type !== 'image');
+}
+
 /** Plain text for indexing and for the originality checks. */
 export function toPlainText(markdown: string): string {
-  return blockTexts(parseText(markdown).blocks).join('\n\n');
+  return blockTexts(textBlocks(parseText(markdown).blocks)).join('\n\n');
 }
 
 const HAS_LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
@@ -361,7 +384,16 @@ export function extractLinks(markdown: string): string[] {
   };
   for (const b of parseText(markdown).blocks) {
     if (b.type === 'list') b.items.forEach(walk);
-    else walk(b.children);
+    else if (b.type !== 'image') walk(b.children);
+  }
+  return [...seen];
+}
+
+/** The ids of the images the text shows, in order, without duplicates. */
+export function extractImageIds(markdown: string): string[] {
+  const seen = new Set<string>();
+  for (const b of parseText(markdown).blocks) {
+    if (b.type === 'image') seen.add(b.imageId);
   }
   return [...seen];
 }
@@ -469,7 +501,9 @@ export function validateBody(
   const parsed = parseText(markdown);
   if (parsed.errors.length > 0)
     return { code: 'unsupported', errors: parsed.errors };
-  const words = countWordsInPlainText(blockTexts(parsed.blocks).join('\n\n'));
+  const words = countWordsInPlainText(
+    blockTexts(textBlocks(parsed.blocks)).join('\n\n'),
+  );
   if (words < bounds.min) return { code: 'too_short', words };
   if (words > bounds.max) return { code: 'too_long', words };
   return null;

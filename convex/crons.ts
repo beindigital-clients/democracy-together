@@ -34,6 +34,15 @@ crons.cron(
   internal.newsletter.purgeExpiredPending,
   {},
 );
+// KOHOP: a photograph no version names any more (an upload never put in the
+// text, a replaced cover) is deleted once it is a day old
+// (convex/kohopImages.ts `purgeOrphans`). Every day at 03:41 UTC.
+crons.cron(
+  'kohop-purge-orphan-images',
+  '41 3 * * *',
+  internal.kohopImages.purgeOrphans,
+  {},
+);
 // Cercle des Amis: a CV uploaded but never attached to a request is deleted
 // after a day (convex/cercle.ts `purgeUnclaimedUploads`). Every hour, minute 29.
 crons.cron(

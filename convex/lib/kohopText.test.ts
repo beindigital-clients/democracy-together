@@ -4,6 +4,7 @@ import {
   countWordsInPlainText,
   diffTexts,
   diffWords,
+  extractImageIds,
   extractLinks,
   isHttpsUrl,
   parseText,
@@ -241,5 +242,74 @@ describe('kohopText — différences entre deux versions', () => {
   it('un bloc supprimé seul reste une suppression', () => {
     const diff = diffTexts('A.\n\nB.', 'A.');
     expect(diff.map((d) => d.op)).toEqual(['equal', 'delete']);
+  });
+});
+
+// IMAGES IN A TEXT — one syntax, one place. An image is a BLOCK on its own
+// line, `![alt](img:ID)`, and `ID` is an id of the contribution's own images.
+// Never an outside address: an image fetched from another host would tell
+// that host who reads the text, and the page's CSP would not allow it anyway.
+describe('kohopText — images', () => {
+  const ID = 'k57a8b9c0d1e2f3a4b5c6d7e8f9a0b1c';
+
+  it('lit une image seule sur sa ligne comme un bloc', () => {
+    const { blocks, errors } = parseText(
+      `Un paragraphe.\n\n![Une place de village](img:${ID})\n\nSuite.`,
+    );
+    expect(errors).toEqual([]);
+    expect(blocks.map((b) => b.type)).toEqual([
+      'paragraph',
+      'image',
+      'paragraph',
+    ]);
+    expect(blocks[1]).toEqual({
+      type: 'image',
+      imageId: ID,
+      alt: 'Une place de village',
+    });
+  });
+
+  it.each([
+    ['une adresse https', '![alt](https://x.org/a.png)'],
+    ['une adresse relative', '![alt](/a.png)'],
+    ['un identifiant trop court', '![alt](img:abc)'],
+    ['un identifiant avec une adresse', '![alt](img:https://x.org/a.png)'],
+    ['un identifiant avec des espaces', '![alt](img:abcd efgh ijkl)'],
+    ['un texte alternatif vide', `![](img:${ID})`],
+  ])('refuse %s', (_label, source) => {
+    const { blocks, errors } = parseText(source);
+    expect(errors.map((e) => e.code)).toContain('image');
+    expect(blocks.some((b) => b.type === 'image')).toBe(false);
+  });
+
+  it('refuse une image au milieu d’une phrase', () => {
+    const { blocks, errors } = parseText(`Avant ![alt](img:${ID}) après.`);
+    expect(errors.map((e) => e.code)).toContain('image');
+    expect(blocks.some((b) => b.type === 'image')).toBe(false);
+  });
+
+  it('une image ne compte ni dans les mots ni dans le texte brut', () => {
+    const source = `Un deux trois.\n\n![quatre cinq six](img:${ID})`;
+    expect(countWords(source)).toBe(3);
+    expect(toPlainText(source)).toBe('Un deux trois.');
+  });
+
+  it('une image ajoutée ou retirée compte comme un changement de version', () => {
+    const before = 'Un deux trois.';
+    const after = `Un deux trois.\n\n![vue](img:${ID})`;
+    expect(textChanged(before, after)).toBe(true);
+  });
+
+  it('validateBody accepte un texte avec image bien formée', () => {
+    const words = Array.from({ length: 520 }, (_, i) => `mot${i}`).join(' ');
+    expect(
+      validateBody(`${words}\n\n![vue](img:${ID})`, { min: 500, max: 1200 }),
+    ).toBeNull();
+  });
+
+  it('extractImageIds liste les images, sans doublon, dans l’ordre', () => {
+    const other = 'k5000000000000000000000000000000';
+    const source = `![a](img:${ID})\n\ntexte\n\n![b](img:${other})\n\n![c](img:${ID})`;
+    expect(extractImageIds(source)).toEqual([ID, other]);
   });
 });

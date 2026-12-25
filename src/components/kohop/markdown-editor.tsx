@@ -1,6 +1,13 @@
 'use client';
 
-import { useId, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useTranslations } from 'next-intl';
 import {
   Bold,
@@ -10,6 +17,7 @@ import {
   List,
   Quote,
   Link2,
+  ImagePlus,
 } from 'lucide-react';
 import { countWords, parseText } from '@convex/lib/kohopText';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,7 +25,7 @@ import { Field } from '@/components/ui/field';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { cn } from '@/lib/utils';
 import { vocabulary } from '@/i18n/vocabulary';
-import { KohopText } from './kohop-text';
+import { KohopText, type KohopImageInfo } from './kohop-text';
 
 // The text editor: a plain text area, a small toolbar and a live preview — no
 // WYSIWYG, so the text stays a constrained Markdown the server and the
@@ -73,6 +81,8 @@ export function MarkdownEditor({
   disabled,
   label,
   hint,
+  images,
+  imagePanel,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -82,10 +92,22 @@ export function MarkdownEditor({
   disabled?: boolean;
   label: string;
   hint?: string;
+  // The contribution's photographs, so the preview can show them.
+  images?: readonly KohopImageInfo[];
+  // The panel opened by the toolbar's image button. It gets a function that
+  // puts a Markdown block at the caret. Without it, there is no image button.
+  imagePanel?: (insert: (markdown: string) => void) => ReactNode;
 }) {
   const t = useTranslations('kohop');
   const ref = useRef<HTMLTextAreaElement>(null);
   const [mode, setMode] = useState<'write' | 'preview'>('write');
+  const [imagesOpen, setImagesOpen] = useState(false);
+  // The text as it is NOW: an upload that ends later inserts into this, not
+  // into the text of the render where the button was clicked.
+  const latestValue = useRef(value);
+  useEffect(() => {
+    latestValue.current = value;
+  });
   const id = useId();
   const counterId = `${id}-count`;
   const hintId = `${id}-hint`;
@@ -93,6 +115,25 @@ export function MarkdownEditor({
 
   const words = useMemo(() => countWords(value), [value]);
   const errors = useMemo(() => parseText(value).errors, [value]);
+
+  // A picture is a block of its own: blank lines around it, at the caret.
+  function insertBlock(markdown: string) {
+    const el = ref.current;
+    const current = latestValue.current;
+    const at = el
+      ? Math.min(el.selectionStart, current.length)
+      : current.length;
+    const before = current.slice(0, at).replace(/\s+$/, '');
+    const after = current.slice(at).replace(/^\s+/, '');
+    const next = `${before}${before ? '\n\n' : ''}${markdown}${after ? '\n\n' : ''}${after}`;
+    latestValue.current = next;
+    onChange(next);
+    const caret = before.length + (before ? 2 : 0) + markdown.length;
+    requestAnimationFrame(() => {
+      el?.focus();
+      el?.setSelectionRange(caret, caret);
+    });
+  }
 
   function apply(action: Action) {
     const el = ref.current;
@@ -227,6 +268,29 @@ export function MarkdownEditor({
                     <Icon aria-hidden="true" className="size-4" />
                   </button>
                 ))}
+                {imagePanel ? (
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    aria-label={t('toolbarImage')}
+                    aria-expanded={imagesOpen}
+                    title={t('toolbarImage')}
+                    onClick={() => setImagesOpen((open) => !open)}
+                    className={cn(
+                      'inline-flex size-9 items-center justify-center rounded-sm text-ink-soft transition-colors hover:bg-surface hover:text-ink disabled:opacity-50',
+                      imagesOpen && 'bg-surface text-ink',
+                    )}
+                  >
+                    <ImagePlus aria-hidden="true" className="size-4" />
+                  </button>
+                ) : null}
+              </div>
+            ) : null}
+            {/* Mounted while the button is closed too (only hidden): an upload
+                in progress, and what was typed in its fields, survive. */}
+            {imagePanel ? (
+              <div hidden={!(mode === 'write' && imagesOpen)}>
+                {imagePanel(insertBlock)}
               </div>
             ) : null}
             {/* Always mounted (hidden in preview): the text, the caret and the
@@ -260,7 +324,7 @@ export function MarkdownEditor({
                 role="region"
               >
                 {value.trim() ? (
-                  <KohopText markdown={value} lang={lang} />
+                  <KohopText markdown={value} lang={lang} images={images} />
                 ) : (
                   <p className="text-sm text-muted">{t('previewEmpty')}</p>
                 )}

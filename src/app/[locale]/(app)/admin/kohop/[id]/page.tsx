@@ -21,6 +21,8 @@ import { SelectField } from '@/components/ui/choice-fields';
 import { FormError } from '@/components/ui/field';
 import { useActionFeedback } from '@/components/admin/action-feedback';
 import { KohopText } from '@/components/kohop/kohop-text';
+import { KohopTextForTeam } from '@/components/kohop/kohop-text-with-images';
+import { ImageModeration } from '@/components/kohop/image-moderation';
 import { ReviewsList } from '@/components/kohop/reviews-list';
 import { TextDiff, diffStats } from '@/components/kohop/text-diff';
 import { ProductionPanel } from '@/components/kohop/production-panel';
@@ -411,12 +413,23 @@ function OriginalityCard({ file, canAct }: { file: Dossier; canAct: boolean }) {
                 <p className="mt-1 font-mono text-xs text-muted">
                   {dates.day(report.checkedAt)}
                   {report.provider
-                    ? ` · ${t('originalityProvider', { provider: report.provider })}`
+                    ? ` · ${
+                        report.provider === 'none'
+                          ? t('originalityProviderNone')
+                          : t('originalityProvider', {
+                              provider: report.provider,
+                            })
+                      }`
                     : ''}
                 </p>
                 {report.error ? (
                   <p className="mt-1 text-sm text-ink-soft">
-                    {t('originalityError', { error: report.error })}
+                    {vocabulary(
+                      t,
+                      'originalityErr_',
+                      report.error,
+                      t('originalityError', { error: report.error }),
+                    )}
                   </p>
                 ) : null}
                 {report.stages.length > 0 ? (
@@ -977,6 +990,13 @@ export default function AdminKohopFile() {
         <OriginalityCard file={file} canAct={file.chiefActions.length > 0} />
       ) : null}
 
+      {file.submittedVersion !== null ? (
+        <ImageModeration
+          contributionId={file._id}
+          canAct={file.chiefActions.length > 0}
+        />
+      ) : null}
+
       <Card id="kohop-reviewers" title={t('sectionReviewers')}>
         {file.reviewers.length === 0 ? (
           <p className="text-sm text-ink-soft">{t('noReviewersYet')}</p>
@@ -1023,7 +1043,12 @@ export default function AdminKohopFile() {
           <h3 className="mt-3 font-display text-2xl">{version.title}</h3>
           <p className="mt-1 text-lg text-ink-soft">{version.standfirst}</p>
           <div className="mt-4 rounded-md border border-line bg-paper p-5">
-            <KohopText markdown={version.body} lang={file.lang} />
+            <KohopTextForTeam
+              markdown={version.body}
+              lang={file.lang}
+              contributionId={file._id}
+              coverImageId={version.coverImageId}
+            />
           </div>
           {version.links.length > 0 ? (
             <div className="mt-4">

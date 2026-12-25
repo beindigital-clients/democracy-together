@@ -10,7 +10,7 @@ import { MemberPageHeader } from '@/components/member/page-header';
 import { Link } from '@/i18n/navigation';
 import { vocabulary } from '@/i18n/vocabulary';
 import { InvitationReply } from '@/components/kohop/invitation-reply';
-import { KohopText } from '@/components/kohop/kohop-text';
+import { KohopTextForReviewer } from '@/components/kohop/kohop-text-with-images';
 import { ReviewForm } from '@/components/kohop/review-form';
 import { useKohopDates } from '@/components/kohop/use-kohop';
 import { Badge } from '@/components/ui/badge';
@@ -112,7 +112,11 @@ function KohopReviewAssignment() {
             {t('readingConfidential')}
           </p>
           <div className="mt-4 rounded-md border border-line bg-surface p-5 sm:p-6">
-            <KohopText markdown={a.body} lang={c.lang} />
+            <KohopTextForReviewer
+              markdown={a.body}
+              lang={c.lang}
+              reviewerId={reviewerId}
+            />
           </div>
           {a.links.length > 0 ? (
             <div className="mt-4">
