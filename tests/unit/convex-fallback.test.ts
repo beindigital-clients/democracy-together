@@ -183,9 +183,10 @@ describe('Formes vides — ce que la page rend quand le backend est muet', () =>
 // backend hiccup at build time prerenders an empty "fallback" page that the CDN
 // then serves until the next deployment (or the next ISR refresh).
 describe('fetchOrFallback — pendant le build de production', () => {
-  it('relance l\u2019erreur quand le build tourne sur Vercel', async () => {
+  it('relance l\u2019erreur quand le build de production tourne sur Vercel', async () => {
     vi.stubEnv('NEXT_PHASE', 'phase-production-build');
     vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('VERCEL_ENV', 'production');
     const spy = silenceConsole();
     await expect(
       fetchOrFallback(
@@ -194,6 +195,23 @@ describe('fetchOrFallback — pendant le build de production', () => {
         'repli',
       ),
     ).rejects.toThrow('down');
+    spy.mockRestore();
+    vi.unstubAllEnvs();
+  });
+
+  // A preview deployment may have no Convex URL at all (preview variables are
+  // set per branch): failing there would block every pull request.
+  it('garde le repli pour un build de préversion sur Vercel', async () => {
+    vi.stubEnv('NEXT_PHASE', 'phase-production-build');
+    vi.stubEnv('VERCEL', '1');
+    vi.stubEnv('VERCEL_ENV', 'preview');
+    const spy = silenceConsole();
+    const out = await fetchOrFallback(
+      'build',
+      () => Promise.reject(new Error('down')),
+      'repli',
+    );
+    expect(out).toBe('repli');
     spy.mockRestore();
     vi.unstubAllEnvs();
   });

@@ -46,14 +46,15 @@ export async function fetchOrFallback<T>(
     unstable_rethrow(err);
     // ISR (cost incident, Dec 2026): public pages are now prerendered and
     // refreshed on a timer, so what a render returns is FROZEN for the CDN. At
-    // build time on Vercel, a backend hiccup must therefore fail the build
-    // rather than publish an empty page until the next deployment. At runtime
-    // the fallback stays: it is held for at most one `revalidate` window.
-    // Local builds (no `VERCEL`) keep the fallback so the site can be built
-    // without a reachable backend.
+    // build time of a PRODUCTION deployment, a backend hiccup must therefore
+    // fail the build rather than publish an empty page until the next
+    // deployment. At runtime the fallback stays: it is held for at most one
+    // `revalidate` window. Local builds and preview deployments keep the
+    // fallback: a preview may have no Convex URL at all, and failing there
+    // would block every pull request.
     if (
       process.env.NEXT_PHASE === 'phase-production-build' &&
-      process.env.VERCEL
+      process.env.VERCEL_ENV === 'production'
     ) {
       throw err;
     }
