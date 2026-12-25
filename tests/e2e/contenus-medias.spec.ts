@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { deleteE2eContent, importCodedContent } from './_helpers';
+import {
+  deleteE2eContent,
+  importCodedContent,
+  revalidatePublicPages,
+} from './_helpers';
 import { SESSIONS } from './_sessions';
 
 // "CONTENUS" WORKSTREAM — F-64 (media library) and F-14 (partners).
@@ -95,6 +99,7 @@ test('téléverse une image avec texte alternatif, l’utilise comme logo de par
   await expect(used.getByRole('button', { name: 'Supprimer' })).toHaveCount(0);
 
   // 4. Public page: the logo, with its alt text, and the link.
+  await revalidatePublicPages();
   await page.goto('/fr/partenaires');
   const article = page.locator('article').filter({ hasText: PARTNER });
   await expect(article.getByRole('img', { name: ALT })).toBeVisible();

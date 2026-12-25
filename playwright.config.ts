@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { defineConfig, devices } from '@playwright/test';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 
@@ -43,6 +44,14 @@ const launchOptions = CHROMIUM ? { executablePath: CHROMIUM } : undefined;
 // `next start` reads `PORT`: the server command sets it, and both the wait URL
 // and the `baseURL` derive from it.
 const PORT = Number(process.env.E2E_PORT ?? 3000);
+
+// Throwaway secret for `POST /api/revalidate`, shared by the server (the
+// `webServer` below inherits this process's environment) and the specs
+// (tests/e2e/_helpers.ts, `revalidatePublicPages`). Public pages are cached on
+// a timer, and the specs publish content then read it back at once. Generated
+// per run, never written anywhere; a server started by hand without it simply
+// ignores the call.
+process.env.REVALIDATE_SECRET ??= randomUUID();
 const ORIGINE = `http://localhost:${PORT}`;
 
 // COOKIE CONSENT IS BOUND TO AN ORIGIN. `storageState` associates its

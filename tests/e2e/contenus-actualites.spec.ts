@@ -1,5 +1,9 @@
 import { test, expect } from '@playwright/test';
-import { deleteE2eContent, importCodedContent } from './_helpers';
+import {
+  deleteE2eContent,
+  importCodedContent,
+  revalidatePublicPages,
+} from './_helpers';
 import { SESSIONS } from './_sessions';
 import { CODED_NEWS } from '../../convex/lib/contenus/coded/news';
 
@@ -74,6 +78,7 @@ test.describe('éditeur', () => {
     await row.getByRole('button', { name: 'Publier' }).click();
     await expect(page.getByText(`« ${TITLE} » publié.`)).toBeVisible();
 
+    await revalidatePublicPages();
     await page.goto('/fr/actualites');
     await page.getByRole('link', { name: new RegExp(TITLE) }).click();
     await expect(page).toHaveURL(new RegExp(`/fr/actualites/${SLUG}$`));
