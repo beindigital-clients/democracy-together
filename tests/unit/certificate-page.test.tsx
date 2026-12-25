@@ -44,7 +44,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const { default: CertificatePage } =
-  await import('@/app/[locale]/espace-membre/parcours/attestation/[enrollmentId]/page');
+  await import('@/app/[locale]/(app)/espace-membre/parcours/attestation/[enrollmentId]/page');
 
 const base = {
   pathTitle: 'Organiser une consultation',

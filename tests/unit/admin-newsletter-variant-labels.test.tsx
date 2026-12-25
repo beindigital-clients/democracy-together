@@ -33,7 +33,7 @@ vi.mock('convex/react', async () => {
 });
 
 const { default: AdminNewsletter } =
-  await import('@/app/[locale]/admin/newsletter/page');
+  await import('@/app/[locale]/(app)/admin/newsletter/page');
 
 const campaign = {
   _id: 'c1',

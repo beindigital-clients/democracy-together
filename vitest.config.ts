@@ -21,7 +21,11 @@ export default defineConfig({
     // node_modules and the test fails at import, before any assertion.
     // That is what prevented testing a component carrying one of the repo's
     // `<Link>`s — the back-office navigation, for example (issue #49).
-    server: { deps: { inline: [/next-intl/] } },
+    //
+    // `@convex-dev/auth` is transformed for the same reason: its client
+    // provider imports `next/headers` (through the cache-invalidation action),
+    // which must be mockable to render the provider in a test.
+    server: { deps: { inline: [/next-intl/, /@convex-dev\/auth/] } },
     // `SITE_URL` has no default host in the backend: see tests/setup/site-url.ts.
     setupFiles: ['./tests/setup/site-url.ts'],
     include: [

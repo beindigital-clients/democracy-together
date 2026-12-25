@@ -67,7 +67,7 @@ describe('Sélecteur de fichier stylé (VIS-015)', () => {
   it('le formulaire du Cercle et la médiathèque utilisent le sélecteur stylé', () => {
     for (const f of [
       ['components', 'cercle', 'cercle-request-form.tsx'],
-      ['app', '[locale]', 'admin', 'contenus', 'medias', 'page.tsx'],
+      ['app', '[locale]', '(app)', 'admin', 'contenus', 'medias', 'page.tsx'],
     ]) {
       const src = readFileSync(join(process.cwd(), 'src', ...f), 'utf8');
       expect(src, f.join('/')).toContain('<FilePicker');

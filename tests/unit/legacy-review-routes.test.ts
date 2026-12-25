@@ -20,9 +20,10 @@ beforeEach(() => redirect.mockReset());
 const params = Promise.resolve({ locale: 'es' });
 
 const LAYOUTS = {
-  manuscripts: () => import('@/app/[locale]/espace-membre/manuscrits/layout'),
-  review: () => import('@/app/[locale]/admin/revue/layout'),
-  myReviews: () => import('@/app/[locale]/admin/mes-relectures/layout'),
+  manuscripts: () =>
+    import('@/app/[locale]/(app)/espace-membre/manuscrits/layout'),
+  review: () => import('@/app/[locale]/(app)/admin/revue/layout'),
+  myReviews: () => import('@/app/[locale]/(app)/admin/mes-relectures/layout'),
 };
 
 const CASES = [

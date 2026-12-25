@@ -77,7 +77,12 @@ test("l'en-tête ne se décale pas entre le rendu serveur et l'état établi (F-
   await avecJs.close();
 });
 
-// THE SIGNED-IN CASE, the second half of the shift. For a signed-in visitor,
+// THE SIGNED-IN CASE, the second half of the shift. It is asserted on a MEMBER
+// page (`/espace-membre`): public pages are served from the CDN and cannot know
+// who is signed in (cost incident, Dec 2026), so their served header is the
+// anonymous one by design and a signed-in visitor sees the account menu appear
+// after hydration. Member pages keep rendering the signed-in header on the
+// server, which is where this invariant still has to hold. For a signed-in visitor,
 // `NotificationBell` appeared afterwards (36 px) and `AuthButton` went
 // from a 64 px placeholder to "Espace membre · Déconnexion", much wider:
 // the header rearranged itself as for an anonymous visitor, but more so.
@@ -96,7 +101,7 @@ test("l'en-tête ne se décale pas non plus pour un visiteur connecté (F-13)", 
   browser,
   baseURL,
 }) => {
-  const url = `${baseURL}/fr`;
+  const url = `${baseURL}/fr/espace-membre`;
   const etat = SESSIONS.enTete.state;
 
   const sansJs = await browser.newContext({

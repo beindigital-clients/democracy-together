@@ -60,7 +60,7 @@ import { translationModel } from './lib/translation';
 // in the JavaScript ecosystem can typeset Arabic — neither the contextual
 // letter forms nor the bidirectional algorithm. A browser engine does it,
 // and without error. The document view
-// (`/[locale]/bibliotheque/[slug]/document`) is therefore a page formatted
+// (`/[locale]/(app)/bibliotheque/[slug]/document`) is therefore a page formatted
 // for printing, which the reader saves as PDF from their browser.
 
 // --- Public shape -----------------------------------------------------------

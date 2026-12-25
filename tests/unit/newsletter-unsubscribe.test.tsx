@@ -32,7 +32,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const { default: UnsubscribePage } =
-  await import('@/app/[locale]/newsletter/desinscription/page');
+  await import('@/app/[locale]/(site)/newsletter/desinscription/page');
 
 beforeEach(() => {
   calls.unsubscribe.mockReset();

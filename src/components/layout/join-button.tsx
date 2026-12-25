@@ -46,6 +46,10 @@ export function JoinButton({
         href="/adhesion"
         onClick={onClick}
         aria-hidden={enAttente || undefined}
+        // Shown again by the <noscript> style of the locale layout: without
+        // JavaScript the auth state never resolves, and this is the visitor's
+        // only way in.
+        data-auth-pending={enAttente || undefined}
         tabIndex={enAttente ? -1 : undefined}
       >
         {t('join')}

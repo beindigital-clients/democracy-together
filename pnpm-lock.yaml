@@ -21,6 +21,11 @@ overrides:
   zod@4: ^4.6.6
   ws@8: ^8.23.0
 
+patchedDependencies:
+  '@convex-dev/auth':
+    hash: 1334ccda5289aeb73d2a1f880e9746b28f6e427d9932c390f754e0dee48dc6c1
+    path: patches/@convex-dev__auth.patch
+
 importers:
 
   .:
@@ -30,7 +35,7 @@ importers:
         version: 0.41.3
       '@convex-dev/auth':
         specifier: ^0.0.100
-        version: 0.0.100(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)
+        version: 0.0.100(patch_hash=1334ccda5289aeb73d2a1f880e9746b28f6e427d9932c390f754e0dee48dc6c1)(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)
       '@radix-ui/react-checkbox':
         specifier: ^1.3.11
         version: 1.3.11(@types/react-dom@19.2.3(@types/react@19.2.17))(@types/react@19.2.17)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
@@ -3616,7 +3621,7 @@ snapshots:
       hashery: 1.5.1
       keyv: 5.6.0
 
-  '@convex-dev/auth@0.0.100(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)':
+  '@convex-dev/auth@0.0.100(patch_hash=1334ccda5289aeb73d2a1f880e9746b28f6e427d9932c390f754e0dee48dc6c1)(@auth/core@0.41.3)(convex@1.51.2(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@auth/core': 0.41.3
       '@oslojs/crypto': 1.0.1

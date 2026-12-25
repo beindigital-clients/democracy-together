@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 // the language layout; and a path without a prefix (`/xx`, `/de`) is first
 // redirected by next-intl to its language. All that is left for this page is
 // what the middleware matcher excludes — "file" paths (`/favicon-truc.png`,
-// `/x.y`) — as opposed to the localized 404 of `[locale]/not-found.tsx`,
+// `/x.y`) — as opposed to the localized 404 of `[locale]/(site)/not-found.tsx`,
 // which answers `notFound()` calls thrown from an existing route.
 //
 // WHY TWO, and why this one cannot be that one (audit F-06).

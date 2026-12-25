@@ -43,7 +43,7 @@ test('connexion : mauvais mot de passe refusé, pas de session (F-01)', async ({
 });
 
 // This test targeted /fr/inscription, which now redirects to /adhesion
-// (src/app/[locale]/inscription/page.tsx): self-registration no longer exists.
+// (src/app/[locale]/(app)/inscription/page.tsx): self-registration no longer exists.
 // The BEHAVIOR checked — a wrong one-time code is refused and
 // does not open a session — still exists, on code sign-in. That is where
 // it is checked now.

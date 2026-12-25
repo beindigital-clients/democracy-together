@@ -5,6 +5,7 @@ import {
   menuCompte,
   seDeconnecter,
   signUpAndVerify,
+  revalidatePublicPages,
 } from './_helpers';
 
 // TRIBUNE — PRE-moderation, unified queue, in-depth follow-up (F-45, F-48,
@@ -100,6 +101,7 @@ test('un billet soumis attend la validation, puis s’approfondit en contributio
   await signOut(page);
 
   // 3. Public.
+  await revalidatePublicPages();
   await page.goto('/fr/tribune');
   await feedLink(page, title).first().click();
   await expect(
@@ -130,6 +132,7 @@ test('un billet soumis attend la validation, puis s’approfondit en contributio
   // Once approved, it and the post link to each other, publicly.
   await approveTribunePosts(deepTitle);
   await signOut(page);
+  await revalidatePublicPages();
   await page.goto('/fr/tribune');
   await feedLink(page, title).first().click();
   const linked = page.getByRole('region', {

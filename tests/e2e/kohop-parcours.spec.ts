@@ -1,5 +1,9 @@
 import { test, expect, type Browser, type Page } from '@playwright/test';
-import { provisionUser, seedKohopPilot } from './_helpers';
+import {
+  provisionUser,
+  revalidatePublicPages,
+  seedKohopPilot,
+} from './_helpers';
 import { SESSIONS, type SessionKey } from './_sessions';
 import { attendreAucuneViolationGrave, revealAll } from './_a11y';
 
@@ -291,6 +295,7 @@ test('de l’auteur au chef de revue : dépôt, validation des relecteurs, lance
   const href = await pageLink.getAttribute('href');
   expect(href).toMatch(/\/kohop\/.+/);
 
+  await revalidatePublicPages();
   const reader = await browser.newContext({ locale: 'fr-FR' });
   const visitor = await reader.newPage();
   await visitor.goto('/fr/kohop');

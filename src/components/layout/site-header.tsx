@@ -1,5 +1,4 @@
 import { getTranslations } from 'next-intl/server';
-import { isAuthenticatedNextjs } from '@convex-dev/auth/nextjs/server';
 import { Link } from '@/i18n/navigation';
 import { Logo } from './logo';
 import { LocaleSwitcher } from './locale-switcher';
@@ -15,32 +14,32 @@ import { SearchDialog } from './search-dialog';
 // `nav-links.tsx` (NAV_GROUPS, KOHOP_NAV), shared by the desktop nav and the
 // phone menu.
 
-// ASYNC COMPONENT, and this is the heart of the F-13 fix. The
-// authentication state is read HERE, at SERVER render, then passed to the
-// three client islands that used to change width along the way
-// (`NotificationBell`, `AccountMenu`, `JoinButton`). The served HTML thus
-// already carries the FINAL layout: no more cluster growing or shrinking a
-// second after the first render, so no more taps landing off target.
+// THE SESSION IS A PROP, NOT A COOKIE READ (cost incident, Dec 2026).
 //
-// WHAT IT DOES NOT COST: reading the cookie makes the page dynamic, but this
-// site already is entirely — checked in `prerender-manifest.json`, four
-// prerendered routes and no actual page. The middleware and
-// `ConvexAuthNextjsServerProvider` already read this cookie.
+// The F-13 fix (no cluster growing or shrinking a second after the first
+// render) read the session here, at server render, and passed it to the client
+// islands that used to change width (`NotificationBell`, `AccountMenu`,
+// `JoinButton`). That read made EVERY page dynamic: the whole site ran a
+// function per visit, bots included.
+//
+// The header is now split by who renders it:
+//   - `(app)` pages (private zones, members-only content) are dynamic anyway:
+//     their layout reads the session once and passes `connecte`, so the served
+//     HTML still carries the final layout, exactly as before;
+//   - `(site)` pages are served by the CDN and cannot know the visitor. They
+//     leave `connecte` undefined: each island then reserves its own width
+//     (invisible placeholder, see `JoinButton` and `AuthButton`) and fills in
+//     once the client provider has read the session. The reserved box keeps
+//     the cluster from shifting; only the content appears late.
 //
 // `useTranslations` becomes `getTranslations`: an async component cannot
 // call a hook.
-//
-// ACCEPTED RESIDUAL CASE: if the cookie says "signed in" but the token has
-// expired, the server renders the signed-in variant and the client corrects
-// it — a shift then remains. This is strictly better than before, when the
-// shift was systematic.
-export async function SiteHeader() {
+export async function SiteHeader({ connecte }: { connecte?: boolean } = {}) {
   // The logo link has no text: its accessible name comes entirely from
   // this `aria-label`. Hard-coded in French, it was announced as "accueil" by
   // an English screen reader — on EVERY page of the site (issue #34).
   const t = await getTranslations('nav');
   const tKohop = await getTranslations('kohopPublic');
-  const connecte = await isAuthenticatedNextjs();
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-paper/85 backdrop-blur supports-[backdrop-filter]:bg-paper/70 print:hidden">

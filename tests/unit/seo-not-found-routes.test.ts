@@ -12,8 +12,22 @@ import {
 // the ACTUAL folders of `src/app/[locale]/`: a folder added without its entry
 // would respond 404 in production.
 const LOCALE_DIR = join(process.cwd(), 'src', 'app', '[locale]');
-const realSegments = readdirSync(LOCALE_DIR)
-  .filter((entry) => statSync(join(LOCALE_DIR, entry)).isDirectory())
+
+// `(site)` and `(app)` are ROUTE GROUPS: folders that organize the tree (one
+// provider each, see tests/unit/public-pages-static.test.ts) but add no URL
+// segment. They are transparent here: the segments are the ones inside them.
+const isGroup = (entry: string) => /^\(.+\)$/.test(entry);
+function segmentDirs(dir: string): string[] {
+  const out: string[] = [];
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (!statSync(full).isDirectory()) continue;
+    if (isGroup(entry)) out.push(...segmentDirs(full));
+    else out.push(entry);
+  }
+  return out;
+}
+const realSegments = [...new Set(segmentDirs(LOCALE_DIR))]
   .filter((entry) => entry !== NOT_FOUND_SEGMENT)
   .sort();
 
@@ -23,9 +37,7 @@ describe('404 par réécriture — segments connus (R-04)', () => {
   });
 
   it('la page « introuvable » existe et n’est PAS un segment connu', () => {
-    expect(statSync(join(LOCALE_DIR, NOT_FOUND_SEGMENT)).isDirectory()).toBe(
-      true,
-    );
+    expect(segmentDirs(LOCALE_DIR)).toContain(NOT_FOUND_SEGMENT);
     expect(KNOWN_LOCALE_SEGMENTS).not.toContain(NOT_FOUND_SEGMENT);
   });
 });
@@ -80,7 +92,12 @@ function routeFiles(dir: string, prefix = ''): string[] {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
-      out.push(...routeFiles(full, prefix ? `${prefix}/${entry}` : entry));
+      out.push(
+        ...routeFiles(
+          full,
+          isGroup(entry) ? prefix : prefix ? `${prefix}/${entry}` : entry,
+        ),
+      );
     } else if ((entry === 'page.tsx' || entry === 'route.ts') && prefix) {
       out.push(prefix);
     }
@@ -90,7 +107,7 @@ function routeFiles(dir: string, prefix = ''): string[] {
 
 describe('404 par réécriture — adresses profondes inconnues (VIS-008)', () => {
   it('la liste des routes est exactement celle des pages de [locale]', () => {
-    const real = routeFiles(LOCALE_DIR)
+    const real = [...new Set(routeFiles(LOCALE_DIR))]
       .filter((p) => p !== NOT_FOUND_SEGMENT)
       .sort();
     expect([...ROUTE_PATTERNS].sort()).toEqual(real);

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import { SESSIONS } from './_sessions';
+import { revalidatePublicPages } from './_helpers';
 
 // F-41 — Annual reports: migration of the coded edition from the admin
 // area, then DOWNLOAD of the server-composed PDF, in French and Arabic
@@ -19,6 +20,8 @@ test.use({ storageState: SESSIONS.editorialRapports.state });
 async function waitForPdfLink(page: Page, url: string, name: string) {
   const link = page.getByRole('link', { name, exact: true });
   await expect(async () => {
+    // The report page is refreshed on a timer: ask for a fresh render.
+    await revalidatePublicPages();
     await page.goto(url);
     await expect(link).toBeVisible({ timeout: 2_000 });
   }).toPass({ timeout: 90_000, intervals: [2_000, 5_000] });

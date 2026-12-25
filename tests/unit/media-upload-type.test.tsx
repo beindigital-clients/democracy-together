@@ -35,7 +35,7 @@ vi.mock('@/lib/upload', () => ({
 }));
 
 const { default: AdminContentMedia } =
-  await import('@/app/[locale]/admin/contenus/medias/page');
+  await import('@/app/[locale]/(app)/admin/contenus/medias/page');
 const { ActionFeedbackProvider } =
   await import('@/components/admin/action-feedback');
 

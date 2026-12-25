@@ -55,7 +55,7 @@ vi.mock('convex/react', async () => {
 
 const { AiVerdictPanel } = await import('@/components/admin/ai-verdict');
 const { default: AdminAiModeration } =
-  await import('@/app/[locale]/admin/moderation-ia/page');
+  await import('@/app/[locale]/(app)/admin/moderation-ia/page');
 
 function show(node: React.ReactNode, locale: 'fr' | 'en' = 'fr') {
   render(

@@ -9,7 +9,7 @@ import { describe, expect, it } from 'vitest';
 // the test reads the card's classes.
 
 const page = readFileSync(
-  join(process.cwd(), 'src/app/[locale]/rapports/page.tsx'),
+  join(process.cwd(), 'src/app/[locale]/(site)/rapports/page.tsx'),
   'utf8',
 );
 

@@ -14,6 +14,7 @@ const PAGE = join(
   'src',
   'app',
   '[locale]',
+  '(site)',
   'jeunes',
   'page.tsx',
 );

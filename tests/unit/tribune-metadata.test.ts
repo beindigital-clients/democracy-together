@@ -7,8 +7,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 // hreflang to a nonexistent translation.
 
 const fetchQuery = vi.fn();
-vi.mock('convex/nextjs', () => ({
-  fetchQuery: (...args: unknown[]) => fetchQuery(...args),
+vi.mock('@/lib/convex-cache', () => ({
+  fetchPublicQuery: (...args: unknown[]) => fetchQuery(...args),
 }));
 
 // `@/i18n/navigation` calls next-intl's `createNavigation`, which imports
@@ -24,7 +24,8 @@ vi.mock('@/i18n/navigation', () => ({
   getPathname: () => '/',
 }));
 
-const { generateMetadata } = await import('@/app/[locale]/tribune/[id]/page');
+const { generateMetadata } =
+  await import('@/app/[locale]/(site)/tribune/[id]/page');
 
 const SITE = 'http://localhost:3000';
 

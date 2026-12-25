@@ -99,7 +99,7 @@ export const BASE_CLIENT_NAMESPACES = [
  * behind authentication, disallowed for crawling, and that no public visitor
  * reaches. It is therefore set by `admin/layout.tsx` and not by the root
  * layout. Verified: all client components that request it live under
- * `app/[locale]/admin/` or `components/admin/`.
+ * `app/[locale]/(app)/admin/` or `components/admin/`.
  */
 // Back-office namespaces: each workstream adds its own here.
 export const ADMIN_NAMESPACES = [

@@ -57,6 +57,7 @@ function convexRun(fn: string, args: Record<string, unknown> = {}): void {
 // Populates the directory (F-19) with the demo think tanks. Idempotent.
 export async function seedDirectory(): Promise<void> {
   convexRun('seed:seedDirectory');
+  await revalidatePublicPages();
 }
 
 // Copies the hard-coded content (agenda, replays, partners, themes) into the
@@ -65,6 +66,7 @@ export async function seedDirectory(): Promise<void> {
 // to depend on the state of the dev deployment.
 export async function importCodedContent(): Promise<void> {
   convexRun('contenus/migration:importCodedContent');
+  await revalidatePublicPages();
 }
 
 // Creates a PUBLISHED event dated a week from now (DEV, AUTH_DEV_OTP guard), so a
@@ -76,6 +78,7 @@ export async function seedUpcomingEvent(
   title: string,
 ): Promise<void> {
   convexRun('contenus/devSeed:seedUpcomingEvent', { slug, title });
+  await revalidatePublicPages();
 }
 
 // Removes the content created by the specs (`e2e-…` slugs and files). Guarded
@@ -610,4 +613,27 @@ export async function seedKohopOriginalityDossier(
     reviewerEmail,
     title,
   });
+}
+
+// Public pages are served from a cache that refreshes on a timer (ISR plus the
+// Convex data cache). A spec that creates or publishes content and then looks
+// for it on the public site calls this to drop that cache at once. The route
+// only answers when the server runs with `REVALIDATE_SECRET`, which
+// playwright.config.ts sets for the run.
+//   404: the server has no secret (a reused local server, `next dev`):
+//        nothing to clear, carry on.
+//   401: the server runs with another secret: the specs would read stale
+//        pages, so stop with a clear message.
+export async function revalidatePublicPages(): Promise<void> {
+  const secret = process.env.REVALIDATE_SECRET;
+  if (!secret) return;
+  const origin = `http://localhost:${Number(process.env.E2E_PORT ?? 3000)}`;
+  const res = await fetch(`${origin}/api/revalidate`, {
+    method: 'POST',
+    headers: { 'x-revalidate-secret': secret },
+  });
+  if (res.status === 404) return;
+  if (!res.ok) {
+    throw new Error(`revalidatePublicPages: HTTP ${res.status}`);
+  }
 }

@@ -23,9 +23,18 @@ import { ConvexAuthNextjsProvider } from '@convex-dev/auth/nextjs';
 // during token refresh (`isRefreshingToken`), with the same
 // English text. The window is short (the duration of a call to /api/auth);
 // it is not configurable in the repository's version 0.0.94.
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!, {
-  unsavedChangesWarning: false,
-});
+// Public pages are prerendered at build time, which evaluates this module on the
+// build machine. A preview deployment may have no Convex URL: a placeholder
+// keeps the build alive (the client then simply never connects), where an
+// undefined address made the constructor throw and failed every preview build.
+// Production is protected elsewhere: `fetchPublicQuery` throws without the URL
+// and the Vercel production build refuses to publish the fallback.
+const convex = new ConvexReactClient(
+  process.env.NEXT_PUBLIC_CONVEX_URL || 'https://convex-url-not-set.invalid',
+  {
+    unsavedChangesWarning: false,
+  },
+);
 
 export function ConvexClientProvider({ children }: { children: ReactNode }) {
   return (

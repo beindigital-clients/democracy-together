@@ -36,7 +36,7 @@ vi.mock('@/i18n/navigation', () => ({
 }));
 
 const { generateMetadata } =
-  await import('@/app/[locale]/evenements/[slug]/page');
+  await import('@/app/[locale]/(site)/evenements/[slug]/page');
 const { getEventsLabels } = await import('@/lib/events-content');
 
 function serveEvent(event: Record<string, unknown>) {
