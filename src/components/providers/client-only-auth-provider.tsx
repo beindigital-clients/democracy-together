@@ -32,9 +32,21 @@ import { ConvexAuthNextjsClientProvider } from '@convex-dev/auth/nextjs/client';
 // middleware (`convexAuthNextjsMiddleware`) before any page renders. Without
 // this, the client provider would try to consume an unrelated `code` query
 // parameter of a public page.
+//
+// `storageNamespace`: the provider defaults it to `NEXT_PUBLIC_CONVEX_URL` and
+// throws while prerendering when that variable is missing, which is the case on
+// a preview deployment without a Convex URL. The explicit value is the same
+// string whenever the variable is set, so the token key stays shared with the
+// server provider of the `(app)` group.
+const STORAGE_NAMESPACE =
+  process.env.NEXT_PUBLIC_CONVEX_URL || 'convex-url-not-set';
+
 export function ClientOnlyAuthProvider({ children }: { children: ReactNode }) {
   return (
-    <ConvexAuthNextjsClientProvider shouldHandleCode={false}>
+    <ConvexAuthNextjsClientProvider
+      shouldHandleCode={false}
+      storageNamespace={STORAGE_NAMESPACE}
+    >
       {children}
     </ConvexAuthNextjsClientProvider>
   );
